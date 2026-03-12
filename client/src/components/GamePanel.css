@@ -7,12 +7,26 @@
 
 .gameRoster {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .gameRoster button {
-  position: absolute;
-  right: 0;
-  top: 0;
+  align-self: flex-start;
+}
+
+.inviteField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 16rem;
+}
+
+.inviteCode {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .gameFrame {

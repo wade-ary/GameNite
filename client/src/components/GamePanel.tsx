@@ -1,35 +1,63 @@
 import "./GamePanel.css";
 import type { GameInfo } from "@gamenite/shared";
-import { gameNames } from "../util/consts.ts";
+import { gameNames, visibilityLabels } from "../util/consts.ts";
 import useLoginContext from "../hooks/useLoginContext.ts";
+import useAuth from "../hooks/useAuth.ts";
 import GameDispatch from "../games/GameDispatch.tsx";
 import useSocketsForGame from "../hooks/useSocketsForGame.ts";
 import useTimeSince from "../hooks/useTimeSince.ts";
 import UserLink from "./UserLink.tsx";
+import { useEffect, useState } from "react";
+import { getInviteCode } from "../services/gameService.ts";
 
 /**
  * A game panel allows viewing the status and players of a live game
  */
+type GamePanelProps = GameInfo & { inviteCode?: string };
+
 export default function GamePanel({
   gameId,
   type,
   players: initialPlayers,
   createdAt,
   minPlayers,
-}: GameInfo) {
+  visibility,
+  createdBy,
+  inviteCode: initialInviteCode,
+}: GamePanelProps) {
   const { user } = useLoginContext();
+  const auth = useAuth();
   const timeSince = useTimeSince();
+  const [inviteCode, setInviteCode] = useState<string>(initialInviteCode ?? "");
+  const [inviteStatus, setInviteStatus] = useState<null | string>(null);
+  const isHost = createdBy.username === user.username;
 
-  const { view, players, userPlayerIndex, hasWatched, joinGame, startGame } = useSocketsForGame(
-    gameId,
-    initialPlayers,
-  );
+  const { view, players, userPlayerIndex, hasWatched, joinError, joinGame, startGame } =
+    useSocketsForGame(gameId, initialPlayers);
+
+  useEffect(() => {
+    let ignore = false;
+    if (!isHost || visibility !== "INVITE_ONLY") return;
+    (async () => {
+      const res = await getInviteCode(auth, gameId);
+      if (ignore || "error" in res) {
+        if (!ignore && "error" in res) setInviteStatus(res.error);
+        return;
+      }
+      setInviteCode(res.inviteCode);
+      setInviteStatus(null);
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [gameId, isHost, auth, visibility]);
 
   return hasWatched ? (
     <div className="gamePanel">
       <div className="gameRoster">
         <h2>{gameNames[type]}</h2>
         <div className="smallAndGray">Game room created {timeSince(createdAt)}</div>
+        <div className="smallAndGray">Visibility: {visibilityLabels[visibility]}</div>
         <div className="dottedList" role="list">
           {players.map((player, index) => (
             <div className="dottedListItem" role="listitem" key={player.username}>
@@ -43,12 +71,30 @@ export default function GamePanel({
             </div>
           ))}
         </div>
+        {visibility === "INVITE_ONLY" && isHost && (
+          <div className="inviteCode">
+            <div className="smallAndGray">Invite code</div>
+            <div>{inviteCode || inviteStatus || "Loading invite code..."}</div>
+          </div>
+        )}
         {
           // If the game hasn't started and user hasn't joined, they can join
           userPlayerIndex < 0 && !view && (
-            <button className="primary narrow" onClick={joinGame}>
-              Join Game
-            </button>
+            <div className="spacedSection">
+              {visibility === "INVITE_ONLY" && (
+                <label className="inviteField">
+                  Invite code
+                  <input
+                    value={inviteCode}
+                    onChange={(event) => setInviteCode(event.target.value)}
+                  />
+                </label>
+              )}
+              <button className="primary narrow" onClick={() => joinGame(inviteCode)}>
+                Join Game
+              </button>
+              {joinError && <p className="error-message">{joinError}</p>}
+            </div>
           )
         }
         {
