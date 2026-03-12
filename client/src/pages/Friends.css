@@ -1,0 +1,32 @@
+.friendsPage {
+  gap: 1.5rem;
+}
+
+.friendsPage .card {
+  border: 1px dashed black;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  background: white;
+}
+
+.friendForm {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.friendForm input {
+  max-width: 16rem;
+}
+
+.requestRow {
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.35rem 0;
+  gap: 1rem;
+}
+
+.rowActions {
+  display: flex;
+  gap: 0.5rem;
+}
