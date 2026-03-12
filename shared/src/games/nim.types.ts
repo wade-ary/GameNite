@@ -1,12 +1,15 @@
-import { z, ZodNumber } from "zod";
+import { z } from "zod";
 
 /**
- * The internal state of a Nim game needs to keep track of two facts: who is
- * playing next and how many objects are left.
+ * The internal state of a Nim game needs to keep track of:
+ *  - how many objects are left
+ *  - whose turn is next
+ *  - whether each player's special ability has been used
  */
 export interface NimState {
   remaining: number;
   nextPlayer: number;
+  abilityUsed: [boolean, boolean];
 }
 
 /**
@@ -19,8 +22,41 @@ export interface NimState {
 export type NimView = NimState;
 
 /**
- * A move in Nim is an integer between 1 and 3, representing how many tokens
- * you take. The move is only valid if it is your turn.
+ * The different special abilities a Nim player can be assigned.
+ * These are shared so both client and server agree on the labels.
  */
+export const zNimSpecialAbilityType = z.enum(["removeUpTo5", "add1To3", "passTurn"]);
+export type NimSpecialAbilityType = z.infer<typeof zNimSpecialAbilityType>;
+
+/**
+ * A "normal" Nim move: take 1–3 tokens. This is the legacy / simple move.
+ */
+export const zNimNormalMoveNumber = z.int().gte(1).lte(3);
+
+/**
+ * Normal move, explicit variant form (used going forward).
+ */
+export const zNimNormalMove = z.object({
+  kind: z.literal("normal"),
+  take: zNimNormalMoveNumber,
+});
+
+/**
+ * Using a special ability instead of a normal move.
+ * `amount` is only required for abilities that change the pile size.
+ */
+export const zNimAbilityMove = z.object({
+  kind: z.literal("ability"),
+  ability: zNimSpecialAbilityType,
+  amount: z.int().optional(),
+});
+
+/**
+ * Full Nim move union.
+ *
+ * For backward compatibility, we still accept a bare number (1–3)
+ * as a normal move from existing clients.
+ */
+export const zNimMove = z.union([zNimNormalMoveNumber, zNimNormalMove, zNimAbilityMove]);
 export type NimMove = z.infer<typeof zNimMove>;
-export const zNimMove: ZodNumber = z.int().gte(1).lte(3);
+

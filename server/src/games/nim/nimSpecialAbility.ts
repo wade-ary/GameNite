@@ -1,15 +1,15 @@
-import type { NimState } from "@gamenite/shared";
+import type { NimState, NimSpecialAbilityType } from "@gamenite/shared";
 
-export type SpecialAbilityType = "removeUpTo5" | "add1To3" | "passTurn";
+type NimCoreState = Pick<NimState, "remaining" | "nextPlayer">;
 
 export abstract class SpecialAbility {
-  readonly type: SpecialAbilityType;
+  readonly type: NimSpecialAbilityType;
 
-  protected constructor(type: SpecialAbilityType) {
+  protected constructor(type: NimSpecialAbilityType) {
     this.type = type;
   }
 
-  abstract apply(state: NimState, playerIndex: number, amount?: number): NimState | null;
+  abstract apply(state: NimCoreState, playerIndex: number, amount?: number): NimCoreState | null;
 }
 
 export class RemoveUpTo5Ability extends SpecialAbility {
@@ -17,7 +17,7 @@ export class RemoveUpTo5Ability extends SpecialAbility {
     super("removeUpTo5");
   }
 
-  apply(state: NimState, playerIndex: number, amount?: number): NimState | null {
+  apply(state: NimCoreState, playerIndex: number, amount?: number): NimCoreState | null {
     if (amount == null) return null;
     if (!Number.isInteger(amount)) return null;
     if (amount < 1 || amount > 5) return null;
@@ -35,7 +35,7 @@ export class Add1To3Ability extends SpecialAbility {
     super("add1To3");
   }
 
-  apply(state: NimState, playerIndex: number, amount?: number): NimState | null {
+  apply(state: NimCoreState, playerIndex: number, amount?: number): NimCoreState | null {
     if (amount == null) return null;
     if (!Number.isInteger(amount)) return null;
     if (amount < 1 || amount > 3) return null;
@@ -52,11 +52,32 @@ export class PassTurnAbility extends SpecialAbility {
     super("passTurn");
   }
 
-  apply(state: NimState, playerIndex: number): NimState | null {
+  apply(state: NimCoreState, playerIndex: number): NimCoreState | null {
     return {
       remaining: state.remaining,
       nextPlayer: playerIndex === 0 ? 1 : 0,
     };
   }
 }
+
+/**
+ * Helper to construct a concrete ability instance from its shared type.
+ * This keeps the mapping logic in one place.
+ */
+export function createAbility(type: NimSpecialAbilityType): SpecialAbility {
+  switch (type) {
+    case "removeUpTo5":
+      return new RemoveUpTo5Ability();
+    case "add1To3":
+      return new Add1To3Ability();
+    case "passTurn":
+      return new PassTurnAbility();
+    default: {
+      // Exhaustiveness guard; if typings are correct we should never get here.
+      // Returning PassTurnAbility as a safe fallback.
+      return new PassTurnAbility();
+    }
+  }
+}
+
 
