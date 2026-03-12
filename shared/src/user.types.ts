@@ -6,11 +6,13 @@ import { z } from "zod";
  * - `username`: unique username of the user
  * - `display`: A display name
  * - `createdAt`: when this when the user registered.
+ * - `balance`: user's balance, exposed to clients
  */
 export interface SafeUserInfo {
   username: string;
   display: string;
   createdAt: Date;
+  balance: number;
 }
 
 /*** TYPES USED IN THE USER API ***/

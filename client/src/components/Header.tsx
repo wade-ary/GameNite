@@ -12,7 +12,7 @@ export default function Header() {
   return (
     <div id="header" className="header">
       <div className="title">GameNite!</div>
-      signed in as {user.display}
+      Signed in as {user.display}, Balance: {user.balance.toFixed(2)}
       <button
         className="narrowcenter secondary"
         onClick={() => {

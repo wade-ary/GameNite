@@ -111,12 +111,14 @@ export interface ThreadRecord {
 
 /**
  * Represents a user document in the database.
- * - `password`: user's password
+ * - `username`: references Auth records
  * - `display`: A display name
  * - `createdAt`: when this user registered.
+ * - `balance`: user's balance, stored as a number
  */
 export interface UserRecord {
   username: string; // References Auth records
   display: string;
   createdAt: DateISO;
+  balance: number;
 }
