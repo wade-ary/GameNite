@@ -16,7 +16,9 @@ async function getFriendRecords(): Promise<Array<{ id: string; record: FriendRec
   return keys.map((id, index) => ({ id, record: records[index] }));
 }
 
-async function getFriendRequestRecords(): Promise<Array<{ id: string; record: FriendRequestRecord }>> {
+async function getFriendRequestRecords(): Promise<
+  Array<{ id: string; record: FriendRequestRecord }>
+> {
   const keys = await FriendRequestRepo.getAllKeys();
   if (keys.length === 0) return [];
   const records = await FriendRequestRepo.getMany(keys);
@@ -52,9 +54,7 @@ async function toFriendInfo(
 export async function areFriends(userA: string, userB: string): Promise<boolean> {
   const [user1Id, user2Id] = canonicalPair(userA, userB);
   const friends = await getFriendRecords();
-  return friends.some(
-    ({ record }) => record.user1Id === user1Id && record.user2Id === user2Id,
-  );
+  return friends.some(({ record }) => record.user1Id === user1Id && record.user2Id === user2Id);
 }
 
 async function createFriendRecord(userA: string, userB: string, createdAt: Date): Promise<string> {
@@ -90,10 +90,8 @@ export async function sendFriendRequest(
   const requests = await getFriendRequestRecords();
   const existing = requests.find(({ record }) => {
     if (record.status !== "PENDING") return false;
-    const isForward =
-      record.senderId === user.userId && record.receiverId === receiver.userId;
-    const isBackward =
-      record.senderId === receiver.userId && record.receiverId === user.userId;
+    const isForward = record.senderId === user.userId && record.receiverId === receiver.userId;
+    const isBackward = record.senderId === receiver.userId && record.receiverId === user.userId;
     return isForward || isBackward;
   });
   if (existing) throw new Error("A pending request already exists");

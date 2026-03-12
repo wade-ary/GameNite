@@ -1,4 +1,10 @@
-import { type GameInfo, type GameKey, type TaggedGameView } from "@gamenite/shared";
+import {
+  type GameInfo,
+  type GameKey,
+  type TaggedGameView,
+  type VisibilityType,
+} from "@gamenite/shared";
+import { randomUUID } from "node:crypto";
 import { createChat } from "./chat.service.ts";
 import { populateSafeUserInfo } from "./user.service.ts";
 import { type GameServicer } from "../games/gameServiceManager.ts";
@@ -6,6 +12,7 @@ import { nimGameService } from "../games/nim.ts";
 import { guessGameService } from "../games/guess.ts";
 import { type GameViewUpdates, type UserWithId } from "../types.ts";
 import { GameRepo } from "../repository.ts";
+import { areFriends } from "./friend.service.ts";
 
 /**
  * The service interface for individual games
@@ -30,6 +37,7 @@ async function populateGameInfo(gameId: string): Promise<GameInfo> {
     createdAt: new Date(game.createdAt),
     players: await Promise.all(game.players.map(populateSafeUserInfo)),
     type: game.type,
+    visibility: game.visibility,
     status: !game.state ? "waiting" : game.done ? "done" : "active",
     minPlayers: gameServices[game.type].minPlayers,
   };
@@ -46,16 +54,20 @@ async function populateGameInfo(gameId: string): Promise<GameInfo> {
 export async function createGame(
   user: UserWithId,
   type: GameKey,
+  visibility: VisibilityType,
   createdAt: Date,
 ): Promise<GameInfo> {
   const chat = await createChat(createdAt);
+  const inviteCode = visibility === "INVITE_ONLY" ? randomUUID().toString() : undefined;
   const gameId = await GameRepo.add({
     type,
+    visibility,
     done: false,
     chat: chat.chatId,
     createdAt: createdAt.toISOString(),
     createdBy: user.userId,
     players: [user.userId],
+    inviteCode,
   });
   return populateGameInfo(gameId);
 }
@@ -82,7 +94,11 @@ export async function getGameById(gameId: string): Promise<GameInfo | null> {
  * @throws if the game id is not valid, if the game has started, or if the game cannot accept more
  * players
  */
-export async function joinGame(gameId: string, user: UserWithId): Promise<GameInfo> {
+export async function joinGame(
+  gameId: string,
+  user: UserWithId,
+  inviteCode?: string,
+): Promise<GameInfo> {
   const game = await GameRepo.find(gameId);
   if (!game) throw new Error(`user ${user.username} joining invalid game`);
   if (game.state) {
@@ -92,7 +108,19 @@ export async function joinGame(gameId: string, user: UserWithId): Promise<GameIn
     throw new Error(`user ${user.username} joining game they are in already`);
   }
   if (game.players.length === gameServices[game.type].maxPlayers) {
-    throw new Error(`user ${user.username} joining full`);
+    throw new Error("Game full");
+  }
+  if (game.createdBy !== user.userId) {
+    if (game.visibility === "FRIENDS_ONLY") {
+      if (!(await areFriends(game.createdBy, user.userId))) {
+        throw new Error("403 Forbidden: You are not permitted to join this game");
+      }
+    }
+    if (game.visibility === "INVITE_ONLY") {
+      if (!inviteCode || inviteCode !== game.inviteCode) {
+        throw new Error("403 Forbidden: You are not permitted to join this game");
+      }
+    }
   }
 
   game.players = [...game.players, user.userId];
@@ -143,6 +171,25 @@ export async function getGames(): Promise<GameInfo[]> {
   const unsorted = await Promise.all(keys.map(populateGameInfo));
 
   return unsorted.toSorted((game1, game2) => game2.createdAt.getTime() - game1.createdAt.getTime());
+}
+
+/**
+ * Retrieves the invite code for an invite-only game, only for the host.
+ *
+ * @param gameId - Valid game id
+ * @param user - Authenticated user
+ * @returns the invite code
+ */
+export async function getInviteCode(gameId: string, user: UserWithId): Promise<string> {
+  const game = await GameRepo.find(gameId);
+  if (!game) throw new Error("Game not found");
+  if (game.createdBy !== user.userId) throw new Error("Not authorized to view invite");
+  if (game.visibility !== "INVITE_ONLY") throw new Error("Game is not invite-only");
+  if (!game.inviteCode) {
+    game.inviteCode = randomUUID().toString();
+    await GameRepo.set(gameId, game);
+  }
+  return game.inviteCode;
 }
 
 /**
