@@ -1,4 +1,4 @@
-import type { NimMove, NimView } from "@gamenite/shared";
+import type { NimMove, NimView, NimSpecialAbilityType } from "@gamenite/shared";
 import type { GameProps } from "../util/types.ts";
 
 export default function NimGame({
@@ -7,7 +7,18 @@ export default function NimGame({
   userPlayerIndex,
   makeMove,
 }: GameProps<NimView, NimMove>) {
-  const disabled = userPlayerIndex !== view.nextPlayer;
+  const isMyTurn = userPlayerIndex === view.nextPlayer;
+  const normalDisabled = !isMyTurn || view.remaining === 0;
+  const abilityDisabled = !isMyTurn || view.remaining === 0 || view.myAbility == null || view.myAbilityUsed;
+
+  function sendAbilityMove(ability: NimSpecialAbilityType, amount?: number) {
+    const move: NimMove = {
+      kind: "ability",
+      ability,
+      ...(amount !== undefined ? { amount } : {}),
+    } as NimMove;
+    makeMove(move);
+  }
 
   /** Player's name */
   function playerDisplay(index: number) {
@@ -44,29 +55,77 @@ export default function NimGame({
         </div>
       )}
       {userPlayerIndex >= 0 && (
-        <div style={{ display: "flex", flexDirection: "row", gap: "0.5rem" }}>
-          <button
-            className="secondary narrow"
-            disabled={disabled || view.remaining < 1}
-            onClick={() => makeMove(1)}
-          >
-            Take one
-          </button>
-          <button
-            disabled={disabled || view.remaining < 2}
-            className="secondary narrow"
-            onClick={() => makeMove(2)}
-          >
-            Take two
-          </button>
-          <button
-            disabled={disabled || view.remaining < 3}
-            className="secondary narrow"
-            onClick={() => makeMove(3)}
-          >
-            Take three
-          </button>
-        </div>
+        <>
+          <div style={{ display: "flex", flexDirection: "row", gap: "0.5rem", marginTop: "0.5rem" }}>
+            <button
+              className="secondary narrow"
+              disabled={normalDisabled || view.remaining < 1}
+              onClick={() => makeMove(1)}
+            >
+              Take one
+            </button>
+            <button
+              disabled={normalDisabled || view.remaining < 2}
+              className="secondary narrow"
+              onClick={() => makeMove(2)}
+            >
+              Take two
+            </button>
+            <button
+              disabled={normalDisabled || view.remaining < 3}
+              className="secondary narrow"
+              onClick={() => makeMove(3)}
+            >
+              Take three
+            </button>
+          </div>
+
+          {view.myAbility && (
+            <div style={{ marginTop: "1rem" }}>
+              <div style={{ marginBottom: "0.25rem" }}>Special ability:</div>
+
+              {view.myAbility === "passTurn" && (
+                <button
+                  className="secondary narrow"
+                  disabled={abilityDisabled}
+                  onClick={() => sendAbilityMove("passTurn")}
+                >
+                  Pass
+                </button>
+              )}
+
+              {view.myAbility === "removeUpTo5" && (
+                <div style={{ display: "flex", flexDirection: "row", gap: "0.5rem" }}>
+                  {[1, 2, 3, 4, 5].map((amount) => (
+                    <button
+                      key={amount}
+                      className="secondary narrow"
+                      disabled={abilityDisabled || amount > view.remaining}
+                      onClick={() => sendAbilityMove("removeUpTo5", amount)}
+                    >
+                      Take {amount}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {view.myAbility === "add1To3" && (
+                <div style={{ display: "flex", flexDirection: "row", gap: "0.5rem" }}>
+                  {[1, 2, 3].map((amount) => (
+                    <button
+                      key={amount}
+                      className="secondary narrow"
+                      disabled={abilityDisabled}
+                      onClick={() => sendAbilityMove("add1To3", amount)}
+                    >
+                      Add {amount}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </>
       )}
     </div>
   );
