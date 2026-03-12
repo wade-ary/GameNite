@@ -4,22 +4,27 @@ import { z } from "zod";
  * The internal state of a Nim game needs to keep track of:
  *  - how many objects are left
  *  - whose turn is next
+ *  - which ability each player has
  *  - whether each player's special ability has been used
  */
 export interface NimState {
   remaining: number;
   nextPlayer: number;
+  abilities: [NimSpecialAbilityType, NimSpecialAbilityType];
   abilityUsed: [boolean, boolean];
 }
 
 /**
- * Nim is a perfect information game; everyone who is playing the game knows
- * everything there is to know about the game. Therefore, the NimView is the
- * same as the NimState.
- *
- * https://en.wikipedia.org/wiki/Perfect_information
+ * The view of a Nim game for a particular player or watcher.
+ * Players only see their own ability, never the opponent's ability.
  */
-export type NimView = NimState;
+export interface NimView {
+  remaining: number;
+  nextPlayer: number;
+  myAbility: NimSpecialAbilityType | null;
+  myAbilityUsed: boolean;
+  opponentAbilityUsed: boolean;
+}
 
 /**
  * The different special abilities a Nim player can be assigned.

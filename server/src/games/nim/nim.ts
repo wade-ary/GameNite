@@ -2,10 +2,12 @@ import { GameService } from "../gameServiceManager.ts";
 import {
   type NimState,
   type NimView,
+  type NimSpecialAbilityType,
   zNimMove,
   zNimAbilityMove,
   zNimNormalMove,
   zNimNormalMoveNumber,
+  zNimSpecialAbilityType,
 } from "@gamenite/shared";
 import { type GameLogic } from "../gameLogic.ts";
 import { createAbility } from "./nimSpecialAbility.ts";
@@ -19,12 +21,27 @@ function tokenWord(n: number): string {
   return `${n} tokens`;
 }
 
+function randomAbility(): NimSpecialAbilityType {
+  const all = zNimSpecialAbilityType.options;
+  const index = Math.floor(Math.random() * all.length);
+  return all[index];
+}
+
 export const nimLogic: GameLogic<NimState, NimView> = {
   minPlayers: 2,
   maxPlayers: 2,
-  start: () => ({ remaining: START_NIM_OBJECTS, nextPlayer: 0, abilityUsed: [false, false] }),
+  start: () => ({
+    remaining: START_NIM_OBJECTS,
+    nextPlayer: 0,
+    abilities: [randomAbility(), randomAbility()],
+    abilityUsed: [false, false],
+  }),
   update: (state, payload, playerIndex) => {
-    const { remaining, nextPlayer, abilityUsed } = state;
+    const { remaining, nextPlayer, abilities, abilityUsed } = state;
+
+    // No moves (normal or ability) are allowed once the game is done.
+    if (remaining === 0) return null;
+
     if (playerIndex !== nextPlayer) return null;
 
     // First, parse as the full Nim move union (normal or ability, legacy or new).
@@ -38,6 +55,7 @@ export const nimLogic: GameLogic<NimState, NimView> = {
       return {
         remaining: remaining - move,
         nextPlayer: nextPlayer === 0 ? 1 : 0,
+        abilities,
         abilityUsed,
       };
     }
@@ -50,6 +68,7 @@ export const nimLogic: GameLogic<NimState, NimView> = {
       return {
         remaining: remaining - take,
         nextPlayer: nextPlayer === 0 ? 1 : 0,
+        abilities,
         abilityUsed,
       };
     }
@@ -63,6 +82,9 @@ export const nimLogic: GameLogic<NimState, NimView> = {
     // Reject if this player has already used their special ability.
     if (abilityUsed[playerIndex]) return null;
 
+    // Enforce: player can only use their assigned ability.
+    if (ability !== abilities[playerIndex]) return null;
+
     const abilityImpl = createAbility(ability);
     const abilityResult = abilityImpl.apply({ remaining, nextPlayer }, playerIndex, amount);
     if (!abilityResult) return null;
@@ -73,11 +95,34 @@ export const nimLogic: GameLogic<NimState, NimView> = {
     return {
       remaining: abilityResult.remaining,
       nextPlayer: abilityResult.nextPlayer,
+      abilities,
       abilityUsed: updatedAbilityUsed,
     };
   },
   isDone: ({ remaining }) => remaining === 0,
-  viewAs: (state) => state,
+  viewAs: ({ remaining, nextPlayer, abilities, abilityUsed }, playerIndex) => {
+    // Watchers (-1) don't see any ability info.
+    if (playerIndex === -1) {
+      return {
+        remaining,
+        nextPlayer,
+        myAbility: null,
+        myAbilityUsed: false,
+        opponentAbilityUsed: false,
+      };
+    }
+
+    const myIndex = playerIndex === 0 ? 0 : 1;
+    const oppIndex = myIndex === 0 ? 1 : 0;
+
+    return {
+      remaining,
+      nextPlayer,
+      myAbility: abilities[myIndex],
+      myAbilityUsed: abilityUsed[myIndex],
+      opponentAbilityUsed: abilityUsed[oppIndex],
+    };
+  },
   tagView: (view) => ({ type: "nim", view }),
   describeMove: (_prevState, newState, payload) => {
     const parsed = zNimMove.safeParse(payload);
