@@ -1,4 +1,4 @@
-import type { GameKey } from "@gamenite/shared";
+import type { GameKey, VisibilityType } from "@gamenite/shared";
 import { type ChangeEvent, useState, type SubmitEvent } from "react";
 import useAuth from "./useAuth.ts";
 import { useNavigate } from "react-router-dom";
@@ -14,6 +14,7 @@ import { createGame } from "../services/gameService.ts";
  */
 export default function useNewGameForm() {
   const [gameKey, setGameKey] = useState<GameKey | "">("");
+  const [visibility, setVisibility] = useState<VisibilityType>("PUBLIC");
   const [err, setErr] = useState<string | null>(null);
   const auth = useAuth();
   const navigate = useNavigate();
@@ -26,6 +27,10 @@ export default function useNewGameForm() {
     setGameKey(e.target.value as GameKey | "");
   };
 
+  const handleVisibilityChange = (e: ChangeEvent<HTMLSelectElement>) => {
+    setVisibility(e.target.value as VisibilityType);
+  };
+
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -34,7 +39,7 @@ export default function useNewGameForm() {
       return;
     }
     setErr(null);
-    const game = await createGame(auth, gameKey);
+    const game = await createGame(auth, gameKey, visibility);
     if ("error" in game) {
       setErr(game.error);
       return;
@@ -44,8 +49,10 @@ export default function useNewGameForm() {
 
   return {
     gameKey,
+    visibility,
     err,
     handleInputChange,
+    handleVisibilityChange,
     handleSubmit,
   };
 }
