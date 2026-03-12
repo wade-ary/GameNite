@@ -1,4 +1,4 @@
-import type { GameKey } from "@gamenite/shared";
+import type { GameKey, VisibilityType } from "@gamenite/shared";
 
 /**
  * Record identifiers used to look up keys in a database. This type
@@ -73,12 +73,14 @@ export interface CommentRecord {
  */
 export interface GameRecord {
   type: GameKey;
+  visibility: VisibilityType;
   state?: unknown;
   done: boolean;
   chat: RecordId; // References Chat records
   players: RecordId[]; // References User records
   createdAt: DateISO;
   createdBy: RecordId; // References User records
+  inviteCode?: string;
 }
 
 /**
@@ -118,5 +120,20 @@ export interface ThreadRecord {
 export interface UserRecord {
   username: string; // References Auth records
   display: string;
+  createdAt: DateISO;
+}
+
+export type FriendRequestStatus = "PENDING" | "ACCEPTED" | "DECLINED";
+
+export interface FriendRequestRecord {
+  senderId: RecordId;
+  receiverId: RecordId;
+  status: FriendRequestStatus;
+  createdAt: DateISO;
+}
+
+export interface FriendRecord {
+  user1Id: RecordId;
+  user2Id: RecordId;
   createdAt: DateISO;
 }

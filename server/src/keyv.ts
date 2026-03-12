@@ -60,6 +60,12 @@ export interface Repo<Value> {
    * @returns
    */
   clear: () => Promise<void>;
+
+  /**
+   * Removes a key-value pair from storage
+   * @param key
+   */
+  delete: (key: Key) => Promise<void>;
 }
 
 /** Singleton initializer for databases */
@@ -158,6 +164,14 @@ export function createRepo<T = unknown>(repoName: string): Repo<T> {
     clear: async () => {
       if (_store !== null) {
         await _store.clear();
+      }
+    },
+
+    delete: async (key) => {
+      const store = getStore();
+      const ok = await store.delete(key);
+      if (!ok) {
+        throw new Error(`Failed to delete key ${key} in repository ${repoName}`);
       }
     },
   };
