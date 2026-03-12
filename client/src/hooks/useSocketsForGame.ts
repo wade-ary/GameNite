@@ -22,6 +22,7 @@ export default function useSocketsForGame(gameId: string, initialPlayers: SafeUs
   const [view, setView] = useState<null | TaggedGameView>(null);
   const [hasWatched, setHasWatched] = useState<boolean>(false);
   const [players, setPlayers] = useState<SafeUserInfo[]>(initialPlayers);
+  const [joinError, setJoinError] = useState<string | null>(null);
   const userPlayerIndex = players.findIndex(({ username }) => username === user.username);
 
   useEffect(() => {
@@ -43,20 +44,27 @@ export default function useSocketsForGame(gameId: string, initialPlayers: SafeUs
       setView(view);
     };
 
+    const handleJoinError = ({ error }: { error: string }) => {
+      setJoinError(error);
+    };
+
     socket.on("gameWatched", handleWatched);
     socket.on("gamePlayersUpdated", handlePlayersUpdated);
     socket.on("gameStateUpdated", handleStateUpdated);
+    socket.on("gameJoinError", handleJoinError);
     socket.emit("gameWatch", { auth, payload: gameId });
 
     return () => {
       socket.off("gameWatched", handleWatched);
       socket.off("gamePlayersUpdated", handlePlayersUpdated);
       socket.off("gameStateUpdated", handleStateUpdated);
+      socket.off("gameJoinError", handleJoinError);
     };
   }, [gameId, socket, userPlayerIndex, auth]);
 
-  function joinGame() {
-    socket.emit("gameJoinAsPlayer", { auth, payload: gameId });
+  function joinGame(inviteCode?: string) {
+    setJoinError(null);
+    socket.emit("gameJoinAsPlayer", { auth, payload: { gameId, inviteCode } });
   }
 
   function startGame() {
@@ -68,6 +76,7 @@ export default function useSocketsForGame(gameId: string, initialPlayers: SafeUs
     players,
     userPlayerIndex,
     view,
+    joinError,
     joinGame,
     startGame,
   };

@@ -6,6 +6,7 @@ import { z } from "zod";
 import * as http from "node:http";
 import * as chat from "./controllers/chat.controller.ts";
 import * as game from "./controllers/game.controller.ts";
+import * as friend from "./controllers/friend.controller.ts";
 import * as user from "./controllers/user.controller.ts";
 import * as thread from "./controllers/thread.controller.ts";
 import { type GameServer } from "./types.ts";
@@ -25,7 +26,8 @@ app.use(
         .Router() //
         .post("/create", game.postCreate)
         .get("/list", game.getList)
-        .get("/:id", game.getById),
+        .get("/:id", game.getById)
+        .post("/:id/invite", game.postInvite),
     )
     .use(
       "/thread",
@@ -44,6 +46,16 @@ app.use(
         .post("/signup", user.postSignup)
         .post("/:username", user.postByUsername)
         .get("/:username", user.getByUsername),
+    )
+    .use(
+      "/friends",
+      Router()
+        .post("/request", friend.postRequest)
+        .post("/:requestId/accept", friend.postAccept)
+        .post("/:requestId/reject", friend.postReject)
+        .delete("/:friendId", friend.deleteFriend)
+        .get("/request", friend.getRequests)
+        .get("/", friend.getFriends),
     ),
 );
 

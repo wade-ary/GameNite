@@ -1,9 +1,16 @@
-import { type GameInfo, withAuth, zGameKey, zGameMakeMovePayload } from "@gamenite/shared";
+import {
+  type GameInfo,
+  withAuth,
+  zGameCreatePayload,
+  zGameJoinPayload,
+  zGameMakeMovePayload,
+} from "@gamenite/shared";
 import { type RestAPI, type GameViewUpdates, type SocketAPI, type GameServer } from "../types.ts";
 import {
   createGame,
   gameServices,
   getGameById,
+  getInviteCode,
   getGames,
   joinGame,
   startGame,
@@ -20,7 +27,7 @@ import { checkAuth, enforceAuth } from "../services/auth.service.ts";
  * starts with one player, the user who made the POST request.
  */
 export const postCreate: RestAPI<GameInfo> = async (req, res) => {
-  const body = withAuth(zGameKey).safeParse(req.body);
+  const body = withAuth(zGameCreatePayload).safeParse(req.body);
   if (body.error) {
     res.status(400).send({ error: "Poorly-formed request" });
     return;
@@ -32,7 +39,12 @@ export const postCreate: RestAPI<GameInfo> = async (req, res) => {
     return;
   }
 
-  const game = await createGame(user, body.data.payload, new Date());
+  const game = await createGame(
+    user,
+    body.data.payload.gameKey,
+    body.data.payload.visibility,
+    new Date(),
+  );
   res.send(game);
 };
 
@@ -56,6 +68,32 @@ export const getById: RestAPI<GameInfo, { id: string }> = async (req, res) => {
  */
 export const getList: RestAPI<GameInfo[]> = async (req, res) => {
   res.send(await getGames());
+};
+
+/**
+ * Handle POST requests to `/api/game/:id/invite` by returning the invite code
+ * for the game to its host.
+ */
+export const postInvite: RestAPI<{ inviteCode: string }, { id: string }> = async (req, res) => {
+  const body = withAuth(z.object({})).safeParse(req.body);
+  if (body.error) {
+    res.status(400).send({ error: "Poorly-formed request" });
+    return;
+  }
+
+  const user = await checkAuth(body.data.auth);
+  if (!user) {
+    res.status(403).send({ error: "Invalid credentials" });
+    return;
+  }
+
+  try {
+    const inviteCode = await getInviteCode(req.params.id, user);
+    res.send({ inviteCode });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unable to get invite code";
+    res.status(403).send({ error: message });
+  }
 };
 
 /**
@@ -105,25 +143,28 @@ function sendViewUpdates(io: GameServer, gameId: string, updates: GameViewUpdate
  */
 export const socketJoinAsPlayer: SocketAPI = (socket, io) => async (body) => {
   try {
-    const { auth, payload: gameId } = withAuth(z.string()).parse(body);
+    const { auth, payload } = withAuth(zGameJoinPayload).parse(body);
     const user = await enforceAuth(auth);
-    const game = await joinGame(gameId, user);
+    const game = await joinGame(payload.gameId, user, payload.inviteCode);
 
     // Let everyone know the user joined (`io` instead of `socket` includes
     // the joiner)
-    io.to(gameId).emit("gamePlayersUpdated", game.players);
+    io.to(payload.gameId).emit("gamePlayersUpdated", game.players);
 
     // This socket should receive user-specific updates for this game, if it
     // isn't already
-    if (!socket.rooms.has(userRoom(gameId, user.userId))) {
-      await socket.join(userRoom(gameId, user.userId));
+    if (!socket.rooms.has(userRoom(payload.gameId, user.userId))) {
+      await socket.join(userRoom(payload.gameId, user.userId));
     }
 
     // If the game is full, it starts automatically
     if (game.players.length === gameServices[game.type].maxPlayers) {
-      sendViewUpdates(io, gameId, await startGame(gameId, user));
+      sendViewUpdates(io, payload.gameId, await startGame(payload.gameId, user));
     }
   } catch (err) {
+    if (err instanceof Error) {
+      socket.emit("gameJoinError", { error: err.message });
+    }
     logSocketError(socket, err);
   }
 };

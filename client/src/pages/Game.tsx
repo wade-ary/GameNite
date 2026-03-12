@@ -1,5 +1,5 @@
 import "./Game.css";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { getGameById } from "../services/gameService.ts";
 import { useEffect, useState } from "react";
 import type { GameInfo } from "@gamenite/shared";
@@ -8,6 +8,9 @@ import GamePanel from "../components/GamePanel.tsx";
 
 export default function Game() {
   const { gameId } = useParams();
+  const [searchParams] = useSearchParams();
+  // need to prevent log out on refresh
+  const inviteCode = searchParams.get("invite") ?? undefined;
   const [game, setGame] = useState<GameInfo | null>(null);
 
   useEffect(() => {
@@ -28,7 +31,7 @@ export default function Game() {
     game && (
       <>
         <div className="gameContainer">
-          <GamePanel {...game} />
+          <GamePanel {...game} inviteCode={inviteCode} />
           <ChatPanel chatId={game.chat} />
         </div>
       </>

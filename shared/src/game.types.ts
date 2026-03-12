@@ -15,6 +15,7 @@ import { type SafeUserInfo } from "./user.types.ts";
 export interface GameInfo {
   gameId: string;
   type: GameKey;
+  visibility: VisibilityType;
   status: "waiting" | "active" | "done";
   chat: string;
   players: SafeUserInfo[];
@@ -37,6 +38,17 @@ export interface GamePlayInfo {
   players: SafeUserInfo[];
 }
 
+/**
+ * A GameKey selects which game is being played. There needs to be exactly one
+ * key for each game. See README.md for the operations that are required to
+ * add a new game.
+ */
+export type GameKey = z.infer<typeof zGameKey>;
+export const zGameKey = z.union([z.literal("nim"), z.literal("guess")]);
+
+export type VisibilityType = z.infer<typeof zVisibilityType>;
+export const zVisibilityType = z.enum(["PUBLIC", "FRIENDS_ONLY", "INVITE_ONLY"]);
+
 /*** TYPES USED IN THE GAMES API ***/
 
 export type GameMakeMovePayload = z.infer<typeof zGameMakeMovePayload>;
@@ -45,20 +57,24 @@ export const zGameMakeMovePayload = z.object({
   move: z.unknown(),
 });
 
+export type GameJoinPayload = z.infer<typeof zGameJoinPayload>;
+export const zGameJoinPayload = z.object({
+  gameId: z.string(),
+  inviteCode: z.string().optional(),
+});
+
+export type GameCreatePayload = z.infer<typeof zGameCreatePayload>;
+export const zGameCreatePayload = z.object({
+  gameKey: zGameKey,
+  visibility: zVisibilityType,
+});
+
 /*** INDIVIDUAL GAME TYPES ***/
 import type { NimView } from "./games/nim.types.ts";
 export * from "./games/nim.types.ts";
 
 import type { GuessView } from "./games/guess.types.ts";
 export * from "./games/guess.types.ts";
-
-/**
- * A GameKey selects which game is being played. There needs to be exactly one
- * key for each game. See README.md for the operations that are required to
- * add a new game.
- */
-export type GameKey = z.infer<typeof zGameKey>;
-export const zGameKey = z.union([z.literal("nim"), z.literal("guess")]);
 
 /**
  * The TaggedGameView type allows the views for different game to be

@@ -1,8 +1,9 @@
 import useNewGameForm from "../hooks/useNewGameForm.ts";
-import { gameNames } from "../util/consts.ts";
+import { gameNames, visibilityLabels } from "../util/consts.ts";
 
 export default function NewGame() {
-  const { gameKey, handleInputChange, err, handleSubmit } = useNewGameForm();
+  const { gameKey, visibility, handleInputChange, handleVisibilityChange, err, handleSubmit } =
+    useNewGameForm();
 
   return (
     <form className="content spacedSection" onSubmit={handleSubmit}>
@@ -16,6 +17,22 @@ export default function NewGame() {
             </option>
           ))}
         </select>
+      </div>
+      <div>
+        <label>
+          Visibility
+          <select
+            value={visibility}
+            aria-label="Game visibility selection"
+            onChange={(e) => handleVisibilityChange(e)}
+          >
+            {Object.entries(visibilityLabels).map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       {err && <p className="error-message">{err}</p>}
       <div>
