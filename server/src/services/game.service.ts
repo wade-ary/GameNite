@@ -2,8 +2,8 @@ import { type GameInfo, type GameKey, type TaggedGameView } from "@gamenite/shar
 import { createChat } from "./chat.service.ts";
 import { populateSafeUserInfo } from "./user.service.ts";
 import { type GameServicer } from "../games/gameServiceManager.ts";
-import { nimGameService } from "../games/nim.ts";
-import { guessGameService } from "../games/guess.ts";
+import { nimGameService } from "../games/nim/nim.ts";
+import { guessGameService } from "../games/guess/guess.ts";
 import { type GameViewUpdates, type UserWithId } from "../types.ts";
 import { GameRepo } from "../repository.ts";
 

@@ -4,8 +4,8 @@ import {
   type GuessState,
   type UnfinishedGuesView,
 } from "@gamenite/shared";
-import { GameService } from "./gameServiceManager.ts";
-import { type GameLogic } from "./gameLogic.ts";
+import { GameService } from "../gameServiceManager.ts";
+import { type GameLogic } from "../gameLogic.ts";
 
 function allGuessed(guesses: (number | null)[]): guesses is number[] {
   return guesses.every((guess) => guess !== null);
@@ -34,8 +34,6 @@ export const guessLogic: GameLogic<GuessState, GuessView> = {
     if (allGuessed(guesses)) {
       return { finished: true, secret, guesses };
     }
-    // If the game is not done, we only show the player their own guess
-    // everyone can see *who* has guessed
     const view: UnfinishedGuesView = {
       finished: false,
       guesses: guesses.map((value) => value !== null),
@@ -56,3 +54,4 @@ export const guessLogic: GameLogic<GuessState, GuessView> = {
 };
 
 export const guessGameService = new GameService<GuessState, GuessView>(guessLogic);
+

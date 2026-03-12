@@ -1,10 +1,9 @@
-import { GameService } from "./gameServiceManager.ts";
+import { GameService } from "../gameServiceManager.ts";
 import { type NimState, type NimView, zNimMove } from "@gamenite/shared";
-import { type GameLogic } from "./gameLogic.ts";
+import { type GameLogic } from "../gameLogic.ts";
 
 const START_NIM_OBJECTS = 21;
 
-/** Human-readable token count */
 function tokenWord(n: number): string {
   if (n === 1) return "one token";
   if (n === 2) return "two tokens";
@@ -40,3 +39,4 @@ export const nimLogic: GameLogic<NimState, NimView> = {
 };
 
 export const nimGameService = new GameService<NimState, NimView>(nimLogic);
+
