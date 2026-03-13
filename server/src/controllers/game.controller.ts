@@ -39,14 +39,19 @@ export const postCreate: RestAPI<GameInfo> = async (req, res) => {
     return;
   }
 
-  const game = await createGame(
-    user,
-    body.data.payload.gameKey,
-    body.data.payload.visibility,
-    new Date(),
-    body.data.payload.wagerAmount,
-  );
-  res.send(game);
+  try {
+    const game = await createGame(
+      user,
+      body.data.payload.gameKey,
+      body.data.payload.visibility,
+      new Date(),
+      body.data.payload.wagerAmount,
+    );
+    res.send(game);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to create game";
+    res.status(400).send({ error: message });
+  }
 };
 
 /**
