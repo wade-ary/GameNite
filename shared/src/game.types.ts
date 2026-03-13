@@ -22,6 +22,7 @@ export interface GameInfo {
   createdAt: Date;
   createdBy: SafeUserInfo;
   minPlayers: number;
+  wagerAmount?: number;
 }
 
 /**
@@ -67,6 +68,7 @@ export type GameCreatePayload = z.infer<typeof zGameCreatePayload>;
 export const zGameCreatePayload = z.object({
   gameKey: zGameKey,
   visibility: zVisibilityType,
+  wagerAmount: z.number().int().min(0).optional(),
 });
 
 /*** INDIVIDUAL GAME TYPES ***/

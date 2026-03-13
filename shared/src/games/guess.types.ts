@@ -1,24 +1,26 @@
 import { z, ZodNumber } from "zod";
 
+export const MAX_GUESSES = 3;
+
 /**
- * The internal state of the guessing game is both the number (a secret that
- * everyone is trying to guess), and a list of all the guesses that have
- * been made so far.
+ * The internal state of the guessing game is the secret number and
+ * each player's list of guesses (up to MAX_GUESSES each).
  */
 export interface GuessState {
   secret: number;
-  guesses: (number | null)[];
+  guesses: number[][]; // guesses[playerIndex] = array of that player's guesses
 }
 
 /**
- * Before a game has finished, it's only possible to see your own guess
- * (if you're playing and you've made a guess) and whether other players have
- * also guessed.
+ * Before a game has finished, each player can see:
+ * - how many guesses each player has made
+ * - their own guesses and distances
  */
 export type UnfinishedGuesView = {
   finished: false;
-  guesses: boolean[];
-  myGuess?: number;
+  guessCounts: number[]; // how many guesses each player has made
+  myGuesses: { guess: number; distance: number }[];
+  maxGuesses: number;
 };
 
 /**
@@ -28,19 +30,19 @@ export type UnfinishedGuesView = {
 export type FinishedGuessView = {
   finished: true;
   secret: number;
-  guesses: number[];
+  allGuesses: { guess: number; distance: number }[][]; // allGuesses[playerIndex]
+  maxGuesses: number;
 };
 
 /**
  * The player's view of a guessing game depends on whether the game has
- * finished (whether all players have guessed) or not.
+ * finished (whether all players have used all guesses) or not.
  */
 export type GuessView = UnfinishedGuesView | FinishedGuessView;
 
 /**
- * A move in the guessing game is an integer is an integer between 1 and 100,
- * representing your guess. You can only guess if you haven't guessed yet,
- * but everyone can guess in any order.
+ * A move in the guessing game is an integer between 1 and 100.
+ * Players can guess up to MAX_GUESSES times.
  */
 export type GuessMove = z.infer<typeof zGuessMove>;
 export const zGuessMove: ZodNumber = z.int().gte(1).lte(100);

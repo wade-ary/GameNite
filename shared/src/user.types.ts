@@ -13,6 +13,7 @@ export interface SafeUserInfo {
   display: string;
   createdAt: Date;
   balance: number;
+  reserved: number;
 }
 
 /*** TYPES USED IN THE USER API ***/

@@ -8,6 +8,7 @@ import type {
   GameRecord,
   MessageRecord,
   ThreadRecord,
+  TransactionRecord,
   UserRecord,
 } from "./models.ts";
 
@@ -19,4 +20,5 @@ export const FriendRequestRepo = createRepo<FriendRequestRecord>("friend_request
 export const GameRepo = createRepo<GameRecord>("game");
 export const MessageRepo = createRepo<MessageRecord>("message");
 export const ThreadRepo = createRepo<ThreadRecord>("thread");
+export const TransactionRepo = createRepo<TransactionRecord>("transaction");
 export const UserRepo = createRepo<UserRecord>("user");

@@ -13,6 +13,7 @@ import { guessGameService } from "../games/guess/guess.ts";
 import { type GameViewUpdates, type UserWithId } from "../types.ts";
 import { GameRepo } from "../repository.ts";
 import { areFriends } from "./friend.service.ts";
+import { createTransaction, getAvailableBalance } from "./currency.service.ts";
 
 /**
  * The service interface for individual games
@@ -40,6 +41,7 @@ async function populateGameInfo(gameId: string): Promise<GameInfo> {
     visibility: game.visibility,
     status: !game.state ? "waiting" : game.done ? "done" : "active",
     minPlayers: gameServices[game.type].minPlayers,
+    wagerAmount: game.wagerAmount,
   };
 }
 
@@ -56,7 +58,16 @@ export async function createGame(
   type: GameKey,
   visibility: VisibilityType,
   createdAt: Date,
+  wagerAmount?: number,
 ): Promise<GameInfo> {
+  // Validate balance for wagered games
+  if (wagerAmount && wagerAmount > 0) {
+    const available = await getAvailableBalance(user.userId);
+    if (available < wagerAmount) {
+      throw new Error("Insufficient balance to create wagered game");
+    }
+  }
+
   const chat = await createChat(createdAt);
   const inviteCode = visibility === "INVITE_ONLY" ? randomUUID().toString() : undefined;
   const gameId = await GameRepo.add({
@@ -68,7 +79,14 @@ export async function createGame(
     createdBy: user.userId,
     players: [user.userId],
     inviteCode,
+    wagerAmount,
   });
+
+  // Reserve funds for the creator
+  if (wagerAmount && wagerAmount > 0) {
+    await createTransaction(user.userId, gameId, "RESERVE", wagerAmount);
+  }
+
   return populateGameInfo(gameId);
 }
 
@@ -123,8 +141,21 @@ export async function joinGame(
     }
   }
 
+  // Validate balance for wagered games
+  if (game.wagerAmount && game.wagerAmount > 0) {
+    const available = await getAvailableBalance(user.userId);
+    if (available < game.wagerAmount) {
+      throw new Error("Insufficient balance to join wagered game");
+    }
+  }
+
   game.players = [...game.players, user.userId];
   await GameRepo.set(gameId, game);
+
+  // Reserve funds for the joiner
+  if (game.wagerAmount && game.wagerAmount > 0) {
+    await createTransaction(user.userId, gameId, "RESERVE", game.wagerAmount);
+  }
 
   return populateGameInfo(gameId);
 }

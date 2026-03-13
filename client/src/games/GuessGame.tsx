@@ -8,52 +8,75 @@ export default function GuessGame({
   userPlayerIndex,
   makeMove,
 }: GameProps<GuessView, GuessMove>) {
-  const [guess, setGuess] = useState(16);
-  const playerHasGuessed = view.finished || view.guesses[userPlayerIndex] !== false;
+  const [guess, setGuess] = useState(50);
 
-  /** Checks if a best is the best guess */
-  function isBestGuess(index: number) {
+  /** Check if a player has the best (closest) final guess */
+  function isBestGuess(playerIndex: number) {
     if (!view.finished) return false;
-    const guess = view.guesses[index];
-    for (const otherGuess of view.guesses) {
-      if (Math.abs(otherGuess - view.secret) < Math.abs(guess - view.secret)) {
+    const playerGuesses = view.allGuesses[playerIndex];
+    const lastGuess = playerGuesses[playerGuesses.length - 1];
+    for (const otherPlayerGuesses of view.allGuesses) {
+      const otherLast = otherPlayerGuesses[otherPlayerGuesses.length - 1];
+      if (otherLast.distance < lastGuess.distance) {
         return false;
       }
     }
     return true;
   }
 
-  /** Get the response text for a specific player's guess */
-  function getGuessText(guess: boolean | number, index: number) {
-    if (index === userPlayerIndex) {
-      if (view.finished) return `You guessed ${guess}`;
-      return view.myGuess ? `You guessed ${view.myGuess}` : "You haven't guessed yet";
-    }
-    if (guess === false) {
-      return `${players[index].display} hasn't guessed yet`;
-    }
-    if (guess === true) {
-      return `${players[index].display} has guessed`;
-    }
-    return `${players[index].display} guessed ${guess}`;
-  }
+  const playerDone =
+    view.finished || (!view.finished && view.guessCounts[userPlayerIndex] >= view.maxGuesses);
 
   return (
     <div className="content spacedSection">
-      <div>In the guessing game, players guess a number between 1 and 100. The closest wins!</div>
+      <div>
+        Guess a number between 1 and 100. You get {view.maxGuesses} guesses — after each guess
+        you&apos;ll see how far away you are. Your final guess determines the winner!
+      </div>
+
+      {/* Show player statuses */}
       <ul>
-        {view.guesses.map((guess, index) => (
-          <li key={index}>
-            {getGuessText(guess, index)}
-            {isBestGuess(index) && " 👑"}
-          </li>
-        ))}
+        {view.finished
+          ? view.allGuesses.map((pg, index) => {
+              const lastGuess = pg[pg.length - 1];
+              return (
+                <li key={index}>
+                  {players[index].display}: guesses were{" "}
+                  {pg.map((g) => `${g.guess} (${g.distance} away)`).join(", ")}
+                  {" — final distance: "}
+                  {lastGuess.distance}
+                  {isBestGuess(index) && " 👑"}
+                </li>
+              );
+            })
+          : players.map((player, index) => (
+              <li key={index}>
+                {index === userPlayerIndex
+                  ? `You: ${view.guessCounts[index]}/${view.maxGuesses} guesses`
+                  : `${player.display}: ${view.guessCounts[index]}/${view.maxGuesses} guesses`}
+              </li>
+            ))}
       </ul>
+
+      {/* Show own guesses with distances during the game */}
+      {!view.finished && view.myGuesses.length > 0 && (
+        <div>
+          <strong>Your guesses:</strong>
+          <ul>
+            {view.myGuesses.map((g, i) => (
+              <li key={i}>
+                Guess {i + 1}: {g.guess} — {g.distance} away
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <hr />
       {view.finished && `Game over! The secret was ${view.secret}`}
       {!view.finished &&
         userPlayerIndex >= 0 &&
-        (playerHasGuessed ? (
+        (playerDone ? (
           <>Waiting for other players...</>
         ) : (
           <form
@@ -62,7 +85,9 @@ export default function GuessGame({
               makeMove(guess);
             }}
           >
-            <div>Guess a number between 1 and 100!</div>
+            <div>
+              Guess {view.guessCounts[userPlayerIndex] + 1} of {view.maxGuesses}
+            </div>
             <input
               type="range"
               value={guess}
