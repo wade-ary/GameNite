@@ -44,6 +44,7 @@ export const postCreate: RestAPI<GameInfo> = async (req, res) => {
     body.data.payload.gameKey,
     body.data.payload.visibility,
     new Date(),
+    body.data.payload.wagerAmount,
   );
   res.send(game);
 };

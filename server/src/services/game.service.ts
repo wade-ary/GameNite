@@ -40,6 +40,7 @@ async function populateGameInfo(gameId: string): Promise<GameInfo> {
     visibility: game.visibility,
     status: !game.state ? "waiting" : game.done ? "done" : "active",
     minPlayers: gameServices[game.type].minPlayers,
+    wagerAmount: game.wagerAmount,
   };
 }
 
@@ -56,6 +57,7 @@ export async function createGame(
   type: GameKey,
   visibility: VisibilityType,
   createdAt: Date,
+  wagerAmount?: number,
 ): Promise<GameInfo> {
   const chat = await createChat(createdAt);
   const inviteCode = visibility === "INVITE_ONLY" ? randomUUID().toString() : undefined;
@@ -68,6 +70,7 @@ export async function createGame(
     createdBy: user.userId,
     players: [user.userId],
     inviteCode,
+    wagerAmount,
   });
   return populateGameInfo(gameId);
 }
