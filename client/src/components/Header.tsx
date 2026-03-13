@@ -1,6 +1,7 @@
 import useLoginContext from "../hooks/useLoginContext.ts";
 import "./Header.css";
 import { useNavigate } from "react-router-dom";
+import BalanceDisplay from "./BalanceDisplay.tsx";
 
 /**
  * Header component that renders the main title.
@@ -12,7 +13,10 @@ export default function Header() {
   return (
     <div id="header" className="header">
       <div className="title">GameNite!</div>
-      Signed in as {user.display}, Balance: {user.balance.toFixed(2)}
+      <div className="sessionSummary">
+        <BalanceDisplay balance={user.balance} />
+        <span className="signedInText">Signed in as {user.display}</span>
+      </div>
       <button
         className="narrowcenter secondary"
         onClick={() => {

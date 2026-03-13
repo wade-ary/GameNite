@@ -1,0 +1,29 @@
+.balanceDisplay {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid #6b6b6b;
+  border-radius: 999px;
+  background: #e5e5e5;
+  line-height: 1;
+}
+
+.balanceCoin {
+  display: inline-grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #7f5400;
+  border-radius: 50%;
+  border: 1px solid #ae7a00;
+  background:gold;
+}
+
+.balanceValue {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #1f3b1f;
+}
