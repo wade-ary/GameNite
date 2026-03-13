@@ -81,6 +81,7 @@ export interface GameRecord {
   createdAt: DateISO;
   createdBy: RecordId; // References User records
   inviteCode?: string;
+  wagerAmount?: number;
 }
 
 /**
@@ -123,6 +124,7 @@ export interface UserRecord {
   display: string;
   createdAt: DateISO;
   balance: number;
+  reserved: number;
 }
 
 export type FriendRequestStatus = "PENDING" | "ACCEPTED" | "DECLINED";
@@ -137,5 +139,15 @@ export interface FriendRequestRecord {
 export interface FriendRecord {
   user1Id: RecordId;
   user2Id: RecordId;
+  createdAt: DateISO;
+}
+
+export type TransactionType = "RESERVE" | "RELEASE" | "WIN" | "LOSS";
+
+export interface TransactionRecord {
+  userId: RecordId;
+  gameId: RecordId;
+  type: TransactionType;
+  amount: number;
   createdAt: DateISO;
 }
