@@ -17,6 +17,7 @@ export async function populateSafeUserInfo(userId: string): Promise<SafeUserInfo
     display: record.display,
     createdAt: new Date(record.createdAt),
     balance: record.balance ?? 0,
+    reserved: record.reserved ?? 0,
   });
 }
 
@@ -42,12 +43,15 @@ export async function createUser(
     createdAt: createdAt.toISOString(),
     display: username,
     balance: 0,
+    reserved: 0,
   });
   await updateAuth(username, password, id);
   return Promise.resolve({
     username,
     createdAt,
     display: username,
+    balance: 0,
+    reserved: 0,
   });
 }
 
