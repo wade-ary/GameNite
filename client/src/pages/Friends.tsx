@@ -1,17 +1,21 @@
 import "./Friends.css";
 import { useEffect, useState } from "react";
-import type { FriendRequestsInfo } from "@gamenite/shared";
+import type { FriendInfo, FriendRequestsInfo } from "@gamenite/shared";
 import useAuth from "../hooks/useAuth.ts";
 import {
   acceptFriendRequest,
+  listFriends,
   listFriendRequests,
   rejectFriendRequest,
   sendFriendRequest,
 } from "../services/friendService.ts";
+import FriendsTable from "../components/FriendsTable.tsx";
 import UserLink from "../components/UserLink.tsx";
 
 export default function Friends() {
   const auth = useAuth();
+  const [friends, setFriends] = useState<FriendInfo[]>([]);
+  const [friendsError, setFriendsError] = useState<string | null>(null);
   const [requests, setRequests] = useState<FriendRequestsInfo>({ incoming: [], outgoing: [] });
   const [username, setUsername] = useState<string>("");
   const [message, setMessage] = useState<string | null>(null);
@@ -19,7 +23,19 @@ export default function Friends() {
 
   const refresh = async () => {
     setLoading(true);
-    const requestsRes = await listFriendRequests(auth);
+    const [friendsRes, requestsRes] = await Promise.all([
+      listFriends(auth),
+      listFriendRequests(auth),
+    ]);
+
+    if ("error" in friendsRes) {
+      setFriendsError(friendsRes.error);
+      setFriends([]);
+    } else {
+      setFriendsError(null);
+      setFriends(friendsRes);
+    }
+
     if (!("error" in requestsRes)) setRequests(requestsRes);
     setLoading(false);
   };
@@ -27,11 +43,20 @@ export default function Friends() {
   useEffect(() => {
     const load = async () => {
       setLoading(true);
+      const [friendsRes, requestsRes] = await Promise.all([
+        listFriends(auth),
+        listFriendRequests(auth),
+      ]);
 
-      const requestsRes = await listFriendRequests(auth);
+      if ("error" in friendsRes) {
+        setFriendsError(friendsRes.error);
+        setFriends([]);
+      } else {
+        setFriendsError(null);
+        setFriends(friendsRes);
+      }
 
       if (!("error" in requestsRes)) setRequests(requestsRes);
-
       setLoading(false);
     };
 
@@ -137,6 +162,11 @@ export default function Friends() {
             ))}
           </div>
         )}
+      </div>
+
+      <div className="spacedSection card">
+        <h3>Friends list</h3>
+        <FriendsTable friends={friends} loading={loading} error={friendsError} />
       </div>
     </div>
   );

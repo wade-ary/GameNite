@@ -30,3 +30,19 @@
   display: flex;
   gap: 0.5rem;
 }
+
+.friendsTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.friendsTable th,
+.friendsTable td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #d9d9d9;
+}
+
+.friendsTable th {
+  font-weight: 600;
+}
