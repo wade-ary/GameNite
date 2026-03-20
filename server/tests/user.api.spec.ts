@@ -5,9 +5,9 @@ import { app } from "../src/app.ts";
 
 let response: Response;
 const auth1 = { username: "user1", password: "pwd1111" };
-const user1 = { username: "user1", display: "Yāo" };
+const user1 = { username: "user1", display: "Yāo", balance: 50, reserved: 0 };
 const auth2 = { username: "user2", password: "pwd2222" };
-const user2 = { username: "user2", display: "Sénior Dos" };
+const user2 = { username: "user2", display: "Sénior Dos", balance: 50, reserved: 0 };
 
 describe("GET /api/user/:id", () => {
   it("should 404 for nonexistent users", async () => {
@@ -147,6 +147,8 @@ describe("POST /api/user/signup", () => {
     expect(response.body).toStrictEqual({
       username,
       display: username,
+      balance: 50,
+      reserved: 0,
       createdAt: expect.anything(),
     });
   });

@@ -56,7 +56,9 @@ export default function useNewGameForm() {
     const parsedWagerAmount = Number.parseInt(wagerAmount, 10);
     if (
       wagerMode === "WAGERED" &&
-      (!Number.isInteger(parsedWagerAmount) || Number.isNaN(parsedWagerAmount) || parsedWagerAmount < 1)
+      (!Number.isInteger(parsedWagerAmount) ||
+        Number.isNaN(parsedWagerAmount) ||
+        parsedWagerAmount < 1)
     ) {
       setErr("Wager amount must be a whole number of at least 1");
       return;

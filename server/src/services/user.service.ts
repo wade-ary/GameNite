@@ -3,6 +3,7 @@ import { getUserByUsername, updateAuth } from "./auth.service.ts";
 import { UserRepo } from "../repository.ts";
 
 const disallowedUsernames = new Set(["login", "signup", "list"]);
+const DEFAULT_STARTING_CURRENCY = 50;
 
 /**
  * Retrieves a single user from the database.
@@ -16,7 +17,7 @@ export async function populateSafeUserInfo(userId: string): Promise<SafeUserInfo
     username: record.username,
     display: record.display,
     createdAt: new Date(record.createdAt),
-    balance: record.balance ?? 0,
+    balance: record.balance ?? DEFAULT_STARTING_CURRENCY,
     reserved: record.reserved ?? 0,
   });
 }
@@ -42,7 +43,7 @@ export async function createUser(
     username,
     createdAt: createdAt.toISOString(),
     display: username,
-    balance: 0,
+    balance: DEFAULT_STARTING_CURRENCY,
     reserved: 0,
   });
   await updateAuth(username, password, id);
@@ -50,7 +51,7 @@ export async function createUser(
     username,
     createdAt,
     display: username,
-    balance: 0,
+    balance: DEFAULT_STARTING_CURRENCY,
     reserved: 0,
   });
 }
