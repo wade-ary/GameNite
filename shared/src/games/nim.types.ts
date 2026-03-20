@@ -10,8 +10,8 @@ import { z } from "zod";
 export interface NimState {
   remaining: number;
   nextPlayer: number;
-  abilities: [NimSpecialAbilityType, NimSpecialAbilityType];
-  abilityUsed: [boolean, boolean];
+  abilities: readonly [NimSpecialAbilityType, NimSpecialAbilityType];
+  abilityUsed: readonly [boolean, boolean];
 }
 
 /**
