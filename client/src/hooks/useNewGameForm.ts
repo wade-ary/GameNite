@@ -4,6 +4,8 @@ import useAuth from "./useAuth.ts";
 import { useNavigate } from "react-router-dom";
 import { createGame } from "../services/gameService.ts";
 
+type WagerMode = "NON_WAGERED" | "WAGERED";
+
 /**
  * Custom hook to manage game creation form logic
  * @throws if outside a LoginContext
@@ -15,6 +17,8 @@ import { createGame } from "../services/gameService.ts";
 export default function useNewGameForm() {
   const [gameKey, setGameKey] = useState<GameKey | "">("");
   const [visibility, setVisibility] = useState<VisibilityType>("PUBLIC");
+  const [wagerMode, setWagerMode] = useState<WagerMode>("NON_WAGERED");
+  const [wagerAmount, setWagerAmount] = useState<string>("10");
   const [err, setErr] = useState<string | null>(null);
   const auth = useAuth();
   const navigate = useNavigate();
@@ -31,6 +35,16 @@ export default function useNewGameForm() {
     setVisibility(e.target.value as VisibilityType);
   };
 
+  const handleWagerModeChange = (e: ChangeEvent<HTMLSelectElement>) => {
+    setErr(null);
+    setWagerMode(e.target.value as WagerMode);
+  };
+
+  const handleWagerAmountChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setErr(null);
+    setWagerAmount(e.target.value);
+  };
+
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -38,8 +52,23 @@ export default function useNewGameForm() {
       setErr("Please select a game");
       return;
     }
+
+    const parsedWagerAmount = Number.parseInt(wagerAmount, 10);
+    if (
+      wagerMode === "WAGERED" &&
+      (!Number.isInteger(parsedWagerAmount) || Number.isNaN(parsedWagerAmount) || parsedWagerAmount < 1)
+    ) {
+      setErr("Wager amount must be a whole number of at least 1");
+      return;
+    }
+
     setErr(null);
-    const game = await createGame(auth, gameKey, visibility);
+    const game = await createGame(
+      auth,
+      gameKey,
+      visibility,
+      wagerMode === "WAGERED" ? parsedWagerAmount : undefined,
+    );
     if ("error" in game) {
       setErr(game.error);
       return;
@@ -50,9 +79,13 @@ export default function useNewGameForm() {
   return {
     gameKey,
     visibility,
+    wagerMode,
+    wagerAmount,
     err,
     handleInputChange,
     handleVisibilityChange,
+    handleWagerModeChange,
+    handleWagerAmountChange,
     handleSubmit,
   };
 }

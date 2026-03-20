@@ -2,8 +2,18 @@ import useNewGameForm from "../hooks/useNewGameForm.ts";
 import { gameNames, visibilityLabels } from "../util/consts.ts";
 
 export default function NewGame() {
-  const { gameKey, visibility, handleInputChange, handleVisibilityChange, err, handleSubmit } =
-    useNewGameForm();
+  const {
+    gameKey,
+    visibility,
+    wagerMode,
+    wagerAmount,
+    handleInputChange,
+    handleVisibilityChange,
+    handleWagerModeChange,
+    handleWagerAmountChange,
+    err,
+    handleSubmit,
+  } = useNewGameForm();
 
   return (
     <form className="content spacedSection" onSubmit={handleSubmit}>
@@ -34,6 +44,34 @@ export default function NewGame() {
           </select>
         </label>
       </div>
+      <div>
+        <label>
+          Game type
+          <select
+            value={wagerMode}
+            aria-label="Game wager mode selection"
+            onChange={(e) => handleWagerModeChange(e)}
+          >
+            <option value="NON_WAGERED">Non-wagered</option>
+            <option value="WAGERED">Wagered</option>
+          </select>
+        </label>
+      </div>
+      {wagerMode === "WAGERED" && (
+        <div>
+          <label>
+            Wager amount
+            <input
+              type="number"
+              min={1}
+              step={1}
+              value={wagerAmount}
+              aria-label="Game wager amount"
+              onChange={(e) => handleWagerAmountChange(e)}
+            />
+          </label>
+        </div>
+      )}
       {err && <p className="error-message">{err}</p>}
       <div>
         <button className="primary narrow">Create New Game</button>

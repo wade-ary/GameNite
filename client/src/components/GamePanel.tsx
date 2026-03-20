@@ -23,6 +23,7 @@ export default function GamePanel({
   minPlayers,
   visibility,
   createdBy,
+  wagerAmount,
   inviteCode: initialInviteCode,
 }: GamePanelProps) {
   const { user } = useLoginContext();
@@ -58,6 +59,11 @@ export default function GamePanel({
         <h2>{gameNames[type]}</h2>
         <div className="smallAndGray">Game room created {timeSince(createdAt)}</div>
         <div className="smallAndGray">Visibility: {visibilityLabels[visibility]}</div>
+        <div className="smallAndGray">
+          {wagerAmount && wagerAmount > 0
+            ? `Wagered game (${wagerAmount} coin${wagerAmount === 1 ? "" : "s"})`
+            : "Non-wagered game"}
+        </div>
         <div className="dottedList" role="list">
           {players.map((player, index) => (
             <div className="dottedListItem" role="listitem" key={player.username}>

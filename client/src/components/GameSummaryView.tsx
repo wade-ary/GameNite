@@ -15,6 +15,7 @@ export default function GameSummaryView({
   players,
   createdAt,
   createdBy,
+  wagerAmount,
 }: GameInfo) {
   const timeSince = useTimeSince();
   const navigate = useNavigate();
@@ -28,6 +29,11 @@ export default function GameSummaryView({
       <NavLink to={`/game/${gameId}`} className="mid">
         A game of {gameNames[type]}
       </NavLink>
+      <div className="smallAndGray">
+        {wagerAmount && wagerAmount > 0
+          ? `Wagered (${wagerAmount} coin${wagerAmount === 1 ? "" : "s"})`
+          : "Non-wagered"}
+      </div>
       <div className="lastActivity">
         <UserLink user={createdBy} capitalize /> created {timeSince(createdAt)}
       </div>

@@ -11,11 +11,12 @@ export const createGame = async (
   auth: UserAuth,
   gameKey: GameKey,
   visibility: VisibilityType,
+  wagerAmount?: number,
 ): APIResponse<GameInfo> => {
   try {
     const res = await api.post<GameInfo | ErrorMsg>(`${GAME_API_URL}/create`, {
       auth,
-      payload: { gameKey, visibility },
+      payload: { gameKey, visibility, wagerAmount },
     });
     return res.data;
   } catch (error) {
