@@ -19,9 +19,26 @@ export default function useNewGameForm() {
   const [visibility, setVisibility] = useState<VisibilityType>("PUBLIC");
   const [wagerMode, setWagerMode] = useState<WagerMode>("NON_WAGERED");
   const [wagerAmount, setWagerAmount] = useState<string>("10");
+  const [showCreateConfirm, setShowCreateConfirm] = useState<boolean>(false);
+  const [pendingWagerAmount, setPendingWagerAmount] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const auth = useAuth();
   const navigate = useNavigate();
+
+  const submitCreate = async (wagerAmountToUse?: number) => {
+    setErr(null);
+    const game = await createGame(
+      auth,
+      gameKey as GameKey,
+      visibility,
+      wagerAmountToUse,
+    );
+    if ("error" in game) {
+      setErr(game.error);
+      return;
+    }
+    navigate(`/game/${game.gameId}`);
+  };
 
   const handleInputChange = (e: ChangeEvent<HTMLSelectElement>) => {
     setErr(null);
@@ -64,18 +81,25 @@ export default function useNewGameForm() {
       return;
     }
 
-    setErr(null);
-    const game = await createGame(
-      auth,
-      gameKey,
-      visibility,
-      wagerMode === "WAGERED" ? parsedWagerAmount : undefined,
-    );
-    if ("error" in game) {
-      setErr(game.error);
+    if (wagerMode === "WAGERED") {
+      setPendingWagerAmount(parsedWagerAmount);
+      setShowCreateConfirm(true);
       return;
     }
-    navigate(`/game/${game.gameId}`);
+
+    await submitCreate(undefined);
+  };
+
+  const handleCreateConfirm = async () => {
+    const amount = pendingWagerAmount;
+    setShowCreateConfirm(false);
+    setPendingWagerAmount(null);
+    await submitCreate(amount ?? undefined);
+  };
+
+  const handleCreateCancel = () => {
+    setShowCreateConfirm(false);
+    setPendingWagerAmount(null);
   };
 
   return {
@@ -83,11 +107,15 @@ export default function useNewGameForm() {
     visibility,
     wagerMode,
     wagerAmount,
+    showCreateConfirm,
+    pendingWagerAmount,
     err,
     handleInputChange,
     handleVisibilityChange,
     handleWagerModeChange,
     handleWagerAmountChange,
     handleSubmit,
+    handleCreateConfirm,
+    handleCreateCancel,
   };
 }

@@ -10,9 +10,7 @@ interface BalanceDisplayProps {
 export default function BalanceDisplay({ balance }: BalanceDisplayProps) {
   return (
     <div className="balanceDisplay" aria-label="Player balance">
-      <span className="balanceCoin" aria-hidden="true">
-        $
-      </span>
+      <img src="/game-coin.png" alt="" className="balanceCoin" aria-hidden="true" />
       <span className="balanceValue">{balance.toFixed(2)}</span>
     </div>
   );

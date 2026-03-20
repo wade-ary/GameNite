@@ -9,6 +9,7 @@ import useTimeSince from "../hooks/useTimeSince.ts";
 import UserLink from "./UserLink.tsx";
 import { useEffect, useState } from "react";
 import { getInviteCode } from "../services/gameService.ts";
+import WagerConfirmationModal from "./WagerConfirmationModal.tsx";
 
 /**
  * A game panel allows viewing the status and players of a live game
@@ -31,10 +32,34 @@ export default function GamePanel({
   const timeSince = useTimeSince();
   const [inviteCode, setInviteCode] = useState<string>(initialInviteCode ?? "");
   const [inviteStatus, setInviteStatus] = useState<null | string>(null);
+  const [showJoinConfirm, setShowJoinConfirm] = useState<boolean>(false);
+  const [pendingInviteCode, setPendingInviteCode] = useState<string>("");
   const isHost = createdBy.username === user.username;
 
   const { view, players, userPlayerIndex, hasWatched, joinError, joinGame, startGame } =
     useSocketsForGame(gameId, initialPlayers);
+
+  const isWageredGame = Boolean(wagerAmount && wagerAmount > 0);
+
+  const handleJoinClick = () => {
+    if (!isWageredGame) {
+      joinGame(inviteCode);
+      return;
+    }
+    setPendingInviteCode(inviteCode);
+    setShowJoinConfirm(true);
+  };
+
+  const handleConfirmJoin = () => {
+    setShowJoinConfirm(false);
+    joinGame(pendingInviteCode);
+    setPendingInviteCode("");
+  };
+
+  const handleCancelJoin = () => {
+    setShowJoinConfirm(false);
+    setPendingInviteCode("");
+  };
 
   useEffect(() => {
     let ignore = false;
@@ -96,7 +121,7 @@ export default function GamePanel({
                   />
                 </label>
               )}
-              <button className="primary narrow" onClick={() => joinGame(inviteCode)}>
+              <button className="primary narrow" onClick={handleJoinClick}>
                 Join Game
               </button>
               {joinError && <p className="error-message">{joinError}</p>}
@@ -123,6 +148,13 @@ export default function GamePanel({
         </div>
       ) : (
         <div className="gameFrame waiting content">waiting for game to begin</div>
+      )}
+      {showJoinConfirm && isWageredGame && (
+        <WagerConfirmationModal
+          wagerAmount={wagerAmount!}
+          onConfirm={handleConfirmJoin}
+          onCancel={handleCancelJoin}
+        />
       )}
     </div>
   ) : (

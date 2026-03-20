@@ -1,0 +1,8 @@
+.wagerCoinWrap {
+  display: inline-flex;
+  gap: 0.2rem;
+}
+
+.wagerAmount {
+  font-weight: 700;
+}

@@ -1,0 +1,44 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 45%);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  z-index: 20;
+}
+
+.modal {
+  width: min(30rem, 100%);
+  background: #fff;
+  border: 1px solid #b9b9b9;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  box-shadow: 0 20px 40px rgb(0 0 0 / 20%);
+}
+
+.modal h3 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+
+.modalMessage {
+  margin: 0.5rem 0 1rem 0;
+  display: flex;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.modalCancel {
+  background: #fff;
+  color: #222;
+  border: 1px solid #b6b6b6;
+}
+
+.modalCancel:hover {
+  background: #f4f4f4;
+}
