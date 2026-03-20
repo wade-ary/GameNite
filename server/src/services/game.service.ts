@@ -14,6 +14,7 @@ import { type GameViewUpdates, type UserWithId } from "../types.ts";
 import { GameRepo } from "../repository.ts";
 import { areFriends } from "./friend.service.ts";
 import { createTransaction, getAvailableBalance } from "./currency.service.ts";
+import { stopGameTimer } from "./gameTimer.service.ts";
 
 /**
  * The service interface for individual games
@@ -262,6 +263,9 @@ export async function updateGame(
   game.state = result.state;
   game.done = game.done || result.done;
   await GameRepo.set(gameId, game);
+  if (game.done) {
+    stopGameTimer(gameId);
+  }
 
   return {
     views: result.views,

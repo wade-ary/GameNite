@@ -17,6 +17,7 @@ import {
   updateGame,
   viewGame,
 } from "../services/game.service.ts";
+import { getGameTimerUpdate } from "../services/gameTimer.service.ts";
 import { addMoveLogToChat } from "../services/chat.service.ts";
 import { z } from "zod";
 import { logSocketError } from "./socket.controller.ts";
@@ -129,6 +130,10 @@ export const socketWatch: SocketAPI = (socket) => async (body) => {
     const roomsToJoin = isPlayer ? [gameId, userRoom(gameId, user.userId)] : [gameId];
     await socket.join(roomsToJoin);
     socket.emit("gameWatched", { gameId, view, players });
+    const timerUpdate = getGameTimerUpdate(gameId);
+    if (timerUpdate) {
+      socket.emit("gameTimerUpdated", timerUpdate);
+    }
   } catch (err) {
     logSocketError(socket, err);
   }

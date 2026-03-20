@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import useAuth from "./useAuth.ts";
-import type { GamePlayInfo, SafeUserInfo, TaggedGameView } from "@gamenite/shared";
+import type { GamePlayInfo, GameTimerUpdate, SafeUserInfo, TaggedGameView } from "@gamenite/shared";
 import useLoginContext from "./useLoginContext.ts";
 
 /**
@@ -23,6 +23,9 @@ export default function useSocketsForGame(gameId: string, initialPlayers: SafeUs
   const [hasWatched, setHasWatched] = useState<boolean>(false);
   const [players, setPlayers] = useState<SafeUserInfo[]>(initialPlayers);
   const [joinError, setJoinError] = useState<string | null>(null);
+  const [timeRemainingMs, setTimeRemainingMs] = useState<number | null>(null);
+  const [timerWarning, setTimerWarning] = useState<boolean>(false);
+  const [timerEnded, setTimerEnded] = useState<boolean>(false);
   const userPlayerIndex = players.findIndex(({ username }) => username === user.username);
 
   useEffect(() => {
@@ -48,9 +51,17 @@ export default function useSocketsForGame(gameId: string, initialPlayers: SafeUs
       setJoinError(error);
     };
 
+    const handleTimerUpdated = (update: GameTimerUpdate) => {
+      if (update.gameId !== gameId) return;
+      setTimeRemainingMs(update.timeRemainingMs);
+      setTimerWarning(update.warning);
+      setTimerEnded(update.ended);
+    };
+
     socket.on("gameWatched", handleWatched);
     socket.on("gamePlayersUpdated", handlePlayersUpdated);
     socket.on("gameStateUpdated", handleStateUpdated);
+    socket.on("gameTimerUpdated", handleTimerUpdated);
     socket.on("gameJoinError", handleJoinError);
     socket.emit("gameWatch", { auth, payload: gameId });
 
@@ -58,6 +69,7 @@ export default function useSocketsForGame(gameId: string, initialPlayers: SafeUs
       socket.off("gameWatched", handleWatched);
       socket.off("gamePlayersUpdated", handlePlayersUpdated);
       socket.off("gameStateUpdated", handleStateUpdated);
+      socket.off("gameTimerUpdated", handleTimerUpdated);
       socket.off("gameJoinError", handleJoinError);
     };
   }, [gameId, socket, userPlayerIndex, auth]);
@@ -77,6 +89,9 @@ export default function useSocketsForGame(gameId: string, initialPlayers: SafeUs
     userPlayerIndex,
     view,
     joinError,
+    timeRemainingMs,
+    timerWarning,
+    timerEnded,
     joinGame,
     startGame,
   };
