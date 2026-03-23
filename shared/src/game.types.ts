@@ -40,6 +40,16 @@ export interface GamePlayInfo {
 }
 
 /**
+ * Represents a server-authoritative game timer update.
+ */
+export interface GameTimerUpdate {
+  gameId: string;
+  timeRemainingMs: number;
+  warning: boolean;
+  ended: boolean;
+}
+
+/**
  * A GameKey selects which game is being played. There needs to be exactly one
  * key for each game. See README.md for the operations that are required to
  * add a new game.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guessLogic } from "../../src/games/guess.ts";
+import { guessLogic } from "../../src/games/guess/guess.ts";
 
 describe(`Guessing game's start() logic`, () => {
   it("Should always start a game with the provided number of players", () => {

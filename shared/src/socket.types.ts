@@ -11,6 +11,7 @@ import {
   type GameJoinPayload,
   type GameMakeMovePayload,
   type GamePlayInfo,
+  type GameTimerUpdate,
   type TaggedGameView,
 } from "./game.types.ts";
 import { type SafeUserInfo } from "./user.types.ts";
@@ -40,5 +41,6 @@ export interface ServerToClientEvents {
   gameJoinError: (payload: { error: string }) => void;
   gamePlayersUpdated: (payload: SafeUserInfo[]) => void;
   gameStateUpdated: (payload: TaggedGameView & { forPlayer: boolean }) => void;
+  gameTimerUpdated: (payload: GameTimerUpdate) => void;
   gameWatched: (payload: GamePlayInfo) => void;
 }
