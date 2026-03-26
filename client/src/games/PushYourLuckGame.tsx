@@ -29,15 +29,15 @@ export default function PushYourLuckGame({
       <ul>
         {players.map((player, index) => {
           const mine = index === userPlayerIndex;
-          const showFinal = view.finished && view.finalScores !== null;
+          const finalScores = view.finished ? view.finalScores : null;
           return (
             <li key={player.username}>
               {player.display}: {rowStatus(view, index)}
-              {showFinal ? (
-                view.finalScores[index] === 0 ? (
+              {finalScores ? (
+                finalScores[index] === 0 ? (
                   <> — Busted</>
                 ) : (
-                  <> — score: {view.finalScores[index]}</>
+                  <> — score: {finalScores[index]}</>
                 )
               ) : (
                 mine &&
