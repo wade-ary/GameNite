@@ -27,6 +27,11 @@ export interface ClientToServerEvents {
   gameMakeMove: (payload: WithAuth<GameMakeMovePayload>) => void;
   gameStart: (payload: WithAuth<string>) => void;
   gameWatch: (payload: WithAuth<string>) => void;
+  /**
+   * Subscribe this socket to the user's "balance updates" room.
+   * The payload's `payload` is intentionally empty; auth is the source of identity.
+   */
+  userSubscribe: (payload: WithAuth<Record<string, never>>) => void;
 }
 
 /**
@@ -43,4 +48,6 @@ export interface ServerToClientEvents {
   gameStateUpdated: (payload: TaggedGameView & { forPlayer: boolean }) => void;
   gameTimerUpdated: (payload: GameTimerUpdate) => void;
   gameWatched: (payload: GamePlayInfo) => void;
+  /** Emitted whenever a user's balance changes (wager create/join/end settlement). */
+  balanceUpdated: (payload: SafeUserInfo) => void;
 }

@@ -24,7 +24,7 @@ app.use(
       "/game",
       express
         .Router() //
-        .post("/create", game.postCreate)
+        .post("/create", game.makePostCreate(io))
         .get("/list", game.getList)
         .get("/:id", game.getById)
         .post("/:id/invite", game.postInvite),
@@ -75,6 +75,7 @@ io.on("connection", (socket) => {
   socket.on("gameMakeMove", game.socketMakeMove(socket, io));
   socket.on("gameStart", game.socketStart(socket, io));
   socket.on("gameWatch", game.socketWatch(socket, io));
+  socket.on("userSubscribe", user.socketSubscribe(socket, io));
 
   socket.onAny((name, payload) => {
     const zPayload = z.object({ auth: z.object({ username: z.string() }), payload: z.any() });

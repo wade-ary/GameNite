@@ -11,6 +11,7 @@ vi.mock("react-router-dom", async () => {
   return { ...mod, useNavigate: () => mockedUseNavigate };
 });
 const mockedReset = vi.fn();
+const mockedSetUser = vi.fn();
 
 describe("Header component", () => {
   beforeEach(() => {
@@ -26,6 +27,7 @@ describe("Header component", () => {
           pass: "pwd",
           socket: {} as GameSocket,
           reset: mockedReset,
+          setUser: mockedSetUser,
         }}
       >
         <Header />
@@ -49,6 +51,7 @@ describe("Header component", () => {
           pass: "pwd",
           socket: {} as GameSocket,
           reset: mockedReset,
+          setUser: mockedSetUser,
         }}
       >
         <Header />
@@ -74,6 +77,7 @@ describe("Header component", () => {
           pass: "pwd",
           socket: {} as GameSocket,
           reset: mockedReset,
+          setUser: mockedSetUser,
         }}
       >
         <Header />

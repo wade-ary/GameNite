@@ -88,7 +88,10 @@ export default function useLoginForm(setAuth: (auth: AuthContext | null) => void
     if ("error" in user) {
       setErr(user.error);
     } else {
-      setAuth({ user, pass: password, reset: () => setAuth(null) });
+      const pass = password;
+      const reset = () => setAuth(null);
+      const setUser = (nextUser: SafeUserInfo) => setAuth({ user: nextUser, pass, reset, setUser });
+      setAuth({ user, pass, reset, setUser });
       navigate("/");
     }
   };

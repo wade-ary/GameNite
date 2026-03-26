@@ -5,9 +5,10 @@ import {
   populateSafeUserInfo,
   updateUser,
 } from "../services/user.service.ts";
-import { type RestAPI } from "../types.ts";
+import { type RestAPI, type SocketAPI } from "../types.ts";
 import { z } from "zod";
-import { checkAuth, getUserByUsername } from "../services/auth.service.ts";
+import { checkAuth, enforceAuth, getUserByUsername } from "../services/auth.service.ts";
+import { userBalanceRoom } from "../socketRooms.ts";
 
 /**
  * Handles user login by validating credentials.
@@ -28,6 +29,22 @@ export const postLogin: RestAPI<SafeUserInfo> = async (req, res) => {
   }
 
   res.send(await populateSafeUserInfo(user.userId));
+};
+
+/**
+ * Subscribe this socket to the authenticated user's balance updates.
+ * The server will place the socket into a dedicated room so it can emit
+ * balance changes during wager create/join/end.
+ */
+export const socketSubscribe: SocketAPI = (_socket, _io) => async (body: unknown) => {
+  const parsed = withAuth(z.object({})).safeParse(body);
+  if (parsed.error) return;
+
+  const user = await enforceAuth(parsed.data.auth);
+  await _socket.join(userBalanceRoom(user.userId));
+
+  // Immediately sync the client's displayed balance with latest DB value.
+  _socket.emit("balanceUpdated", await populateSafeUserInfo(user.userId));
 };
 
 /**

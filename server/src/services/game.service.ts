@@ -1,9 +1,11 @@
 import {
   type GameInfo,
   type GameKey,
+  type GuessState,
   type PushYourLuckChatEnd,
   type PushYourLuckState,
   type TaggedGameView,
+  type NimState,
   type VisibilityType,
 } from "@gamenite/shared";
 import { randomUUID } from "node:crypto";
@@ -20,7 +22,7 @@ import {
 import { type GameViewUpdates, type UserWithId } from "../types.ts";
 import { GameRepo } from "../repository.ts";
 import { areFriends } from "./friend.service.ts";
-import { createTransaction, getAvailableBalance } from "./currency.service.ts";
+import { createTransaction, getBalance } from "./currency.service.ts";
 import { stopGameTimer } from "./gameTimer.service.ts";
 
 async function buildPushYourLuckChatEnd(
@@ -57,6 +59,53 @@ export interface PushYourLuckTimerExpiryResult {
   moveLogUser: UserWithId;
 }
 
+async function settleWageredGame(gameId: string) {
+  const game = await GameRepo.find(gameId);
+  if (!game) return;
+
+  const wagerAmount = game.wagerAmount ?? 0;
+  if (wagerAmount <= 0) return;
+  if (!game.done) return;
+  if (!game.state) return;
+  if (game.wagerSettled) return;
+
+  const payout = async (winnerIndex: number | null, amount: number) => {
+    if (winnerIndex === null) return;
+    const winnerUserId = game.players[winnerIndex];
+    await createTransaction(winnerUserId, gameId, "WIN", amount);
+  };
+
+  if (game.type === "pushYourLuck") {
+    const state = game.state as PushYourLuckState;
+    const outcome = state.endedByTimeout ? computePushYourLuckTimeoutOutcome(state) : computePushYourLuckOutcome(state);
+    if (outcome.kind === "winner") {
+      await payout(outcome.winnerIndex, game.players.length * wagerAmount);
+    }
+  } else if (game.type === "nim") {
+    const state = game.state as NimState;
+    // In this codebase, `nextPlayer` is the winner when `remaining === 0`.
+    const winnerIndex = state.nextPlayer;
+    await payout(winnerIndex, 2 * wagerAmount);
+  } else if (game.type === "guess") {
+    // Winner is the player with the closest last guess. Only settle for 2-player wagered matches.
+    if (game.players.length === 2) {
+      const state = game.state as GuessState;
+      const secret = state.secret;
+      const distances = state.guesses.map((guessesForPlayer) => {
+        const last = guessesForPlayer[guessesForPlayer.length - 1];
+        return Math.abs(last - secret);
+      });
+      const min = Math.min(...distances);
+      const winners = distances.map((d, idx) => (d === min ? idx : null)).filter((x): x is number => x !== null);
+      const uniqueWinner = winners.length === 1 ? winners[0] : null;
+      await payout(uniqueWinner, 2 * wagerAmount);
+    }
+  }
+
+  game.wagerSettled = true;
+  await GameRepo.set(gameId, game);
+}
+
 /**
  * Ends Push Your Luck when the round timer hits zero.
  * Returns null if the game is missing, already done, or not Push Your Luck.
@@ -80,6 +129,8 @@ export async function applyPushYourLuckTimerExpiry(
   game.state = newState;
   game.done = true;
   await GameRepo.set(gameId, game);
+
+  await settleWageredGame(gameId);
 
   stopGameTimer(gameId);
 
@@ -141,8 +192,8 @@ export async function createGame(
 ): Promise<GameInfo> {
   // Validate balance for wagered games
   if (wagerAmount && wagerAmount > 0) {
-    const available = await getAvailableBalance(user.userId);
-    if (available < wagerAmount) {
+    const balance = await getBalance(user.userId);
+    if (balance < wagerAmount) {
       throw new Error("Insufficient balance to create wagered game");
     }
   }
@@ -222,8 +273,8 @@ export async function joinGame(
 
   // Validate balance for wagered games
   if (game.wagerAmount && game.wagerAmount > 0) {
-    const available = await getAvailableBalance(user.userId);
-    if (available < game.wagerAmount) {
+    const balance = await getBalance(user.userId);
+    if (balance < game.wagerAmount) {
       throw new Error("Insufficient balance to join wagered game");
     }
   }
@@ -349,6 +400,9 @@ export async function updateGame(
   game.state = result.state;
   game.done = game.done || result.done;
   await GameRepo.set(gameId, game);
+
+  await settleWageredGame(gameId);
+
   if (game.done) {
     stopGameTimer(gameId);
   }

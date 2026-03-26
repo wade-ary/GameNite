@@ -3,21 +3,21 @@ import { TransactionRepo, UserRepo } from "../repository.ts";
 import { getUserByUsername } from "./auth.service.ts";
 
 /**
- * Get a user's available balance (balance - reserved).
+ * Get a user's current balance.
  */
-export async function getAvailableBalance(userId: string): Promise<number> {
+export async function getBalance(userId: string): Promise<number> {
   const user = await UserRepo.get(userId);
-  return (user.balance ?? 0) - (user.reserved ?? 0);
+  return user.balance ?? 0;
 }
 
 /**
  * Record a transaction and update the user's balance/reserved fields accordingly.
  *
  * Transaction types:
- * - RESERVE: locks funds for a wager (reserved += amount)
- * - RELEASE: unlocks reserved funds, e.g. on cancel/draw (reserved -= amount)
- * - WIN: player wins — reserved decreases, balance increases by winnings (reserved -= amount, balance += amount)
- * - LOSS: player loses — reserved decreases, balance decreases (reserved -= amount, balance -= amount)
+ * - RESERVE: take the wager immediately from `balance`
+ * - RELEASE: TODO (cancel/draw logic not implemented): refund reserved funds
+ * - WIN: credit the winner's payout to `balance`
+ * - LOSS: not used in the current wager flow (kept for completeness)
  */
 export async function createTransaction(
   userId: string,
@@ -27,29 +27,31 @@ export async function createTransaction(
 ): Promise<void> {
   const user = await UserRepo.get(userId);
   const balance = user.balance ?? 0;
-  const reserved = user.reserved ?? 0;
 
   switch (type) {
     case "RESERVE": {
-      const available = balance - reserved;
-      if (amount > available) {
+      if (amount > balance) {
         throw new Error("Insufficient balance to reserve funds");
       }
-      user.reserved = reserved + amount;
+      user.balance = balance - amount;
+      // `reserved`/`available` no longer participate in wager correctness, but we
+      // clear it to avoid confusing UI/debugging if older data exists.
+      user.reserved = 0;
       break;
     }
     case "RELEASE": {
-      user.reserved = reserved - amount;
+      // TODO: implement cancel/draw logic and refunding here.
+      // For now, don't mutate balance.
       break;
     }
     case "WIN": {
-      user.reserved = reserved - amount;
       user.balance = balance + amount;
+      user.reserved = 0;
       break;
     }
     case "LOSS": {
-      user.reserved = reserved - amount;
       user.balance = balance - amount;
+      user.reserved = 0;
       break;
     }
   }

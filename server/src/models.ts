@@ -84,6 +84,11 @@ export interface GameRecord {
   createdBy: RecordId; // References User records
   inviteCode?: string;
   wagerAmount?: number;
+  /**
+   * Used to ensure wager settlement (debited on join/create, paid on winner)
+   * happens at most once per wagered game.
+   */
+  wagerSettled?: boolean;
 }
 
 /**

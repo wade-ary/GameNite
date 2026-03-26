@@ -13,6 +13,7 @@ export interface AuthContext {
   user: SafeUserInfo;
   pass: string;
   reset: () => void;
+  setUser: (user: SafeUserInfo) => void;
 }
 
 /**

@@ -24,6 +24,8 @@ import { addMoveLogToChat } from "../services/chat.service.ts";
 import { z } from "zod";
 import { logSocketError } from "./socket.controller.ts";
 import { checkAuth, enforceAuth } from "../services/auth.service.ts";
+import { populateSafeUserInfo } from "../services/user.service.ts";
+import { userBalanceRoom } from "../socketRooms.ts";
 
 /**
  * Handle POST requests to `/api/game/create` by creating a game. The game
@@ -50,6 +52,43 @@ export const postCreate: RestAPI<GameInfo> = async (req, res) => {
       new Date(),
       body.data.payload.wagerAmount,
     );
+    res.send(game);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to create game";
+    res.status(400).send({ error: message });
+  }
+};
+
+/**
+ * Create a wagered (or non-wagered) game and emit `balanceUpdated` to the
+ * creator's user room after the wager debit happens.
+ *
+ * REST handlers need access to `io`, so this is a factory.
+ */
+export const makePostCreate = (io: GameServer): RestAPI<GameInfo> => async (req, res) => {
+  const body = withAuth(zGameCreatePayload).safeParse(req.body);
+  if (body.error) {
+    res.status(400).send({ error: "Poorly-formed request" });
+    return;
+  }
+
+  const user = await checkAuth(body.data.auth);
+  if (!user) {
+    res.status(403).send({ error: "Invalid credentials" });
+    return;
+  }
+
+  try {
+    const game = await createGame(
+      user,
+      body.data.payload.gameKey,
+      body.data.payload.visibility,
+      new Date(),
+      body.data.payload.wagerAmount,
+    );
+
+    // Push latest balance into the client's LoginContext.
+    io.to(userBalanceRoom(user.userId)).emit("balanceUpdated", game.createdBy);
     res.send(game);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to create game";
@@ -164,6 +203,9 @@ export const socketJoinAsPlayer: SocketAPI = (socket, io) => async (body) => {
     // the joiner)
     io.to(payload.gameId).emit("gamePlayersUpdated", game.players);
 
+    // Update the joiner's displayed balance after the wager debit.
+    io.to(userBalanceRoom(user.userId)).emit("balanceUpdated", await populateSafeUserInfo(user.userId));
+
     // This socket should receive user-specific updates for this game, if it
     // isn't already
     if (!socket.rooms.has(userRoom(payload.gameId, user.userId))) {
@@ -202,6 +244,17 @@ export const socketStart: SocketAPI = (socket, io) => async (body) => {
             const result = await applyPushYourLuckTimerExpiry(gameId);
             if (!result) return;
             sendViewUpdates(io, gameId, result.views);
+
+            const updatedGame = await GameRepo.find(gameId);
+            if (updatedGame?.wagerAmount && updatedGame.wagerSettled) {
+              for (const playerUserId of updatedGame.players) {
+                io.to(userBalanceRoom(playerUserId)).emit(
+                  "balanceUpdated",
+                  await populateSafeUserInfo(playerUserId),
+                );
+              }
+            }
+
             const moveLogPayload = await addMoveLogToChat(
               result.chatId,
               "",
@@ -237,6 +290,18 @@ export const socketMakeMove: SocketAPI = (socket, io) => async (body) => {
       move,
     );
     sendViewUpdates(io, gameId, views);
+
+    // If the game just finished and it was wagered, balances were updated.
+    // Emit the new balances for all players so the header can update live.
+    const updatedGame = await GameRepo.find(gameId);
+    if (updatedGame?.wagerAmount && updatedGame.wagerSettled) {
+      for (const playerUserId of updatedGame.players) {
+        io.to(userBalanceRoom(playerUserId)).emit(
+          "balanceUpdated",
+          await populateSafeUserInfo(playerUserId),
+        );
+      }
+    }
 
     if (chatLogMessage !== null || pushYourLuckChatEnd !== undefined) {
       const now = new Date();
