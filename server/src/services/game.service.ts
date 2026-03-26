@@ -1,6 +1,8 @@
 import {
   type GameInfo,
   type GameKey,
+  type PushYourLuckChatEnd,
+  type PushYourLuckState,
   type TaggedGameView,
   type VisibilityType,
 } from "@gamenite/shared";
@@ -10,11 +12,34 @@ import { populateSafeUserInfo } from "./user.service.ts";
 import { type GameServicer } from "../games/gameServiceManager.ts";
 import { nimGameService } from "../games/nim/nim.ts";
 import { guessGameService } from "../games/guess/guess.ts";
+import {
+  computePushYourLuckOutcome,
+  computePushYourLuckTimeoutOutcome,
+  pushYourLuckGameService,
+} from "../games/pushYourLuck/pushYourLuck.ts";
 import { type GameViewUpdates, type UserWithId } from "../types.ts";
 import { GameRepo } from "../repository.ts";
 import { areFriends } from "./friend.service.ts";
 import { createTransaction, getAvailableBalance } from "./currency.service.ts";
 import { stopGameTimer } from "./gameTimer.service.ts";
+
+async function buildPushYourLuckChatEnd(
+  state: PushYourLuckState,
+  playerUserIds: string[],
+): Promise<PushYourLuckChatEnd> {
+  const o = state.endedByTimeout
+    ? computePushYourLuckTimeoutOutcome(state)
+    : computePushYourLuckOutcome(state);
+  if (o.kind === "noWinners") {
+    return { kind: "noWinners" };
+  }
+  const winner = await populateSafeUserInfo(playerUserIds[o.winnerIndex]);
+  return {
+    kind: "winner",
+    winnerUsername: winner.username,
+    winnerDisplay: winner.display,
+  };
+}
 
 /**
  * The service interface for individual games
@@ -22,7 +47,59 @@ import { stopGameTimer } from "./gameTimer.service.ts";
 export const gameServices: { [key in GameKey]: GameServicer } = {
   nim: nimGameService,
   guess: guessGameService,
+  pushYourLuck: pushYourLuckGameService,
 };
+
+export interface PushYourLuckTimerExpiryResult {
+  views: GameViewUpdates;
+  chatId: string;
+  pushYourLuckChatEnd: PushYourLuckChatEnd;
+  moveLogUser: UserWithId;
+}
+
+/**
+ * Ends Push Your Luck when the round timer hits zero.
+ * Returns null if the game is missing, already done, or not Push Your Luck.
+ */
+export async function applyPushYourLuckTimerExpiry(
+  gameId: string,
+): Promise<PushYourLuckTimerExpiryResult | null> {
+  const game = await GameRepo.find(gameId);
+  if (!game || game.done || game.type !== "pushYourLuck" || !game.state) return null;
+
+  const state = game.state as PushYourLuckState;
+  if (state.endedByTimeout) return null;
+  if (state.locked.every(Boolean)) return null;
+
+  const newState: PushYourLuckState = {
+    ...state,
+    locked: state.locked.map(() => true),
+    endedByTimeout: true,
+  };
+
+  game.state = newState;
+  game.done = true;
+  await GameRepo.set(gameId, game);
+
+  stopGameTimer(gameId);
+
+  const updates: GameViewUpdates = {
+    watchers: gameServices.pushYourLuck.view(newState, -1),
+    players: game.players.map((userId, index) => ({
+      userId,
+      view: gameServices.pushYourLuck.view(newState, index),
+    })),
+  };
+
+  const chatEnd = await buildPushYourLuckChatEnd(newState, game.players);
+  const host = await populateSafeUserInfo(game.createdBy);
+  return {
+    views: updates,
+    chatId: game.chat,
+    pushYourLuckChatEnd: chatEnd,
+    moveLogUser: { userId: game.createdBy, username: host.username },
+  };
+}
 
 /**
  * Expand a stored game
@@ -42,6 +119,7 @@ async function populateGameInfo(gameId: string): Promise<GameInfo> {
     visibility: game.visibility,
     status: !game.state ? "waiting" : game.done ? "done" : "active",
     minPlayers: gameServices[game.type].minPlayers,
+    onlyCreatorCanStart: gameServices[game.type].onlyCreatorCanStart,
     wagerAmount: game.wagerAmount,
   };
 }
@@ -182,6 +260,9 @@ export async function startGame(gameId: string, user: UserWithId): Promise<GameV
   if (game.players.length < gameServices[key].minPlayers) {
     throw new Error(`user ${user.username} starting underpopulated game`);
   }
+  if (gameServices[key].onlyCreatorCanStart && user.userId !== game.createdBy) {
+    throw new Error(`user ${user.username} is not permitted to start this game`);
+  }
   if (!game.players.some((userId) => userId === user.userId)) {
     throw new Error(`user ${user.username} starting game they're not in`);
   }
@@ -230,7 +311,12 @@ export async function getInviteCode(gameId: string, user: UserWithId): Promise<s
  */
 export interface GameUpdateResult {
   views: GameViewUpdates;
+  /** Machine-oriented description of the move (not always sent to chat). */
   moveDescription: string;
+  /** When null, no move-log line is written to chat (unless `pushYourLuckChatEnd` is set). */
+  chatLogMessage: string | null;
+  /** Populated when a Push Your Luck game just ended (structured chat line). */
+  pushYourLuckChatEnd?: PushYourLuckChatEnd;
   chatId: string;
 }
 
@@ -267,9 +353,22 @@ export async function updateGame(
     stopGameTimer(gameId);
   }
 
+  let chatLogMessage = result.chatLogMessage;
+  let pushYourLuckChatEnd: PushYourLuckChatEnd | undefined;
+
+  if (game.type === "pushYourLuck" && result.done) {
+    pushYourLuckChatEnd = await buildPushYourLuckChatEnd(
+      result.state as PushYourLuckState,
+      game.players,
+    );
+    chatLogMessage = "";
+  }
+
   return {
     views: result.views,
     moveDescription: result.moveDescription,
+    chatLogMessage,
+    pushYourLuckChatEnd,
     chatId: game.chat,
   };
 }

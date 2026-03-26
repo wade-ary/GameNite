@@ -14,6 +14,13 @@ export interface DatabaseChat {
 }
 
 /**
+ * Structured end-of-game line for Push Your Luck (chat shows "You win" / display name per viewer).
+ */
+export type PushYourLuckChatEnd =
+  | { kind: "noWinners" }
+  | { kind: "winner"; winnerUsername: string; winnerDisplay?: string };
+
+/**
  * Represents a game move log entry as exposed to the client
  * - `moveDescription`: the suffix describing what happened (e.g. " took two tokens, leaving 19")
  * - `user`: the user who made the move
@@ -23,6 +30,7 @@ export interface MoveLogInfo {
   moveDescription: string;
   user: SafeUserInfo;
   createdAt: Date;
+  pushYourLuckChatEnd?: PushYourLuckChatEnd;
 }
 
 /**
@@ -78,4 +86,5 @@ export interface ChatMoveLogPayload {
   moveDescription: string;
   user: SafeUserInfo;
   createdAt: Date;
+  pushYourLuckChatEnd?: PushYourLuckChatEnd;
 }

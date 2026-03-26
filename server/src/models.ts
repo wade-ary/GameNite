@@ -1,4 +1,4 @@
-import type { GameKey, VisibilityType } from "@gamenite/shared";
+import type { GameKey, PushYourLuckChatEnd, VisibilityType } from "@gamenite/shared";
 
 /**
  * Record identifiers used to look up keys in a database. This type
@@ -46,6 +46,8 @@ export interface MoveLogEntry {
   moveDescription: string;
   userId: RecordId;
   createdAt: DateISO;
+  /** Present for Push Your Luck game-over chat lines. */
+  pushYourLuckChatEnd?: PushYourLuckChatEnd;
 }
 
 /**

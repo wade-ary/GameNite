@@ -20,6 +20,11 @@ export interface GameServicer {
   maxPlayers: number | null;
 
   /**
+   * When true, only the host may start the game; joining when full does not auto-start.
+   */
+  onlyCreatorCanStart?: boolean;
+
+  /**
    * Initializes a new game with a given list of players
    * @param players - All game players' user IDs (needed to prepare updates)
    * @returns the game ID and initial views for all players
@@ -52,6 +57,8 @@ export interface GameServicer {
     views: GameViewUpdates;
     done: boolean;
     moveDescription: string;
+    /** Suffix for chat; `null` means do not log this move to chat. */
+    chatLogMessage: string | null;
   };
 }
 
@@ -68,6 +75,10 @@ export class GameService<State, View> implements GameServicer {
 
   get maxPlayers() {
     return this._logic.maxPlayers;
+  }
+
+  get onlyCreatorCanStart() {
+    return this._logic.onlyCreatorCanStart ?? false;
   }
 
   private _view(state: State, playerIndex: number) {
@@ -92,11 +103,16 @@ export class GameService<State, View> implements GameServicer {
   update(state: any, move: unknown, playerIndex: number, players: string[]) {
     const newState = this._logic.update(state, move, playerIndex);
     if (!newState) return null;
+    const moveDescription = this._logic.describeMove(state, newState, move, playerIndex);
+    const chatLogMessage = this._logic.describeChatMove
+      ? this._logic.describeChatMove(state, newState, move, playerIndex)
+      : moveDescription;
     return {
       state: newState,
       views: this._makePlayerViews(players, newState),
       done: this._logic.isDone(newState),
-      moveDescription: this._logic.describeMove(state, newState, move, playerIndex),
+      moveDescription,
+      chatLogMessage,
     };
   }
 

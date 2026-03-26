@@ -7,6 +7,7 @@ import {
 } from "@gamenite/shared";
 import { type RestAPI, type GameViewUpdates, type SocketAPI, type GameServer } from "../types.ts";
 import {
+  applyPushYourLuckTimerExpiry,
   createGame,
   gameServices,
   getGameById,
@@ -17,7 +18,8 @@ import {
   updateGame,
   viewGame,
 } from "../services/game.service.ts";
-import { getGameTimerUpdate } from "../services/gameTimer.service.ts";
+import { getGameTimerUpdate, startGameTimerBroadcast } from "../services/gameTimer.service.ts";
+import { GameRepo } from "../repository.ts";
 import { addMoveLogToChat } from "../services/chat.service.ts";
 import { z } from "zod";
 import { logSocketError } from "./socket.controller.ts";
@@ -168,8 +170,9 @@ export const socketJoinAsPlayer: SocketAPI = (socket, io) => async (body) => {
       await socket.join(userRoom(payload.gameId, user.userId));
     }
 
-    // If the game is full, it starts automatically
-    if (game.players.length === gameServices[game.type].maxPlayers) {
+    // If the game is full, it starts automatically (unless only the host may start)
+    const svc = gameServices[game.type];
+    if (svc.maxPlayers !== null && game.players.length === svc.maxPlayers && !svc.onlyCreatorCanStart) {
       sendViewUpdates(io, payload.gameId, await startGame(payload.gameId, user));
     }
   } catch (err) {
@@ -188,6 +191,29 @@ export const socketStart: SocketAPI = (socket, io) => async (body) => {
     const { auth, payload: gameId } = withAuth(z.string()).parse(body);
     const user = await enforceAuth(auth);
     sendViewUpdates(io, gameId, await startGame(gameId, user));
+    const game = await GameRepo.find(gameId);
+    if (game?.type === "pushYourLuck" && game.state && !game.done) {
+      startGameTimerBroadcast(io, {
+        gameId,
+        durationMs: 60_000,
+        warningMs: 10_000,
+        onExpired: () => {
+          void (async () => {
+            const result = await applyPushYourLuckTimerExpiry(gameId);
+            if (!result) return;
+            sendViewUpdates(io, gameId, result.views);
+            const moveLogPayload = await addMoveLogToChat(
+              result.chatId,
+              "",
+              result.moveLogUser,
+              new Date(),
+              result.pushYourLuckChatEnd,
+            );
+            io.to(result.chatId).emit("chatMoveLog", moveLogPayload);
+          })();
+        },
+      });
+    }
   } catch (err) {
     logSocketError(socket, err);
   }
@@ -205,15 +231,24 @@ export const socketMakeMove: SocketAPI = (socket, io) => async (body) => {
       payload: { gameId, move },
     } = withAuth(zGameMakeMovePayload).parse(body);
     const user = await enforceAuth(auth);
-    const { views, moveDescription, chatId } = await updateGame(gameId, user, move);
+    const { views, chatLogMessage, pushYourLuckChatEnd, chatId } = await updateGame(
+      gameId,
+      user,
+      move,
+    );
     sendViewUpdates(io, gameId, views);
 
-    // Store the move description suffix and broadcast to the chat room
-    const now = new Date();
-    const moveLogPayload = await addMoveLogToChat(chatId, moveDescription, user, now);
-
-    // Broadcast the move log to the chat room
-    io.to(chatId).emit("chatMoveLog", moveLogPayload);
+    if (chatLogMessage !== null || pushYourLuckChatEnd !== undefined) {
+      const now = new Date();
+      const moveLogPayload = await addMoveLogToChat(
+        chatId,
+        chatLogMessage ?? "",
+        user,
+        now,
+        pushYourLuckChatEnd,
+      );
+      io.to(chatId).emit("chatMoveLog", moveLogPayload);
+    }
   } catch (err) {
     logSocketError(socket, err);
   }

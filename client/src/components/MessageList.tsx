@@ -24,6 +24,20 @@ export default function MessageList({ messages }: MessageListProps) {
         {messages.map((message) => {
           if ("meta" in message) {
             if (message.meta === "move") {
+              if (message.pushYourLuckChatEnd) {
+                const end = message.pushYourLuckChatEnd;
+                const line =
+                  end.kind === "noWinners"
+                    ? "Game Ends - NO WINNERS"
+                    : end.winnerUsername === user.username
+                      ? "Game Ends - You win"
+                      : `Game Ends - ${end.winnerDisplay ?? end.winnerUsername} wins`;
+                return (
+                  <div key={message.messageId} className="chatMoveLog">
+                    {line}
+                  </div>
+                );
+              }
               return (
                 <div key={message.messageId} className="chatMoveLog">
                   <UserLink user={message.user} />

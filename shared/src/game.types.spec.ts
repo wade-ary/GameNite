@@ -1,5 +1,5 @@
 import { expect, describe, it } from "vitest";
-import { zGuessMove, zNimMove } from "./game.types.ts";
+import { zGuessMove, zNimMove, zPushYourLuckMove } from "./game.types.ts";
 
 describe("zNimMove", () => {
   it("accepts valid inputs", () => {
@@ -29,5 +29,18 @@ describe("zGuessMove", () => {
     expect(zGuessMove.safeParse(-4)).toMatchObject({ success: false });
     expect(zGuessMove.safeParse(undefined)).toMatchObject({ success: false });
     expect(zGuessMove.safeParse("55")).toMatchObject({ success: false });
+  });
+});
+
+describe("zPushYourLuckMove", () => {
+  it("accepts roll and sit", () => {
+    expect(zPushYourLuckMove.safeParse({ type: "roll" })).toMatchObject({ success: true });
+    expect(zPushYourLuckMove.safeParse({ type: "sit" })).toMatchObject({ success: true });
+  });
+
+  it("rejects invalid payloads", () => {
+    expect(zPushYourLuckMove.safeParse({ type: "fold" })).toMatchObject({ success: false });
+    expect(zPushYourLuckMove.safeParse(null)).toMatchObject({ success: false });
+    expect(zPushYourLuckMove.safeParse("roll")).toMatchObject({ success: false });
   });
 });

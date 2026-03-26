@@ -66,6 +66,7 @@ export default function useSocketsForChat(chatId: string) {
         moveDescription: entry.moveDescription,
         user: entry.user,
         dateTime: new Date(entry.createdAt),
+        ...(entry.pushYourLuckChatEnd ? { pushYourLuckChatEnd: entry.pushYourLuckChatEnd } : {}),
       }));
 
       const allMessages = mergeByTime(chatMessages, moveLogMessages);
@@ -116,6 +117,9 @@ export default function useSocketsForChat(chatId: string) {
               moveDescription: payload.moveDescription,
               user: payload.user,
               dateTime: new Date(payload.createdAt),
+              ...(payload.pushYourLuckChatEnd
+                ? { pushYourLuckChatEnd: payload.pushYourLuckChatEnd }
+                : {}),
             },
           ];
         });

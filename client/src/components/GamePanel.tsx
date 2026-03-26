@@ -24,6 +24,7 @@ export default function GamePanel({
   minPlayers,
   visibility,
   createdBy,
+  onlyCreatorCanStart = false,
   wagerAmount,
   inviteCode: initialInviteCode,
 }: GamePanelProps) {
@@ -36,8 +37,18 @@ export default function GamePanel({
   const [pendingInviteCode, setPendingInviteCode] = useState<string>("");
   const isHost = createdBy.username === user.username;
 
-  const { view, players, userPlayerIndex, hasWatched, joinError, joinGame, startGame } =
-    useSocketsForGame(gameId, initialPlayers);
+  const {
+    view,
+    players,
+    userPlayerIndex,
+    hasWatched,
+    joinError,
+    joinGame,
+    startGame,
+    timeRemainingMs,
+    timerWarning,
+    timerEnded,
+  } = useSocketsForGame(gameId, initialPlayers);
 
   const isWageredGame = Boolean(wagerAmount && wagerAmount > 0);
 
@@ -128,13 +139,19 @@ export default function GamePanel({
             </div>
           )
         }
+        {userPlayerIndex >= 0 && !view && players.length >= minPlayers && onlyCreatorCanStart && !isHost && (
+          <p className="smallAndGray">Waiting for the host to start the game.</p>
+        )}
         {
-          // If the game hasn't started and the user has joined, they can start the game if a minimum number of players are present
-          userPlayerIndex >= 0 && !view && players.length >= minPlayers && (
-            <button className="primary narrow" onClick={startGame}>
-              Start Game
-            </button>
-          )
+          // If the game hasn't started and the user has joined, they can start when minimum players are present (host-only when configured)
+          userPlayerIndex >= 0 &&
+            !view &&
+            players.length >= minPlayers &&
+            (!onlyCreatorCanStart || isHost) && (
+              <button className="primary narrow" onClick={startGame}>
+                Start Game
+              </button>
+            )
         }
       </div>
       {view ? (
@@ -144,6 +161,11 @@ export default function GamePanel({
             userPlayerIndex={userPlayerIndex}
             players={players}
             view={view}
+            pushYourLuckTimer={
+              view.type === "pushYourLuck"
+                ? { timeRemainingMs, timerWarning, timerEnded }
+                : undefined
+            }
           />
         </div>
       ) : (

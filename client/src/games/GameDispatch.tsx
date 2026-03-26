@@ -1,15 +1,18 @@
 import type { SafeUserInfo, TaggedGameView } from "@gamenite/shared";
 import NimGame from "./NimGame.tsx";
 import GuessGame from "./GuessGame.tsx";
+import PushYourLuckGame from "./PushYourLuckGame.tsx";
 import { type JSX } from "react";
 import useLoginContext from "../hooks/useLoginContext.ts";
 import useAuth from "../hooks/useAuth.ts";
+import type { PushYourLuckTimerProps } from "../util/types.ts";
 
 interface GameDispatchProps {
   userPlayerIndex: number;
   players: SafeUserInfo[];
   gameId: string;
   view: TaggedGameView;
+  pushYourLuckTimer?: PushYourLuckTimerProps;
 }
 
 export default function GameDispatch({
@@ -17,6 +20,7 @@ export default function GameDispatch({
   gameId,
   players,
   view,
+  pushYourLuckTimer,
 }: GameDispatchProps): JSX.Element {
   const { socket } = useLoginContext();
   const auth = useAuth();
@@ -31,5 +35,12 @@ export default function GameDispatch({
       return <NimGame {...{ ...childProps, view: view.view }} />;
     case "guess":
       return <GuessGame {...{ ...childProps, view: view.view }} />;
+    case "pushYourLuck":
+      return (
+        <PushYourLuckGame
+          {...{ ...childProps, view: view.view }}
+          timer={pushYourLuckTimer}
+        />
+      );
   }
 }

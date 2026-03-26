@@ -22,6 +22,8 @@ export interface GameInfo {
   createdAt: Date;
   createdBy: SafeUserInfo;
   minPlayers: number;
+  /** When true, only the game creator may start the match (after joining). */
+  onlyCreatorCanStart?: boolean;
   wagerAmount?: number;
 }
 
@@ -55,7 +57,11 @@ export interface GameTimerUpdate {
  * add a new game.
  */
 export type GameKey = z.infer<typeof zGameKey>;
-export const zGameKey = z.union([z.literal("nim"), z.literal("guess")]);
+export const zGameKey = z.union([
+  z.literal("nim"),
+  z.literal("guess"),
+  z.literal("pushYourLuck"),
+]);
 
 export type VisibilityType = z.infer<typeof zVisibilityType>;
 export const zVisibilityType = z.enum(["PUBLIC", "FRIENDS_ONLY", "INVITE_ONLY"]);
@@ -88,6 +94,9 @@ export * from "./games/nim.types.ts";
 import type { GuessView } from "./games/guess.types.ts";
 export * from "./games/guess.types.ts";
 
+import type { PushYourLuckView } from "./games/pushYourLuck.types.ts";
+export * from "./games/pushYourLuck.types.ts";
+
 /**
  * The TaggedGameView type allows the views for different game to be
  * distinguished.
@@ -95,4 +104,7 @@ export * from "./games/guess.types.ts";
  * Each game should have a tagged game view. The `type` should be the game's
  * GameKey, and the `view` should be the type of the games view.
  */
-export type TaggedGameView = { type: "nim"; view: NimView } | { type: "guess"; view: GuessView };
+export type TaggedGameView =
+  | { type: "nim"; view: NimView }
+  | { type: "guess"; view: GuessView }
+  | { type: "pushYourLuck"; view: PushYourLuckView };

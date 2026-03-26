@@ -2,6 +2,7 @@ import {
   type ClientToServerEvents,
   type ErrorMsg,
   type MessageInfo,
+  type PushYourLuckChatEnd,
   type SafeUserInfo,
   type ServerToClientEvents,
 } from "@gamenite/shared";
@@ -31,6 +32,7 @@ export type ChatMessage =
       dateTime: Date;
       moveDescription: string;
       user: SafeUserInfo;
+      pushYourLuckChatEnd?: PushYourLuckChatEnd;
     };
 
 export interface GameProps<View, Move> {
@@ -38,4 +40,11 @@ export interface GameProps<View, Move> {
   players: SafeUserInfo[];
   view: View;
   makeMove: (move: Move) => void;
+}
+
+/** Mirrors `useSocketsForGame` timer state for Push Your Luck. */
+export interface PushYourLuckTimerProps {
+  timeRemainingMs: number | null;
+  timerWarning: boolean;
+  timerEnded: boolean;
 }

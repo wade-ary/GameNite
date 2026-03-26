@@ -20,6 +20,11 @@ import { type TaggedGameView } from "@gamenite/shared";
 export interface GameLogic<GameState, GameView> {
   minPlayers: number;
   maxPlayers: number | null;
+  /**
+   * When true, `startGame` rejects non-creators and a full room does not
+   * auto-start until the creator starts manually.
+   */
+  onlyCreatorCanStart?: boolean;
   start: (numPlayers: number) => GameState;
   update: (state: GameState, movePayload: unknown, playerIndex: number) => GameState | null;
   isDone: (state: GameState) => boolean;
@@ -31,4 +36,14 @@ export interface GameLogic<GameState, GameView> {
     movePayload: unknown,
     playerIndex: number,
   ) => string;
+  /**
+   * When set, this text is sent to the game chat move log instead of `describeMove`.
+   * Return `null` to skip logging for this move (e.g. hide per-move updates).
+   */
+  describeChatMove?: (
+    prevState: GameState,
+    newState: GameState,
+    movePayload: unknown,
+    playerIndex: number,
+  ) => string | null;
 }

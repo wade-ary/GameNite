@@ -1,4 +1,4 @@
-import { type ChatInfo, type ChatMoveLogPayload } from "@gamenite/shared";
+import { type ChatInfo, type ChatMoveLogPayload, type PushYourLuckChatEnd } from "@gamenite/shared";
 import { getMessagesById } from "./message.service.ts";
 import { populateSafeUserInfo } from "./user.service.ts";
 import { type UserWithId } from "../types.ts";
@@ -22,6 +22,9 @@ async function populateChatInfo(chatId: RecordId): Promise<ChatInfo> {
         moveDescription: entry.moveDescription,
         user: await populateSafeUserInfo(entry.userId),
         createdAt: new Date(entry.createdAt),
+        ...(entry.pushYourLuckChatEnd
+          ? { pushYourLuckChatEnd: entry.pushYourLuckChatEnd }
+          : {}),
       })),
     ),
   };
@@ -96,6 +99,7 @@ export async function addMoveLogToChat(
   moveDescription: string,
   user: UserWithId,
   createdAt: Date,
+  pushYourLuckChatEnd?: PushYourLuckChatEnd,
 ): Promise<ChatMoveLogPayload> {
   const chat = await ChatRepo.find(chatId);
   if (!chat) throw new Error(`move log added to invalid chat id`);
@@ -103,6 +107,7 @@ export async function addMoveLogToChat(
     moveDescription,
     userId: user.userId,
     createdAt: createdAt.toISOString(),
+    ...(pushYourLuckChatEnd ? { pushYourLuckChatEnd } : {}),
   };
   const newChat: ChatRecord = {
     ...chat,
@@ -110,7 +115,13 @@ export async function addMoveLogToChat(
   };
   await ChatRepo.set(chatId, newChat);
   const safeUser = await populateSafeUserInfo(user.userId);
-  return { chatId, moveDescription, user: safeUser, createdAt };
+  return {
+    chatId,
+    moveDescription,
+    user: safeUser,
+    createdAt,
+    ...(pushYourLuckChatEnd ? { pushYourLuckChatEnd } : {}),
+  };
 }
 
 /**
