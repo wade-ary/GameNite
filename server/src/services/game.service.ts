@@ -333,15 +333,32 @@ export async function startGame(gameId: string, user: UserWithId): Promise<GameV
 }
 
 /**
- * Get a list of all games
+ * Get a list of games visible to a given user:
+ * - PUBLIC games are always shown
+ * - FRIENDS_ONLY games are shown only to the host and their friends
+ * - INVITE_ONLY games are never shown in the lobby
  *
- * @returns a list of game summaries, ordered reverse chronologically
+ * @param userId - The requesting user's id
+ * @returns a list of visible game summaries, ordered reverse chronologically
  */
-export async function getGames(): Promise<GameInfo[]> {
+export async function getGames(userId: string): Promise<GameInfo[]> {
   const keys = await GameRepo.getAllKeys();
-  const unsorted = await Promise.all(keys.map(populateGameInfo));
 
-  return unsorted.toSorted((game1, game2) => game2.createdAt.getTime() - game1.createdAt.getTime());
+  const visibleKeys = (
+    await Promise.all(
+      keys.map(async (gameId) => {
+        const game = await GameRepo.get(gameId);
+        if (game.visibility === "PUBLIC") return gameId;
+        if (game.visibility === "INVITE_ONLY") return gameId;
+        // FRIENDS_ONLY: visible to host and their friends
+        if (game.createdBy === userId) return gameId;
+        return (await areFriends(game.createdBy, userId)) ? gameId : null;
+      }),
+    )
+  ).filter((k): k is string => k !== null);
+
+  const unsorted = await Promise.all(visibleKeys.map(populateGameInfo));
+  return unsorted.toSorted((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
 
 /**
