@@ -1,7 +1,8 @@
 import "./SideBarNav.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, type NavLinkRenderProps } from "react-router-dom";
 import useAuth from "../hooks/useAuth.ts";
+import { listFriendRequests } from "../services/friendService.ts";
 
 /**
  * The SideBarNav component contains the primary naviagation menu. It
@@ -10,7 +11,9 @@ import useAuth from "../hooks/useAuth.ts";
  */
 export default function SideBarNav() {
   const [showOptions, setShowOptions] = useState<boolean>(false);
-  const { username } = useAuth();
+  const auth = useAuth();
+  const { username } = auth;
+  const [incomingRequestCount, setIncomingRequestCount] = useState<number>(0);
 
   const toggleOptions = () => {
     setShowOptions(!showOptions);
@@ -18,6 +21,35 @@ export default function SideBarNav() {
 
   const navClass = ({ isActive }: NavLinkRenderProps) =>
     `menu_button ${isActive ? "menu_selected" : ""}`;
+
+  useEffect(() => {
+    let ignore = false;
+
+    const refreshIncomingRequestCount = async () => {
+      const requestsRes = await listFriendRequests(auth);
+      if (ignore || "error" in requestsRes) return;
+      setIncomingRequestCount(requestsRes.incoming.length);
+    };
+
+    void refreshIncomingRequestCount();
+
+    const handleFriendRequestsUpdated: EventListener = (event) => {
+      const friendRequestEvent = event as CustomEvent<{ incomingCount?: number }>;
+      setIncomingRequestCount(friendRequestEvent.detail?.incomingCount ?? 0);
+    };
+
+    window.addEventListener("friendRequestsUpdated", handleFriendRequestsUpdated);
+
+    const intervalId = window.setInterval(() => {
+      void refreshIncomingRequestCount();
+    }, 30000);
+
+    return () => {
+      ignore = true;
+      window.removeEventListener("friendRequestsUpdated", handleFriendRequestsUpdated);
+      window.clearInterval(intervalId);
+    };
+  }, [auth]);
 
   return (
     <div className="sideBarNav">
@@ -28,7 +60,15 @@ export default function SideBarNav() {
         Games
       </NavLink>
       <NavLink to="/friends" className={navClass}>
-        Friends
+        <span>Friends</span>
+        {incomingRequestCount > 0 && (
+          <span
+            className="friendsRequestBadge"
+            aria-label={`${incomingRequestCount} request${incomingRequestCount === 1 ? "" : "s"}`}
+          >
+            {incomingRequestCount} request{incomingRequestCount === 1 ? "" : "s"}
+          </span>
+        )}
       </NavLink>
       <NavLink to="/forum" className={navClass}>
         Forum

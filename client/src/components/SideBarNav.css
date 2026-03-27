@@ -13,11 +13,23 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  gap: 0.4rem;
   min-height: 2.5rem;
   width: 100%;
   border-radius: 0.5rem;
   color: cornflowerblue;
   text-decoration: none;
+}
+
+.friendsRequestBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  line-height: 1;
+  background: rgba(100, 149, 237, 0.18);
+  color: #335a9b;
 }
 
 .menu_selected {

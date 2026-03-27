@@ -21,6 +21,15 @@ export default function Friends() {
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
+  const setRequestsAndNotify = (nextRequests: FriendRequestsInfo) => {
+    setRequests(nextRequests);
+    window.dispatchEvent(
+      new CustomEvent("friendRequestsUpdated", {
+        detail: { incomingCount: nextRequests.incoming.length },
+      }),
+    );
+  };
+
   const refresh = async () => {
     setLoading(true);
     const [friendsRes, requestsRes] = await Promise.all([
@@ -36,7 +45,7 @@ export default function Friends() {
       setFriends(friendsRes);
     }
 
-    if (!("error" in requestsRes)) setRequests(requestsRes);
+    if (!("error" in requestsRes)) setRequestsAndNotify(requestsRes);
     setLoading(false);
   };
 
@@ -56,7 +65,7 @@ export default function Friends() {
         setFriends(friendsRes);
       }
 
-      if (!("error" in requestsRes)) setRequests(requestsRes);
+      if (!("error" in requestsRes)) setRequestsAndNotify(requestsRes);
       setLoading(false);
     };
 
