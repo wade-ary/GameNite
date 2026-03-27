@@ -2,10 +2,10 @@ import "./ConfirmationModal.css";
 import { type ReactNode } from "react";
 
 interface ConfirmationModalProps {
-  title: string;
+  title: ReactNode;
   message: ReactNode;
   confirmLabel: string;
-  cancelLabel?: string;
+  cancelLabel?: string | null;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -31,11 +31,13 @@ export default function ConfirmationModal({
         onClick={(event) => event.stopPropagation()}
       >
         <h3 id="title">{title}</h3>
-        <p className="modalMessage">{message}</p>
+        <div className="modalMessage">{message}</div>
         <div className="modalActions">
-          <button className="narrow secondary" onClick={onCancel}>
-            {cancelLabel}
-          </button>
+          {cancelLabel && (
+            <button className="narrow secondary" onClick={onCancel}>
+              {cancelLabel}
+            </button>
+          )}
           <button className="narrow primary" onClick={onConfirm}>
             {confirmLabel}
           </button>

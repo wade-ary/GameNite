@@ -10,6 +10,61 @@ import UserLink from "./UserLink.tsx";
 import { useEffect, useState } from "react";
 import { getInviteCode } from "../services/gameService.ts";
 import WagerConfirmationModal from "./WagerConfirmationModal.tsx";
+import WagerResultModal from "./WagerResultModal.tsx";
+
+type WagerOutcome = {
+  outcome: "win" | "loss" | "draw";
+  amountDelta: number;
+};
+
+function resolveWagerOutcome(
+  view: ReturnType<typeof useSocketsForGame>["view"],
+  userPlayerIndex: number,
+  playerCount: number,
+  wagerAmount?: number,
+): WagerOutcome | null {
+  if (!view || userPlayerIndex < 0 || !wagerAmount || wagerAmount <= 0) {
+    return null;
+  }
+
+  let outcome: WagerOutcome["outcome"] | null = null;
+
+  if (view.type === "nim") {
+    if (view.view.remaining > 0) return null;
+    outcome = view.view.nextPlayer === userPlayerIndex ? "win" : "loss";
+  } else if (view.type === "guess") {
+    if (!view.view.finished) return null;
+
+    const distances = view.view.allGuesses.map((playerGuesses) => {
+      const lastGuess = playerGuesses[playerGuesses.length - 1];
+      return lastGuess.distance;
+    });
+    const bestDistance = Math.min(...distances);
+    const winners = distances
+      .map((distance, index) => ({ distance, index }))
+      .filter(({ distance }) => distance === bestDistance);
+
+    if (winners.length !== 1) {
+      outcome = "draw";
+    } else {
+      outcome = winners[0].index === userPlayerIndex ? "win" : "loss";
+    }
+  } else if (view.type === "pushYourLuck") {
+    if (!view.view.finished || !view.view.outcome) return null;
+    if (view.view.outcome.kind === "noWinners") {
+      outcome = "draw";
+    } else {
+      outcome = view.view.outcome.winnerIndex === userPlayerIndex ? "win" : "loss";
+    }
+  }
+
+  if (!outcome) {
+    return null;
+  }
+
+  const amountDelta = outcome === "win" ? (playerCount - 1) * wagerAmount : -wagerAmount;
+  return { outcome, amountDelta };
+}
 
 /**
  * A game panel allows viewing the status and players of a live game
@@ -35,6 +90,7 @@ export default function GamePanel({
   const [inviteStatus, setInviteStatus] = useState<null | string>(null);
   const [showJoinConfirm, setShowJoinConfirm] = useState<boolean>(false);
   const [pendingInviteCode, setPendingInviteCode] = useState<string>("");
+  const [dismissedWagerResultKey, setDismissedWagerResultKey] = useState<string | null>(null);
   const isHost = createdBy.username === user.username;
 
   const {
@@ -53,6 +109,11 @@ export default function GamePanel({
   } = useSocketsForGame(gameId, initialPlayers);
 
   const isWageredGame = Boolean(wagerAmount && wagerAmount > 0);
+  const wagerOutcome = resolveWagerOutcome(view, userPlayerIndex, players.length, wagerAmount);
+  const wagerResultKey = wagerOutcome
+    ? `${gameId}:${wagerOutcome.outcome}:${wagerOutcome.amountDelta}`
+    : null;
+  const showWagerResult = Boolean(wagerResultKey && wagerResultKey !== dismissedWagerResultKey);
 
   const handleJoinClick = () => {
     if (!isWageredGame) {
@@ -72,6 +133,11 @@ export default function GamePanel({
   const handleCancelJoin = () => {
     setShowJoinConfirm(false);
     setPendingInviteCode("");
+  };
+
+  const handleCloseWagerResult = () => {
+    if (!wagerResultKey) return;
+    setDismissedWagerResultKey(wagerResultKey);
   };
 
   useEffect(() => {
@@ -209,6 +275,14 @@ export default function GamePanel({
           wagerAmount={wagerAmount!}
           onConfirm={handleConfirmJoin}
           onCancel={handleCancelJoin}
+        />
+      )}
+      {showWagerResult && wagerOutcome && (
+        <WagerResultModal
+          outcome={wagerOutcome.outcome}
+          amountDelta={wagerOutcome.amountDelta}
+          currentBalance={user.balance}
+          onClose={handleCloseWagerResult}
         />
       )}
     </div>
