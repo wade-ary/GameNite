@@ -36,11 +36,6 @@ export default function GameDispatch({
     case "guess":
       return <GuessGame {...{ ...childProps, view: view.view }} />;
     case "pushYourLuck":
-      return (
-        <PushYourLuckGame
-          {...{ ...childProps, view: view.view }}
-          timer={pushYourLuckTimer}
-        />
-      );
+      return <PushYourLuckGame {...{ ...childProps, view: view.view }} timer={pushYourLuckTimer} />;
   }
 }

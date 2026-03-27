@@ -24,9 +24,7 @@ describe(`Guessing game's update() logic`, () => {
   });
   it("Forbids guessing after MAX_GUESSES", () => {
     const fullGuesses = Array.from({ length: MAX_GUESSES }, (_, i) => i + 1);
-    expect(
-      guessLogic.update({ secret: 44, guesses: [[], [], fullGuesses] }, 10, 2),
-    ).toBeNull();
+    expect(guessLogic.update({ secret: 44, guesses: [[], [], fullGuesses] }, 10, 2)).toBeNull();
   });
   it("Should accept in-range moves and append to the correct player's guesses", () => {
     expect(guessLogic.update({ secret: 44, guesses: [[], [], []] }, 10, 0)).toStrictEqual({
@@ -109,9 +107,7 @@ describe(`Guessing game's tagView() logic`, () => {
     const finishedView = {
       finished: true as const,
       secret: 12,
-      allGuesses: [
-        full.map((g) => ({ guess: g, distance: Math.abs(g - 12) })),
-      ],
+      allGuesses: [full.map((g) => ({ guess: g, distance: Math.abs(g - 12) }))],
       maxGuesses: MAX_GUESSES,
     };
     expect(guessLogic.tagView(finishedView)).toStrictEqual({

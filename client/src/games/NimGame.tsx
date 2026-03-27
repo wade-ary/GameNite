@@ -9,7 +9,8 @@ export default function NimGame({
 }: GameProps<NimView, NimMove>) {
   const isMyTurn = userPlayerIndex === view.nextPlayer;
   const normalDisabled = !isMyTurn || view.remaining === 0;
-  const abilityDisabled = !isMyTurn || view.remaining === 0 || view.myAbility == null || view.myAbilityUsed;
+  const abilityDisabled =
+    !isMyTurn || view.remaining === 0 || view.myAbility == null || view.myAbilityUsed;
 
   function sendAbilityMove(ability: NimSpecialAbilityType, amount?: number) {
     const move: NimMove = {
@@ -56,7 +57,9 @@ export default function NimGame({
       )}
       {userPlayerIndex >= 0 && (
         <>
-          <div style={{ display: "flex", flexDirection: "row", gap: "0.5rem", marginTop: "0.5rem" }}>
+          <div
+            style={{ display: "flex", flexDirection: "row", gap: "0.5rem", marginTop: "0.5rem" }}
+          >
             <button
               className="secondary narrow"
               disabled={normalDisabled || view.remaining < 1}

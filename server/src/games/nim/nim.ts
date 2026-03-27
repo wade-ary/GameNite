@@ -177,4 +177,3 @@ export const nimLogic: GameLogic<NimState, NimView> = {
 };
 
 export const nimGameService = new GameService<NimState, NimView>(nimLogic);
-

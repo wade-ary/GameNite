@@ -27,12 +27,7 @@ export default function useNewGameForm() {
 
   const submitCreate = async (wagerAmountToUse?: number) => {
     setErr(null);
-    const game = await createGame(
-      auth,
-      gameKey as GameKey,
-      visibility,
-      wagerAmountToUse,
-    );
+    const game = await createGame(auth, gameKey as GameKey, visibility, wagerAmountToUse);
     if ("error" in game) {
       setErr(game.error);
       return;

@@ -200,4 +200,3 @@ describe("Push Your Luck tagView()", () => {
     expect(pushYourLuckLogic.tagView(view)).toStrictEqual({ type: "pushYourLuck", view });
   });
 });
-

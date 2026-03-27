@@ -79,5 +79,3 @@ export function createAbility(type: NimSpecialAbilityType): SpecialAbility {
     }
   }
 }
-
-

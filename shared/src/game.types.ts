@@ -57,11 +57,7 @@ export interface GameTimerUpdate {
  * add a new game.
  */
 export type GameKey = z.infer<typeof zGameKey>;
-export const zGameKey = z.union([
-  z.literal("nim"),
-  z.literal("guess"),
-  z.literal("pushYourLuck"),
-]);
+export const zGameKey = z.union([z.literal("nim"), z.literal("guess"), z.literal("pushYourLuck")]);
 
 export type VisibilityType = z.infer<typeof zVisibilityType>;
 export const zVisibilityType = z.enum(["PUBLIC", "FRIENDS_ONLY", "INVITE_ONLY"]);
