@@ -6,7 +6,6 @@ import {
   zNimMove,
   zNimAbilityMove,
   zNimNormalMove,
-  zNimNormalMoveNumber,
   zNimSpecialAbilityType,
 } from "@gamenite/shared";
 import { type GameLogic } from "../gameLogic.ts";

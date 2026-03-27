@@ -18,7 +18,7 @@ export class RemoveUpTo5Ability extends SpecialAbility {
   }
 
   apply(state: NimCoreState, playerIndex: number, amount?: number): NimCoreState | null {
-    if (amount == null) return null;
+    if (amount === undefined || amount === null) return null;
     if (!Number.isInteger(amount)) return null;
     if (amount < 1 || amount > 5) return null;
     if (amount > state.remaining) return null;
@@ -36,7 +36,7 @@ export class Add1To3Ability extends SpecialAbility {
   }
 
   apply(state: NimCoreState, playerIndex: number, amount?: number): NimCoreState | null {
-    if (amount == null) return null;
+    if (amount === undefined || amount === null) return null;
     if (!Number.isInteger(amount)) return null;
     if (amount < 1 || amount > 3) return null;
 

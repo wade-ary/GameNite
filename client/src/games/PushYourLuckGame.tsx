@@ -45,7 +45,7 @@ export default function PushYourLuckGame({
                   <>
                     {" "}
                     — your score: {view.myScore}
-                    {view.myLastRoll != null && ` (last roll: ${view.myLastRoll})`}
+                    {view.myLastRoll !== null && ` (last roll: ${view.myLastRoll})`}
                   </>
                 )
               )}

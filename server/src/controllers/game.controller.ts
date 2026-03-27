@@ -340,14 +340,9 @@ export const socketLeaveGame: SocketAPI = (socket, io) => async (body) => {
     const { auth, payload: gameId } = withAuth(z.string()).parse(body);
     const user = await enforceAuth(auth);
 
-    console.log(`LEAVE [${user.username}] attempting to leave game ${gameId}`);
-
     // Try waiting-room leave first
     const waitingResult = await leaveWaitingGame(gameId, user.userId);
-    console.log(
-      `LEAVE [${user.username}] leaveWaitingGame result:`,
-      waitingResult ? "success" : "null",
-    );
+
     if (waitingResult) {
       if (waitingResult.cancelled) {
         // Game cancelled — notify everyone

@@ -10,7 +10,7 @@ export default function NimGame({
   const isMyTurn = userPlayerIndex === view.nextPlayer;
   const normalDisabled = !isMyTurn || view.remaining === 0;
   const abilityDisabled =
-    !isMyTurn || view.remaining === 0 || view.myAbility == null || view.myAbilityUsed;
+    !isMyTurn || view.remaining === 0 || view.myAbility === null || view.myAbilityUsed;
 
   function sendAbilityMove(ability: NimSpecialAbilityType, amount?: number) {
     const move: NimMove = {
