@@ -6,7 +6,6 @@ import {
   zNimMove,
   zNimAbilityMove,
   zNimNormalMove,
-  zNimNormalMoveNumber,
   zNimSpecialAbilityType,
 } from "@gamenite/shared";
 import { type GameLogic } from "../gameLogic.ts";
@@ -177,4 +176,3 @@ export const nimLogic: GameLogic<NimState, NimView> = {
 };
 
 export const nimGameService = new GameService<NimState, NimView>(nimLogic);
-

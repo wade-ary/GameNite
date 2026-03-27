@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { guessLogic } from "../../src/games/guess/guess.ts";
+import { MAX_GUESSES } from "@gamenite/shared";
 
 describe(`Guessing game's start() logic`, () => {
   it("Should always start a game with the provided number of players", () => {
-    expect(guessLogic.start(2)).toStrictEqual({ secret: expect.anything(), guesses: [null, null] });
+    expect(guessLogic.start(2)).toStrictEqual({ secret: expect.anything(), guesses: [[], []] });
     expect(guessLogic.start(4)).toStrictEqual({
       secret: expect.anything(),
-      guesses: [null, null, null, null],
+      guesses: [[], [], [], []],
     });
   });
 });
@@ -14,78 +15,104 @@ describe(`Guessing game's start() logic`, () => {
 describe(`Guessing game's update() logic`, () => {
   it("Should reject a poorly-typed move", () => {
     expect(
-      guessLogic.update({ secret: expect.anything(), guesses: [null, null, null] }, null, 0),
+      guessLogic.update({ secret: expect.anything(), guesses: [[], [], []] }, null, 0),
     ).toBeNull();
   });
   it("Should reject moves that are out of range 1 to 100", () => {
-    expect(guessLogic.update({ secret: 44, guesses: [null, null, null] }, 0, 0)).toBeNull();
-    expect(guessLogic.update({ secret: 44, guesses: [null, null, null] }, 101, 0)).toBeNull();
+    expect(guessLogic.update({ secret: 44, guesses: [[], [], []] }, 0, 0)).toBeNull();
+    expect(guessLogic.update({ secret: 44, guesses: [[], [], []] }, 101, 0)).toBeNull();
   });
-  it("Forbids guessing twice", () => {
-    expect(guessLogic.update({ secret: 44, guesses: [null, null, 22] }, 10, 2)).toBeNull();
-    expect(guessLogic.update({ secret: 44, guesses: [null, null, 22] }, 22, 2)).toBeNull();
+  it("Forbids guessing after MAX_GUESSES", () => {
+    const fullGuesses = Array.from({ length: MAX_GUESSES }, (_, i) => i + 1);
+    expect(guessLogic.update({ secret: 44, guesses: [[], [], fullGuesses] }, 10, 2)).toBeNull();
   });
-  it("Should accept in-range moves and update the correct player", () => {
-    expect(guessLogic.update({ secret: 44, guesses: [null, null, null] }, 10, 0)).toStrictEqual({
+  it("Should accept in-range moves and append to the correct player's guesses", () => {
+    expect(guessLogic.update({ secret: 44, guesses: [[], [], []] }, 10, 0)).toStrictEqual({
       secret: 44,
-      guesses: [10, null, null],
+      guesses: [[10], [], []],
     });
-    expect(guessLogic.update({ secret: 44, guesses: [null, null, 90] }, 20, 1)).toStrictEqual({
+    expect(guessLogic.update({ secret: 44, guesses: [[], [], [90]] }, 20, 1)).toStrictEqual({
       secret: 44,
-      guesses: [null, 20, 90],
+      guesses: [[], [20], [90]],
     });
-    expect(guessLogic.update({ secret: 44, guesses: [99, 98, null] }, 20, 2)).toStrictEqual({
+    expect(guessLogic.update({ secret: 44, guesses: [[99], [98], []] }, 20, 2)).toStrictEqual({
       secret: 44,
-      guesses: [99, 98, 20],
+      guesses: [[99], [98], [20]],
     });
   });
 });
 
 describe(`Guessing game's isDone() logic`, () => {
-  it("Should only claim to be done if everyone has guessed", () => {
-    expect(guessLogic.isDone({ secret: 44, guesses: [null, null, null] })).toBe(false);
-    expect(guessLogic.isDone({ secret: 44, guesses: [null, 10, null] })).toBe(false);
-    expect(guessLogic.isDone({ secret: 44, guesses: [30, null, null] })).toBe(false);
-    expect(guessLogic.isDone({ secret: 44, guesses: [null, 99, 4] })).toBe(false);
-    expect(guessLogic.isDone({ secret: 44, guesses: [3, 99, 4] })).toBe(true);
+  it("Should only claim to be done if everyone has used all guesses", () => {
+    const full = Array.from({ length: MAX_GUESSES }, (_, i) => i + 1);
+    expect(guessLogic.isDone({ secret: 44, guesses: [[], [], []] })).toBe(false);
+    expect(guessLogic.isDone({ secret: 44, guesses: [[], [10], []] })).toBe(false);
+    expect(guessLogic.isDone({ secret: 44, guesses: [[30], [], []] })).toBe(false);
+    expect(guessLogic.isDone({ secret: 44, guesses: [[], full, full] })).toBe(false);
+    expect(guessLogic.isDone({ secret: 44, guesses: [full, full, full] })).toBe(true);
   });
 });
 
 describe(`Guessing game's viewAs() logic`, () => {
-  it("Should include only who has guessed for anonymous viewers, unless finished", () => {
-    expect(guessLogic.viewAs({ secret: 44, guesses: [null, null, 33] }, -1)).toStrictEqual({
+  const full = Array.from({ length: MAX_GUESSES }, (_, i) => i + 10);
+
+  it("Should show guess counts for anonymous viewers when unfinished", () => {
+    expect(guessLogic.viewAs({ secret: 44, guesses: [[], [], [33]] }, -1)).toStrictEqual({
       finished: false,
-      guesses: [false, false, true],
-    });
-    expect(guessLogic.viewAs({ secret: 44, guesses: [1, 2, 33] }, -1)).toStrictEqual({
-      finished: true,
-      secret: 44,
-      guesses: [1, 2, 33],
+      guessCounts: [0, 0, 1],
+      myGuesses: [],
+      maxGuesses: MAX_GUESSES,
     });
   });
-  it("Should include the current player guess, if any, unless finished", () => {
-    expect(guessLogic.viewAs({ secret: 44, guesses: [7, null, 33] }, 1)).toStrictEqual({
-      finished: false,
-      guesses: [true, false, true],
-    });
-    expect(guessLogic.viewAs({ secret: 44, guesses: [null, null, 33] }, 2)).toStrictEqual({
-      finished: false,
-      guesses: [false, false, true],
-      myGuess: 33,
-    });
-    expect(guessLogic.viewAs({ secret: 44, guesses: [7, 6, 33] }, 0)).toStrictEqual({
+
+  it("Should reveal everything when finished for anonymous viewers", () => {
+    expect(guessLogic.viewAs({ secret: 44, guesses: [full, full, full] }, -1)).toStrictEqual({
       finished: true,
       secret: 44,
-      guesses: [7, 6, 33],
+      allGuesses: [
+        full.map((g) => ({ guess: g, distance: Math.abs(g - 44) })),
+        full.map((g) => ({ guess: g, distance: Math.abs(g - 44) })),
+        full.map((g) => ({ guess: g, distance: Math.abs(g - 44) })),
+      ],
+      maxGuesses: MAX_GUESSES,
+    });
+  });
+
+  it("Should include the current player's guesses with distances when unfinished", () => {
+    expect(guessLogic.viewAs({ secret: 44, guesses: [[7], [], [33]] }, 0)).toStrictEqual({
+      finished: false,
+      guessCounts: [1, 0, 1],
+      myGuesses: [{ guess: 7, distance: 37 }],
+      maxGuesses: MAX_GUESSES,
+    });
+  });
+
+  it("Should reveal everything when finished for a player", () => {
+    expect(guessLogic.viewAs({ secret: 44, guesses: [full, full, full] }, 0)).toStrictEqual({
+      finished: true,
+      secret: 44,
+      allGuesses: [
+        full.map((g) => ({ guess: g, distance: Math.abs(g - 44) })),
+        full.map((g) => ({ guess: g, distance: Math.abs(g - 44) })),
+        full.map((g) => ({ guess: g, distance: Math.abs(g - 44) })),
+      ],
+      maxGuesses: MAX_GUESSES,
     });
   });
 });
 
 describe(`Guessing game's tagView() logic`, () => {
   it("Should appropriately tag the view", () => {
-    expect(guessLogic.tagView({ finished: true, secret: 12, guesses: [1, 2, 3] })).toStrictEqual({
+    const full = Array.from({ length: MAX_GUESSES }, (_, i) => i + 1);
+    const finishedView = {
+      finished: true as const,
+      secret: 12,
+      allGuesses: [full.map((g) => ({ guess: g, distance: Math.abs(g - 12) }))],
+      maxGuesses: MAX_GUESSES,
+    };
+    expect(guessLogic.tagView(finishedView)).toStrictEqual({
       type: "guess",
-      view: { finished: true, secret: 12, guesses: [1, 2, 3] },
+      view: finishedView,
     });
   });
 });

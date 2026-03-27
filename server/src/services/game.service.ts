@@ -77,7 +77,9 @@ async function settleWageredGame(gameId: string) {
 
   if (game.type === "pushYourLuck") {
     const state = game.state as PushYourLuckState;
-    const outcome = state.endedByTimeout ? computePushYourLuckTimeoutOutcome(state) : computePushYourLuckOutcome(state);
+    const outcome = state.endedByTimeout
+      ? computePushYourLuckTimeoutOutcome(state)
+      : computePushYourLuckOutcome(state);
     if (outcome.kind === "winner") {
       await payout(outcome.winnerIndex, game.players.length * wagerAmount);
     }
@@ -96,7 +98,9 @@ async function settleWageredGame(gameId: string) {
         return Math.abs(last - secret);
       });
       const min = Math.min(...distances);
-      const winners = distances.map((d, idx) => (d === min ? idx : null)).filter((x): x is number => x !== null);
+      const winners = distances
+        .map((d, idx) => (d === min ? idx : null))
+        .filter((x): x is number => x !== null);
       const uniqueWinner = winners.length === 1 ? winners[0] : null;
       await payout(uniqueWinner, 2 * wagerAmount);
     }
@@ -168,7 +172,7 @@ async function populateGameInfo(gameId: string): Promise<GameInfo> {
     players: await Promise.all(game.players.map(populateSafeUserInfo)),
     type: game.type,
     visibility: game.visibility,
-    status: !game.state ? "waiting" : game.done ? "done" : "active",
+    status: game.done ? "done" : !game.state ? "waiting" : "active",
     minPlayers: gameServices[game.type].minPlayers,
     onlyCreatorCanStart: gameServices[game.type].onlyCreatorCanStart,
     wagerAmount: game.wagerAmount,
@@ -251,6 +255,9 @@ export async function joinGame(
   if (!game) throw new Error(`user ${user.username} joining invalid game`);
   if (game.state) {
     throw new Error(`user ${user.username} joining game that started`);
+  }
+  if (game.done) {
+    throw new Error(`user ${user.username} joining game that is done`);
   }
   if (game.players.some((userId) => userId === user.userId)) {
     throw new Error(`user ${user.username} joining game they are in already`);
@@ -446,4 +453,124 @@ export async function viewGame(gameId: string, user: UserWithId) {
     view,
     players: await Promise.all(game.players.map(populateSafeUserInfo)),
   };
+}
+
+/**
+ * Result returned by forfeitGame for the controller to broadcast.
+ */
+export interface ForfeitResult {
+  views: GameViewUpdates;
+  chatId: string;
+  leavingUserId: string;
+}
+
+/**
+ * Forfeit a game because a player left or disconnected.
+ * Marks the game as done, settles wagers (winner = remaining player(s)),
+ * and stops any active timer.
+ *
+ * @param gameId - valid game id
+ * @param leavingUserId - the user who left/disconnected
+ * @returns forfeit result for broadcasting, or null if the game cannot be forfeited
+ */
+export async function forfeitGame(
+  gameId: string,
+  leavingUserId: string,
+): Promise<ForfeitResult | null> {
+  const game = await GameRepo.find(gameId);
+  if (!game) return null;
+  if (!game.state || game.done) return null;
+
+  // Verify the leaving user is actually a player
+  const leavingIndex = game.players.indexOf(leavingUserId);
+  if (leavingIndex < 0) return null;
+
+  // Mark the game as done
+  game.done = true;
+
+  // Settle wager: remaining players split the pool
+  const wagerAmount = game.wagerAmount ?? 0;
+  if (wagerAmount > 0 && !game.wagerSettled) {
+    const remainingPlayers = game.players.filter((id) => id !== leavingUserId);
+    const totalPool = game.players.length * wagerAmount;
+    const perWinner = Math.floor(totalPool / remainingPlayers.length);
+    for (const winnerId of remainingPlayers) {
+      await createTransaction(winnerId, gameId, "WIN", perWinner);
+    }
+    game.wagerSettled = true;
+  }
+
+  await GameRepo.set(gameId, game);
+  stopGameTimer(gameId);
+
+  // Build final views for all players
+  const views: GameViewUpdates = {
+    watchers: gameServices[game.type].view(game.state, -1),
+    players: game.players.map((userId, index) => ({
+      userId,
+      view: gameServices[game.type].view(game.state, index),
+    })),
+  };
+
+  return { views, chatId: game.chat, leavingUserId };
+}
+
+/**
+ * Result returned by leaveWaitingGame for the controller to broadcast.
+ */
+export interface LeaveWaitingResult {
+  /** Updated player list after the player left. Empty if the game was cancelled. */
+  players: string[];
+  /** User IDs whose balance was refunded (for balanceUpdated broadcasts). */
+  refundedUserIds: string[];
+  /** True if the game was cancelled because the creator left. */
+  cancelled: boolean;
+}
+
+/**
+ * Remove a player from a game that hasn't started yet.
+ * If the player is the creator, the entire game is cancelled and all
+ * players are refunded.
+ *
+ * @param gameId - valid game id
+ * @param userId - the user leaving
+ * @returns leave result for broadcasting, or null if the game cannot be left
+ */
+export async function leaveWaitingGame(
+  gameId: string,
+  userId: string,
+): Promise<LeaveWaitingResult | null> {
+  const game = await GameRepo.find(gameId);
+  if (!game) return null;
+  if (game.state || game.done) return null; // Game already started or finished
+
+  const playerIndex = game.players.indexOf(userId);
+  if (playerIndex < 0) return null;
+
+  const wagerAmount = game.wagerAmount ?? 0;
+  const refundedUserIds: string[] = [];
+
+  if (userId === game.createdBy) {
+    // Creator leaving → cancel the game, refund everyone
+    if (wagerAmount > 0) {
+      for (const playerId of game.players) {
+        await createTransaction(playerId, gameId, "RELEASE", wagerAmount);
+        refundedUserIds.push(playerId);
+      }
+    }
+    game.done = true;
+    game.players = [];
+    await GameRepo.set(gameId, game);
+    return { players: [], refundedUserIds, cancelled: true };
+  }
+
+  // Non-creator leaving → remove them and refund their wager
+  game.players = game.players.filter((id) => id !== userId);
+  if (wagerAmount > 0) {
+    await createTransaction(userId, gameId, "RELEASE", wagerAmount);
+    refundedUserIds.push(userId);
+  }
+  await GameRepo.set(gameId, game);
+
+  return { players: game.players, refundedUserIds, cancelled: false };
 }

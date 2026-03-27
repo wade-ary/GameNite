@@ -88,9 +88,7 @@ describe(`Nim's update() logic`, () => {
     ).toBeNull();
   });
   it("Should reject ability moves that do not match the player's assigned ability", () => {
-    expect(
-      nimLogic.update(baseState, { kind: "ability", ability: "passTurn" }, 0),
-    ).toBeNull();
+    expect(nimLogic.update(baseState, { kind: "ability", ability: "passTurn" }, 0)).toBeNull();
   });
   it("Should apply removeUpTo5 ability and mark it used", () => {
     const state = { ...baseState, remaining: 6, abilities: ["removeUpTo5", "passTurn"] } as const;

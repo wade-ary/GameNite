@@ -25,25 +25,31 @@ describe("POST /api/game/create", () => {
   it("should return 403 with bad auth", async () => {
     response = await supertest(app)
       .post(`/api/game/create`)
-      .send({ auth: authBad, payload: "nim" });
+      .send({ auth: authBad, payload: { gameKey: "nim", visibility: "PUBLIC" } });
     expect(response.status).toBe(403);
   });
 
   it("should succeed when asked to create a game of nim", async () => {
-    response = await supertest(app).post(`/api/game/create`).send({
-      auth: auth3,
-      payload: "nim",
-    });
+    response = await supertest(app)
+      .post(`/api/game/create`)
+      .send({
+        auth: auth3,
+        payload: { gameKey: "nim", visibility: "PUBLIC" },
+      });
     expect(response.status).toBe(200);
     expect(response.body).toStrictEqual({
       gameId: expect.anything(),
       chat: expect.anything(),
       type: "nim",
       status: "waiting",
+      visibility: "PUBLIC",
+      onlyCreatorCanStart: expect.any(Boolean),
       createdBy: {
         username: "user3",
         display: "Frau Drei",
         createdAt: expect.anything(),
+        balance: expect.any(Number),
+        reserved: expect.any(Number),
       },
       createdAt: expect.anything(),
       minPlayers: 2,
@@ -52,6 +58,8 @@ describe("POST /api/game/create", () => {
           username: "user3",
           display: "Frau Drei",
           createdAt: expect.anything(),
+          balance: expect.any(Number),
+          reserved: expect.any(Number),
         },
       ],
     });
@@ -65,10 +73,12 @@ describe("GET /api/game/:id", () => {
   });
 
   it("should succeed if a created game is requested", async () => {
-    response = await supertest(app).post(`/api/game/create`).send({
-      auth: auth3,
-      payload: "nim",
-    });
+    response = await supertest(app)
+      .post(`/api/game/create`)
+      .send({
+        auth: auth3,
+        payload: { gameKey: "nim", visibility: "PUBLIC" },
+      });
     expect(response.status).toBe(200);
     const gameInfo = response.body;
 

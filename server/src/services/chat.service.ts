@@ -22,9 +22,7 @@ async function populateChatInfo(chatId: RecordId): Promise<ChatInfo> {
         moveDescription: entry.moveDescription,
         user: await populateSafeUserInfo(entry.userId),
         createdAt: new Date(entry.createdAt),
-        ...(entry.pushYourLuckChatEnd
-          ? { pushYourLuckChatEnd: entry.pushYourLuckChatEnd }
-          : {}),
+        ...(entry.pushYourLuckChatEnd ? { pushYourLuckChatEnd: entry.pushYourLuckChatEnd } : {}),
       })),
     ),
   };

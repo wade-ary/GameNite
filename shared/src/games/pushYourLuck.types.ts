@@ -19,9 +19,7 @@ export const zPushYourLuckMove = z.discriminatedUnion("type", [
   z.object({ type: z.literal("sit") }),
 ]);
 
-export type PushYourLuckOutcome =
-  | { kind: "winner"; winnerIndex: number }
-  | { kind: "noWinners" };
+export type PushYourLuckOutcome = { kind: "winner"; winnerIndex: number } | { kind: "noWinners" };
 
 /**
  * Player-facing view of Push Your Luck.

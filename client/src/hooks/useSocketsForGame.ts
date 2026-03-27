@@ -23,6 +23,7 @@ export default function useSocketsForGame(gameId: string, initialPlayers: SafeUs
   const [hasWatched, setHasWatched] = useState<boolean>(false);
   const [players, setPlayers] = useState<SafeUserInfo[]>(initialPlayers);
   const [joinError, setJoinError] = useState<string | null>(null);
+  const [forfeitedBy, setForfeitedBy] = useState<string | null>(null);
   const [timeRemainingMs, setTimeRemainingMs] = useState<number | null>(null);
   const [timerWarning, setTimerWarning] = useState<boolean>(false);
   const [timerEnded, setTimerEnded] = useState<boolean>(false);
@@ -63,6 +64,14 @@ export default function useSocketsForGame(gameId: string, initialPlayers: SafeUs
     socket.on("gameStateUpdated", handleStateUpdated);
     socket.on("gameTimerUpdated", handleTimerUpdated);
     socket.on("gameJoinError", handleJoinError);
+
+    const handleForfeited = (payload: { gameId: string; forfeitedBy: string }) => {
+      if (payload.gameId === gameId) {
+        setForfeitedBy(payload.forfeitedBy);
+      }
+    };
+    socket.on("gameForfeited", handleForfeited);
+
     socket.emit("gameWatch", { auth, payload: gameId });
 
     return () => {
@@ -71,6 +80,7 @@ export default function useSocketsForGame(gameId: string, initialPlayers: SafeUs
       socket.off("gameStateUpdated", handleStateUpdated);
       socket.off("gameTimerUpdated", handleTimerUpdated);
       socket.off("gameJoinError", handleJoinError);
+      socket.off("gameForfeited", handleForfeited);
     };
   }, [gameId, socket, userPlayerIndex, auth]);
 
@@ -83,16 +93,22 @@ export default function useSocketsForGame(gameId: string, initialPlayers: SafeUs
     socket.emit("gameStart", { auth, payload: gameId });
   }
 
+  function leaveGame() {
+    socket.emit("gameLeave", { auth, payload: gameId });
+  }
+
   return {
     hasWatched,
     players,
     userPlayerIndex,
     view,
     joinError,
+    forfeitedBy,
     timeRemainingMs,
     timerWarning,
     timerEnded,
     joinGame,
     startGame,
+    leaveGame,
   };
 }

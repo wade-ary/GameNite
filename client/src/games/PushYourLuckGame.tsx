@@ -42,11 +42,11 @@ export default function PushYourLuckGame({
               ) : (
                 mine &&
                 view.myScore !== null && (
-                <>
-                  {" "}
-                  — your score: {view.myScore}
-                  {view.myLastRoll != null && ` (last roll: ${view.myLastRoll})`}
-                </>
+                  <>
+                    {" "}
+                    — your score: {view.myScore}
+                    {view.myLastRoll !== null && ` (last roll: ${view.myLastRoll})`}
+                  </>
                 )
               )}
             </li>
@@ -84,10 +84,18 @@ export default function PushYourLuckGame({
               Time remaining: {Math.ceil(timer.timeRemainingMs / 1000)}s
             </div>
           )}
-          <button type="button" className="primary narrow" onClick={() => makeMove({ type: "roll" })}>
+          <button
+            type="button"
+            className="primary narrow"
+            onClick={() => makeMove({ type: "roll" })}
+          >
             Roll
           </button>{" "}
-          <button type="button" className="primary narrow" onClick={() => makeMove({ type: "sit" })}>
+          <button
+            type="button"
+            className="primary narrow"
+            onClick={() => makeMove({ type: "sit" })}
+          >
             Sit
           </button>
         </div>

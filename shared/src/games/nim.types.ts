@@ -64,4 +64,3 @@ export const zNimAbilityMove = z.object({
  */
 export const zNimMove = z.union([zNimNormalMoveNumber, zNimNormalMove, zNimAbilityMove]);
 export type NimMove = z.infer<typeof zNimMove>;
-

@@ -88,7 +88,7 @@ export async function createAndLoadGame(
 
   if (doAssess) {
     await expect(page1.getByText("waiting for game to begin")).toBeVisible();
-    await expect(page2.getByText("waiting for game to begin")).toBeVisible();
+    await expect(page2.getByRole("button", { name: "Join Game" })).toBeVisible();
   }
 
   await page2.getByRole("button", { name: "Join Game" }).click();

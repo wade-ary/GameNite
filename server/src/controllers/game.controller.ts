@@ -9,11 +9,13 @@ import { type RestAPI, type GameViewUpdates, type SocketAPI, type GameServer } f
 import {
   applyPushYourLuckTimerExpiry,
   createGame,
+  forfeitGame,
   gameServices,
   getGameById,
   getInviteCode,
   getGames,
   joinGame,
+  leaveWaitingGame,
   startGame,
   updateGame,
   viewGame,
@@ -65,36 +67,38 @@ export const postCreate: RestAPI<GameInfo> = async (req, res) => {
  *
  * REST handlers need access to `io`, so this is a factory.
  */
-export const makePostCreate = (io: GameServer): RestAPI<GameInfo> => async (req, res) => {
-  const body = withAuth(zGameCreatePayload).safeParse(req.body);
-  if (body.error) {
-    res.status(400).send({ error: "Poorly-formed request" });
-    return;
-  }
+export const makePostCreate =
+  (io: GameServer): RestAPI<GameInfo> =>
+  async (req, res) => {
+    const body = withAuth(zGameCreatePayload).safeParse(req.body);
+    if (body.error) {
+      res.status(400).send({ error: "Poorly-formed request" });
+      return;
+    }
 
-  const user = await checkAuth(body.data.auth);
-  if (!user) {
-    res.status(403).send({ error: "Invalid credentials" });
-    return;
-  }
+    const user = await checkAuth(body.data.auth);
+    if (!user) {
+      res.status(403).send({ error: "Invalid credentials" });
+      return;
+    }
 
-  try {
-    const game = await createGame(
-      user,
-      body.data.payload.gameKey,
-      body.data.payload.visibility,
-      new Date(),
-      body.data.payload.wagerAmount,
-    );
+    try {
+      const game = await createGame(
+        user,
+        body.data.payload.gameKey,
+        body.data.payload.visibility,
+        new Date(),
+        body.data.payload.wagerAmount,
+      );
 
-    // Push latest balance into the client's LoginContext.
-    io.to(userBalanceRoom(user.userId)).emit("balanceUpdated", game.createdBy);
-    res.send(game);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to create game";
-    res.status(400).send({ error: message });
-  }
-};
+      // Push latest balance into the client's LoginContext.
+      io.to(userBalanceRoom(user.userId)).emit("balanceUpdated", game.createdBy);
+      res.send(game);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to create game";
+      res.status(400).send({ error: message });
+    }
+  };
 
 /**
  * Handle GET requests to `/api/game/:id`. Returns either 404 or a game info
@@ -204,7 +208,10 @@ export const socketJoinAsPlayer: SocketAPI = (socket, io) => async (body) => {
     io.to(payload.gameId).emit("gamePlayersUpdated", game.players);
 
     // Update the joiner's displayed balance after the wager debit.
-    io.to(userBalanceRoom(user.userId)).emit("balanceUpdated", await populateSafeUserInfo(user.userId));
+    io.to(userBalanceRoom(user.userId)).emit(
+      "balanceUpdated",
+      await populateSafeUserInfo(user.userId),
+    );
 
     // This socket should receive user-specific updates for this game, if it
     // isn't already
@@ -214,7 +221,11 @@ export const socketJoinAsPlayer: SocketAPI = (socket, io) => async (body) => {
 
     // If the game is full, it starts automatically (unless only the host may start)
     const svc = gameServices[game.type];
-    if (svc.maxPlayers !== null && game.players.length === svc.maxPlayers && !svc.onlyCreatorCanStart) {
+    if (
+      svc.maxPlayers !== null &&
+      game.players.length === svc.maxPlayers &&
+      !svc.onlyCreatorCanStart
+    ) {
       sendViewUpdates(io, payload.gameId, await startGame(payload.gameId, user));
     }
   } catch (err) {
@@ -314,6 +325,76 @@ export const socketMakeMove: SocketAPI = (socket, io) => async (body) => {
       );
       io.to(chatId).emit("chatMoveLog", moveLogPayload);
     }
+  } catch (err) {
+    logSocketError(socket, err);
+  }
+};
+
+/**
+ * Handle a request to leave a game. If the game hasn't started, the player is
+ * removed and their wager refunded. If the game is active, the player forfeits
+ * and the remaining player(s) win the wager.
+ */
+export const socketLeaveGame: SocketAPI = (socket, io) => async (body) => {
+  try {
+    const { auth, payload: gameId } = withAuth(z.string()).parse(body);
+    const user = await enforceAuth(auth);
+
+    // Try waiting-room leave first
+    const waitingResult = await leaveWaitingGame(gameId, user.userId);
+
+    if (waitingResult) {
+      if (waitingResult.cancelled) {
+        // Game cancelled — notify everyone
+        io.to(gameId).emit("gamePlayersUpdated", []);
+        io.to(gameId).emit("gameForfeited", {
+          gameId,
+          forfeitedBy: user.username,
+        });
+      } else {
+        const updatedPlayers = await Promise.all(waitingResult.players.map(populateSafeUserInfo));
+        io.to(gameId).emit("gamePlayersUpdated", updatedPlayers);
+      }
+      // Push balance updates for refunded players
+      for (const refundedId of waitingResult.refundedUserIds) {
+        io.to(userBalanceRoom(refundedId)).emit(
+          "balanceUpdated",
+          await populateSafeUserInfo(refundedId),
+        );
+      }
+      return;
+    }
+
+    // Otherwise try active-game forfeit
+    const forfeitResult = await forfeitGame(gameId, user.userId);
+    if (!forfeitResult) return;
+
+    sendViewUpdates(io, gameId, forfeitResult.views);
+    io.to(gameId).emit("gameForfeited", {
+      gameId,
+      forfeitedBy: user.username,
+    });
+
+    // Push balance updates for all players in the game
+    const game = await GameRepo.find(gameId);
+    if (game?.wagerSettled) {
+      for (const playerUserId of game.players) {
+        io.to(userBalanceRoom(playerUserId)).emit(
+          "balanceUpdated",
+          await populateSafeUserInfo(playerUserId),
+        );
+      }
+    }
+
+    // Log the forfeit to chat
+    const now = new Date();
+    const moveLogPayload = await addMoveLogToChat(
+      forfeitResult.chatId,
+      " left the game. Game forfeited",
+      user,
+      now,
+    );
+    io.to(forfeitResult.chatId).emit("chatMoveLog", moveLogPayload);
   } catch (err) {
     logSocketError(socket, err);
   }

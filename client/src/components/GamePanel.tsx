@@ -43,8 +43,10 @@ export default function GamePanel({
     userPlayerIndex,
     hasWatched,
     joinError,
+    forfeitedBy,
     joinGame,
     startGame,
+    leaveGame,
     timeRemainingMs,
     timerWarning,
     timerEnded,
@@ -139,11 +141,13 @@ export default function GamePanel({
             </div>
           )
         }
-        {userPlayerIndex >= 0 && !view && players.length >= minPlayers && onlyCreatorCanStart && !isHost && (
-          <p className="smallAndGray">Waiting for the host to start the game.</p>
-        )}
+        {userPlayerIndex >= 0 &&
+          !view &&
+          players.length >= minPlayers &&
+          onlyCreatorCanStart &&
+          !isHost && <p className="smallAndGray">Waiting for the host to start the game.</p>}
         {
-          // If the game hasn't started and the user has joined, they can start when minimum players are present (host-only when configured)
+          // If the game hasn't started and the user has joined, they can start the game if a minimum number of players are present
           userPlayerIndex >= 0 &&
             !view &&
             players.length >= minPlayers &&
@@ -153,7 +157,32 @@ export default function GamePanel({
               </button>
             )
         }
+        {
+          // If the user is a player, they can leave
+          userPlayerIndex >= 0 && (
+            <button className="narrow" onClick={leaveGame} style={{ marginTop: "0.5rem" }}>
+              Leave Game
+            </button>
+          )
+        }
       </div>
+      {forfeitedBy && (
+        <div
+          className="gameFrame content"
+          style={{
+            background: "#fef3cd",
+            color: "#856404",
+            padding: "0.75rem",
+            borderRadius: "6px",
+            marginBottom: "0.5rem",
+            fontWeight: 500,
+          }}
+        >
+          {forfeitedBy === user.username
+            ? "You forfeited the game."
+            : `${forfeitedBy} forfeited — you win!`}
+        </div>
+      )}
       {view ? (
         <div className="gameFrame">
           <GameDispatch
@@ -168,6 +197,10 @@ export default function GamePanel({
             }
           />
         </div>
+      ) : players.length === 0 ? (
+        <div className="gameFrame waiting content">Game cancelled</div>
+      ) : userPlayerIndex < 0 ? (
+        <div className="gameFrame waiting content">You left this game</div>
       ) : (
         <div className="gameFrame waiting content">waiting for game to begin</div>
       )}

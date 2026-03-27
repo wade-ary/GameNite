@@ -23,9 +23,15 @@ describe("Header component", () => {
     render(
       <LoginContext
         value={{
-          user: { username: "username", display: "displayname", createdAt: new Date("01-02-2025"), balance: 0, reserved: 0 },
+          user: {
+            username: "username",
+            display: "displayname",
+            createdAt: new Date("01-02-2025"),
+            balance: 0,
+            reserved: 0,
+          },
           pass: "pwd",
-          socket: {} as GameSocket,
+          socket: { on: vi.fn(), off: vi.fn(), emit: vi.fn() } as unknown as GameSocket,
           reset: mockedReset,
           setUser: mockedSetUser,
         }}
@@ -49,7 +55,7 @@ describe("Header component", () => {
             reserved: 0,
           },
           pass: "pwd",
-          socket: {} as GameSocket,
+          socket: { on: vi.fn(), off: vi.fn(), emit: vi.fn() } as unknown as GameSocket,
           reset: mockedReset,
           setUser: mockedSetUser,
         }}
@@ -75,7 +81,7 @@ describe("Header component", () => {
             reserved: 0,
           },
           pass: "pwd",
-          socket: {} as GameSocket,
+          socket: { on: vi.fn(), off: vi.fn(), emit: vi.fn() } as unknown as GameSocket,
           reset: mockedReset,
           setUser: mockedSetUser,
         }}
