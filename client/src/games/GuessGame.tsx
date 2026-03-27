@@ -30,8 +30,8 @@ export default function GuessGame({
   return (
     <div className="content spacedSection">
       <div>
-        Guess a number between 1 and 100. You get {view.maxGuesses} guesses — after each guess
-        you&apos;ll see how far away you are. Your final guess determines the winner!
+        Guess a number between 1 and 100. You get {view.maxGuesses} guesses. Early guesses give
+        vague hints; later guesses reveal more. Your final guess determines the winner!
       </div>
 
       {/* Show player statuses */}
@@ -65,7 +65,7 @@ export default function GuessGame({
           <ul>
             {view.myGuesses.map((g, i) => (
               <li key={i}>
-                Guess {i + 1}: {g.guess} — {g.distance} away
+                Guess {i + 1}: {g.guess} — {g.hint}
               </li>
             ))}
           </ul>
