@@ -30,10 +30,12 @@ describe("POST /api/game/create", () => {
   });
 
   it("should succeed when asked to create a game of nim", async () => {
-    response = await supertest(app).post(`/api/game/create`).send({
-      auth: auth3,
-      payload: { gameKey: "nim", visibility: "PUBLIC" },
-    });
+    response = await supertest(app)
+      .post(`/api/game/create`)
+      .send({
+        auth: auth3,
+        payload: { gameKey: "nim", visibility: "PUBLIC" },
+      });
     expect(response.status).toBe(200);
     expect(response.body).toStrictEqual({
       gameId: expect.anything(),
@@ -71,10 +73,12 @@ describe("GET /api/game/:id", () => {
   });
 
   it("should succeed if a created game is requested", async () => {
-    response = await supertest(app).post(`/api/game/create`).send({
-      auth: auth3,
-      payload: { gameKey: "nim", visibility: "PUBLIC" },
-    });
+    response = await supertest(app)
+      .post(`/api/game/create`)
+      .send({
+        auth: auth3,
+        payload: { gameKey: "nim", visibility: "PUBLIC" },
+      });
     expect(response.status).toBe(200);
     const gameInfo = response.body;
 
