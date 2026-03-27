@@ -30,9 +30,9 @@ test.describe("The game of Number Guesser", () => {
   });
 
   test("should show two winners when both guesses are the same", async () => {
-    // Each player must submit MAX_GUESSES (3) times; game ends when all guesses are exhausted.
+    // Each player must submit MAX_GUESSES (5) times; game ends when all guesses are exhausted.
     // Both players use the default slider value each round so their guesses are identical.
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 5; i++) {
       await expect(page1.getByRole("button", { name: "Submit Guess", exact: true })).toBeVisible();
       await page1.getByRole("button", { name: "Submit Guess", exact: true }).click();
       await expect(page2.getByRole("button", { name: "Submit Guess", exact: true })).toBeVisible();
