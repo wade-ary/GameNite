@@ -344,7 +344,10 @@ export const socketLeaveGame: SocketAPI = (socket, io) => async (body) => {
 
     // Try waiting-room leave first
     const waitingResult = await leaveWaitingGame(gameId, user.userId);
-    console.log(`LEAVE [${user.username}] leaveWaitingGame result:`, waitingResult ? "success" : "null");
+    console.log(
+      `LEAVE [${user.username}] leaveWaitingGame result:`,
+      waitingResult ? "success" : "null",
+    );
     if (waitingResult) {
       if (waitingResult.cancelled) {
         // Game cancelled — notify everyone
