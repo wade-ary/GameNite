@@ -3,8 +3,20 @@ import { type ChangeEvent, useState, type SubmitEvent } from "react";
 import useAuth from "./useAuth.ts";
 import { useNavigate } from "react-router-dom";
 import { createGame } from "../services/gameService.ts";
+import useLoginContext from "./useLoginContext.ts";
 
 type WagerMode = "NON_WAGERED" | "WAGERED";
+
+const INSUFFICIENT_CREATE_WAGER_ERROR = "Insufficient balance to create wagered game";
+const FRIENDLY_INSUFFICIENT_CREATE_WAGER_ERROR = "You don't have enough coins to make that wager.";
+
+function normalizeCreateGameError(error: string) {
+  if (error === INSUFFICIENT_CREATE_WAGER_ERROR) {
+    return FRIENDLY_INSUFFICIENT_CREATE_WAGER_ERROR;
+  }
+
+  return error;
+}
 
 /**
  * Custom hook to manage game creation form logic
@@ -22,6 +34,7 @@ export default function useNewGameForm() {
   const [showCreateConfirm, setShowCreateConfirm] = useState<boolean>(false);
   const [pendingWagerAmount, setPendingWagerAmount] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const { user } = useLoginContext();
   const auth = useAuth();
   const navigate = useNavigate();
 
@@ -29,7 +42,7 @@ export default function useNewGameForm() {
     setErr(null);
     const game = await createGame(auth, gameKey as GameKey, visibility, wagerAmountToUse);
     if ("error" in game) {
-      setErr(game.error);
+      setErr(normalizeCreateGameError(game.error));
       return;
     }
     navigate(`/game/${game.gameId}`);
@@ -73,6 +86,11 @@ export default function useNewGameForm() {
         parsedWagerAmount < 1)
     ) {
       setErr("Wager amount must be a whole number of at least 1");
+      return;
+    }
+
+    if (wagerMode === "WAGERED" && user.balance < parsedWagerAmount) {
+      setErr(FRIENDLY_INSUFFICIENT_CREATE_WAGER_ERROR);
       return;
     }
 

@@ -1,6 +1,15 @@
 import type { ErrorMsg } from "@gamenite/shared";
 import axios, { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from "axios";
 
+function isErrorMsg(value: unknown): value is ErrorMsg {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "error" in value &&
+    typeof value.error === "string"
+  );
+}
+
 /**
  * Function to handle successful responses
  */
@@ -37,9 +46,15 @@ api.interceptors.response.use(
  * @returns An error message
  */
 export function exceptionToErrorMsg(error: unknown): ErrorMsg {
-  if (axios.isAxiosError(error) && error.response) {
-    return { error: `Error during request: ${error.response.statusText}` };
-  } else {
-    return { error: "Error during request" };
+  if (axios.isAxiosError(error)) {
+    if (isErrorMsg(error.response?.data)) {
+      return error.response.data;
+    }
+
+    if (error.response) {
+      return { error: `Error during request: ${error.response.statusText}` };
+    }
   }
+
+  return { error: "Error during request" };
 }
