@@ -37,11 +37,14 @@ export const getGameById = async (gameId: string): APIResponse<GameInfo> => {
 };
 
 /**
- * Sends a GET request for all games
+ * Sends a POST request for games visible to the authenticated user
  */
-export const gameList = async (): APIResponse<GameInfo[]> => {
+export const gameList = async (auth: UserAuth): APIResponse<GameInfo[]> => {
   try {
-    const res = await api.get<GameInfo[] | ErrorMsg>(`${GAME_API_URL}/list`);
+    const res = await api.post<GameInfo[] | ErrorMsg>(`${GAME_API_URL}/list`, {
+      auth,
+      payload: {},
+    });
     return res.data;
   } catch (error) {
     return exceptionToErrorMsg(error);
