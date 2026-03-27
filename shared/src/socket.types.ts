@@ -25,6 +25,7 @@ export interface ClientToServerEvents {
   chatSendMessage: (payload: WithAuth<NewMessagePayload>) => void;
   gameJoinAsPlayer: (payload: WithAuth<GameJoinPayload>) => void;
   gameMakeMove: (payload: WithAuth<GameMakeMovePayload>) => void;
+  gameLeave: (payload: WithAuth<string>) => void;
   gameStart: (payload: WithAuth<string>) => void;
   gameWatch: (payload: WithAuth<string>) => void;
   /**
@@ -48,6 +49,8 @@ export interface ServerToClientEvents {
   gameStateUpdated: (payload: TaggedGameView & { forPlayer: boolean }) => void;
   gameTimerUpdated: (payload: GameTimerUpdate) => void;
   gameWatched: (payload: GamePlayInfo) => void;
+  /** Emitted when a player forfeits (leave or disconnect). */
+  gameForfeited: (payload: { gameId: string; forfeitedBy: string }) => void;
   /** Emitted whenever a user's balance changes (wager create/join/end settlement). */
   balanceUpdated: (payload: SafeUserInfo) => void;
 }
