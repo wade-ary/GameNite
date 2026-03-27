@@ -49,7 +49,16 @@ export default function useSocketsForGame(gameId: string, initialPlayers: SafeUs
     };
 
     const handleJoinError = ({ error }: { error: string }) => {
-      setJoinError(error);
+      let friendlyError: string;
+      if (error.startsWith("403 Forbidden")) {
+        friendlyError =
+          "You are not allowed to join this game. It may be friends-only or require an invite code.";
+      } else if (error === "Insufficient balance to join wagered game") {
+        friendlyError = "You don't have enough coins to join this wagered game.";
+      } else {
+        friendlyError = "Unable to join game. Please try again.";
+      }
+      setJoinError(friendlyError);
     };
 
     const handleTimerUpdated = (update: GameTimerUpdate) => {
