@@ -93,6 +93,11 @@ hr {
   font-size: 14px;
 }
 
+.success-message {
+  color: rgb(29, 164, 29);
+  font-size: 14px;
+}
+
 /** Default content settings **/
 .content {
   display: flex;
