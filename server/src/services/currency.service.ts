@@ -40,8 +40,8 @@ export async function createTransaction(
       break;
     }
     case "RELEASE": {
-      // TODO: implement cancel/draw logic and refunding here.
-      // For now, don't mutate balance.
+      user.balance = balance + amount;
+      user.reserved = 0;
       break;
     }
     case "WIN": {
