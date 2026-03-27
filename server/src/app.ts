@@ -29,7 +29,7 @@ app.use(
       express
         .Router() //
         .post("/create", game.makePostCreate(io))
-        .get("/list", game.getList)
+        .post("/list", game.postList)
         .get("/:id", game.getById)
         .post("/:id/invite", game.postInvite),
     )

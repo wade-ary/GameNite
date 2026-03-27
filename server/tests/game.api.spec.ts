@@ -88,9 +88,9 @@ describe("GET /api/game/:id", () => {
   });
 });
 
-describe("GET /api/game/list", () => {
+describe("POST /api/game/list", () => {
   it("should return created games in reverse chronological order", async () => {
-    response = await supertest(app).get(`/api/game/list`);
+    response = await supertest(app).post(`/api/game/list`).send({ auth: auth3, payload: {} });
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject([
       {

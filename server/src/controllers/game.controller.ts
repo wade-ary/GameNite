@@ -115,11 +115,21 @@ export const getById: RestAPI<GameInfo, { id: string }> = async (req, res) => {
 };
 
 /**
- * Handle GET requests to `/api/game/list` by returning information about all
- * games, sorted in reverse chronological order by creation.
+ * Handle POST requests to `/api/game/list` by returning games visible to the
+ * authenticated user, sorted in reverse chronological order by creation.
  */
-export const getList: RestAPI<GameInfo[]> = async (req, res) => {
-  res.send(await getGames());
+export const postList: RestAPI<GameInfo[]> = async (req, res) => {
+  const body = withAuth(z.object({})).safeParse(req.body);
+  if (body.error) {
+    res.status(400).send({ error: "Poorly-formed request" });
+    return;
+  }
+  const user = await checkAuth(body.data.auth);
+  if (!user) {
+    res.status(403).send({ error: "Invalid credentials" });
+    return;
+  }
+  res.send(await getGames(user.userId));
 };
 
 /**
