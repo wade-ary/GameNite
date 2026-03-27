@@ -31,7 +31,7 @@ describe("Header component", () => {
             reserved: 0,
           },
           pass: "pwd",
-          socket: {} as GameSocket,
+          socket: { on: vi.fn(), off: vi.fn(), emit: vi.fn() } as unknown as GameSocket,
           reset: mockedReset,
           setUser: mockedSetUser,
         }}
@@ -55,7 +55,7 @@ describe("Header component", () => {
             reserved: 0,
           },
           pass: "pwd",
-          socket: {} as GameSocket,
+          socket: { on: vi.fn(), off: vi.fn(), emit: vi.fn() } as unknown as GameSocket,
           reset: mockedReset,
           setUser: mockedSetUser,
         }}
@@ -81,7 +81,7 @@ describe("Header component", () => {
             reserved: 0,
           },
           pass: "pwd",
-          socket: {} as GameSocket,
+          socket: { on: vi.fn(), off: vi.fn(), emit: vi.fn() } as unknown as GameSocket,
           reset: mockedReset,
           setUser: mockedSetUser,
         }}
