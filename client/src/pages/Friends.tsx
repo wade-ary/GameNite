@@ -18,7 +18,10 @@ export default function Friends() {
   const [friendsError, setFriendsError] = useState<string | null>(null);
   const [requests, setRequests] = useState<FriendRequestsInfo>({ incoming: [], outgoing: [] });
   const [username, setUsername] = useState<string>("");
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{
+    text: string;
+    type: "success" | "error";
+  } | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
   const setRequestsAndNotify = (nextRequests: FriendRequestsInfo) => {
@@ -75,36 +78,36 @@ export default function Friends() {
   const handleSendRequest = async () => {
     setMessage(null);
     if (!username.trim()) {
-      setMessage("Enter a username to send a request");
+      setMessage({ text: "Enter a username to send a request", type: "error" });
       return;
     }
     const res = await sendFriendRequest(auth, username.trim());
     if ("error" in res) {
-      setMessage(res.error);
+      setMessage({ text: res.error, type: "error" });
       return;
     }
     setUsername("");
-    setMessage("Friend request sent");
+    setMessage({ text: "Friend request sent", type: "success" });
     await refresh();
   };
 
   const handleAccept = async (requestId: string) => {
     const res = await acceptFriendRequest(auth, requestId);
     if ("error" in res) {
-      setMessage(res.error);
+      setMessage({ text: res.error, type: "error" });
       return;
     }
-    setMessage("Friend request accepted");
+    setMessage({ text: "Friend request accepted", type: "success" });
     await refresh();
   };
 
   const handleReject = async (requestId: string) => {
     const res = await rejectFriendRequest(auth, requestId);
     if ("error" in res) {
-      setMessage(res.error);
+      setMessage({ text: res.error, type: "error" });
       return;
     }
-    setMessage("Friend request declined");
+    setMessage({ text: "Friend request declined", type: "success" });
     await refresh();
   };
 
@@ -124,7 +127,11 @@ export default function Friends() {
             Send
           </button>
         </div>
-        {message && <p className="error-message">{message}</p>}
+        {message && (
+          <p className={message.type === "error" ? "error-message" : "success-message"}>
+            {message.text}
+          </p>
+        )}
       </div>
 
       <div className="spacedSection card">
