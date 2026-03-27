@@ -1,6 +1,6 @@
 import { z, ZodNumber } from "zod";
 
-export const MAX_GUESSES = 3;
+export const MAX_GUESSES = 5;
 
 /**
  * The internal state of the guessing game is the secret number and
@@ -14,12 +14,12 @@ export interface GuessState {
 /**
  * Before a game has finished, each player can see:
  * - how many guesses each player has made
- * - their own guesses and distances
+ * - their own guesses with tiered hints (not exact distances)
  */
 export type UnfinishedGuesView = {
   finished: false;
   guessCounts: number[]; // how many guesses each player has made
-  myGuesses: { guess: number; distance: number }[];
+  myGuesses: { guess: number; hint: string }[];
   maxGuesses: number;
 };
 
