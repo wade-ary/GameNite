@@ -1,5 +1,5 @@
 import useNewGameForm from "../hooks/useNewGameForm.ts";
-import { gameNames, visibilityLabels } from "../util/consts.ts";
+import { gameNames, visibilityLabels } from "@gamenite/shared/src/util/consts.ts";
 import WagerConfirmationModal from "../components/WagerConfirmationModal.tsx";
 
 export default function NewGame() {

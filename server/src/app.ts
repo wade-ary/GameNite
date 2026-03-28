@@ -9,6 +9,7 @@ import * as game from "./controllers/game.controller.ts";
 import * as friend from "./controllers/friend.controller.ts";
 import * as user from "./controllers/user.controller.ts";
 import * as thread from "./controllers/thread.controller.ts";
+import * as currency from "./controllers/currency.controller.ts";
 import { type GameServer } from "./types.ts";
 import { forfeitGame } from "./services/game.service.ts";
 import { populateSafeUserInfo } from "./services/user.service.ts";
@@ -60,7 +61,8 @@ app.use(
         .delete("/:friendId", friend.deleteFriend)
         .get("/request", friend.getRequests)
         .get("/", friend.getFriends),
-    ),
+    )
+    .use("/currency", Router().get("/", currency.getTransactions)),
 );
 
 /**

@@ -1,7 +1,7 @@
 import "./GameSummaryView.css";
 import type { GameInfo } from "@gamenite/shared";
 import { NavLink, useNavigate } from "react-router-dom";
-import { gameNames } from "../util/consts.ts";
+import { gameNames } from "@gamenite/shared/src/util/consts.ts";
 import useTimeSince from "../hooks/useTimeSince.ts";
 import UserLink from "./UserLink.tsx";
 

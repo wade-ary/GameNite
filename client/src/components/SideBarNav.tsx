@@ -81,6 +81,9 @@ export default function SideBarNav() {
       >
         Profile
       </NavLink>
+      <NavLink to="/wager-history" className={navClass}>
+        Wager History
+      </NavLink>
     </div>
   );
 }

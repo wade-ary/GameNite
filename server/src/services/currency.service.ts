@@ -1,7 +1,7 @@
 import type { TransactionType } from "../models.ts";
-import { TransactionRepo, UserRepo } from "../repository.ts";
+import { GameRepo, TransactionRepo, UserRepo } from "../repository.ts";
 import { getUserByUsername } from "./auth.service.ts";
-
+import { gameNames } from "@gamenite/shared/src/util/consts.ts";
 /**
  * Get a user's current balance.
  */
@@ -77,9 +77,25 @@ export async function getTransactionsByUser(userId: string) {
       return { transactionId: key, ...record };
     }),
   );
-  return allTransactions
+  const userTransactions = allTransactions
     .filter((t) => t.userId === userId)
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+  const uniqueGameIds = [...new Set(userTransactions.map((t) => t.gameId))];
+  const games = await Promise.all(uniqueGameIds.map((id) => GameRepo.find(id)));
+
+  const gameMap: Record<string, string> = {};
+  games.forEach((g, index) => {
+    const id = uniqueGameIds[index];
+    if (g) {
+      gameMap[id] = gameNames[g.type];
+    }
+  });
+
+  return userTransactions.map((t) => ({
+    ...t,
+    gameType: gameMap[t.gameId] || "Unknown Game",
+  }));
 }
 
 /**
