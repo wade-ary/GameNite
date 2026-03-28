@@ -16,12 +16,12 @@ const zAuthQuery = z.object({
   password: z.string(),
 });
 
-function authFromQuery(query: unknown): { username: string; password: string } | null {
+export function authFromQuery(query: unknown): { username: string; password: string } | null {
   const parsed = zAuthQuery.safeParse(query);
   return parsed.success ? parsed.data : null;
 }
 
-function errorStatus(err: Error): number {
+export function errorStatus(err: Error): number {
   if (err.message.startsWith("Not authorized")) return 403;
   if (err.message === "User not found") return 404;
   return 400;

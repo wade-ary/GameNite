@@ -1,6 +1,6 @@
 import "./GamePanel.css";
 import type { GameInfo } from "@gamenite/shared";
-import { gameNames, visibilityLabels } from "../util/consts.ts";
+import { gameNames, visibilityLabels } from "@gamenite/shared/src/util/consts.ts";
 import useLoginContext from "../hooks/useLoginContext.ts";
 import useAuth from "../hooks/useAuth.ts";
 import GameDispatch from "../games/GameDispatch.tsx";
