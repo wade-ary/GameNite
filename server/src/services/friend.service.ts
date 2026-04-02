@@ -6,6 +6,8 @@ import { isUserOnline } from "./presence.service.ts";
 import { populateSafeUserInfo } from "./user.service.ts";
 import type { UserWithId } from "../types.ts";
 
+export { markUserOnline, resetPresenceTracking } from "./presence.service.ts";
+
 function canonicalPair(userA: string, userB: string): [string, string] {
   return userA < userB ? [userA, userB] : [userB, userA];
 }

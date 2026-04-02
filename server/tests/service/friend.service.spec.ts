@@ -4,13 +4,17 @@ import {
   areFriends,
   listFriendRequests,
   listFriends,
+  markUserOnline,
   rejectFriendRequest,
   removeFriend,
+  resetPresenceTracking,
   sendFriendRequest,
 } from "../../src/services/friend.service.ts";
 import { getUserByUsername } from "../../src/services/auth.service.ts";
-import { markUserOnline, resetPresenceTracking } from "../../src/services/presence.service.ts";
 import { FriendRepo, FriendRequestRepo } from "../../src/repository.ts";
+
+const resetPresence: () => void = resetPresenceTracking;
+const setUserOnline: (userId: string, socketId: string) => boolean = markUserOnline;
 
 async function getUser(username: string) {
   const user = await getUserByUsername(username);
@@ -187,7 +191,7 @@ describe("listFriends", () => {
   });
 
   it("should report online friends based on active presence", async () => {
-    resetPresenceTracking();
+    resetPresence();
 
     const user0 = await getUser("user0");
     const user1 = await getUser("user1");
@@ -199,7 +203,7 @@ describe("listFriends", () => {
       createdAt: new Date("2025-03-01").toISOString(),
     });
 
-    markUserOnline(user1.userId, "socket-user1");
+    setUserOnline(user1.userId, "socket-user1");
 
     const friends = await listFriends(user0);
     expect(friends).toHaveLength(1);
