@@ -16,6 +16,7 @@ export interface FriendInfo {
   friendId: string;
   user: SafeUserInfo;
   createdAt: Date;
+  isOnline: boolean;
 }
 
 export interface FriendRequestsInfo {

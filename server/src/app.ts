@@ -12,6 +12,7 @@ import * as thread from "./controllers/thread.controller.ts";
 import * as currency from "./controllers/currency.controller.ts";
 import { type GameServer } from "./types.ts";
 import { forfeitGame } from "./services/game.service.ts";
+import { markUserOffline } from "./services/presence.service.ts";
 import { populateSafeUserInfo } from "./services/user.service.ts";
 import { userBalanceRoom } from "./socketRooms.ts";
 import { GameRepo } from "./repository.ts";
@@ -85,6 +86,11 @@ io.on("connection", (socket) => {
 
   socket.on("disconnect", () => {
     console.log(`CONN [${socketId}] disconnected`);
+
+    const presence = markUserOffline(socketId);
+    if (presence?.becameOffline) {
+      void user.notifyFriendsOfPresenceChange(io, presence.userId, false);
+    }
 
     const session = activeGameSessions.get(socketId);
     activeGameSessions.delete(socketId);

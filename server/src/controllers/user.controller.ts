@@ -5,9 +5,11 @@ import {
   populateSafeUserInfo,
   updateUser,
 } from "../services/user.service.ts";
-import { type RestAPI, type SocketAPI } from "../types.ts";
+import { type GameServer, type RestAPI, type SocketAPI } from "../types.ts";
 import { z } from "zod";
 import { checkAuth, enforceAuth, getUserByUsername } from "../services/auth.service.ts";
+import { listFriendUserIds } from "../services/friend.service.ts";
+import { markUserOnline } from "../services/presence.service.ts";
 import { userBalanceRoom } from "../socketRooms.ts";
 
 /**
@@ -31,6 +33,23 @@ export const postLogin: RestAPI<SafeUserInfo> = async (req, res) => {
   res.send(await populateSafeUserInfo(user.userId));
 };
 
+/** Notify a user's friends that their presence changed. */
+export async function notifyFriendsOfPresenceChange(
+  io: GameServer,
+  userId: string,
+  isOnline: boolean,
+): Promise<void> {
+  const safeUser = await populateSafeUserInfo(userId);
+  const friendIds = await listFriendUserIds(userId);
+
+  for (const friendId of friendIds) {
+    io.to(userBalanceRoom(friendId)).emit("friendPresenceUpdated", {
+      username: safeUser.username,
+      isOnline,
+    });
+  }
+}
+
 /**
  * Subscribe this socket to the authenticated user's balance updates.
  * The server will place the socket into a dedicated room so it can emit
@@ -42,6 +61,11 @@ export const socketSubscribe: SocketAPI = (_socket, _io) => async (body: unknown
 
   const user = await enforceAuth(parsed.data.auth);
   await _socket.join(userBalanceRoom(user.userId));
+
+  const becameOnline = markUserOnline(user.userId, _socket.id);
+  if (becameOnline) {
+    await notifyFriendsOfPresenceChange(_io, user.userId, true);
+  }
 
   // Immediately sync the client's displayed balance with latest DB value.
   _socket.emit("balanceUpdated", await populateSafeUserInfo(user.userId));

@@ -53,4 +53,6 @@ export interface ServerToClientEvents {
   gameForfeited: (payload: { gameId: string; forfeitedBy: string }) => void;
   /** Emitted whenever a user's balance changes (wager create/join/end settlement). */
   balanceUpdated: (payload: SafeUserInfo) => void;
+  /** Emitted when one of the user's friends comes online or goes offline. */
+  friendPresenceUpdated: (payload: { username: string; isOnline: boolean }) => void;
 }
