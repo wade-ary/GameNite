@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+import { randomUUID } from "node:crypto";
+import { createGame, joinGame } from "../../src/services/game.service.ts";
+import { getUserByUsername } from "../../src/services/auth.service.ts";
+import { FriendRepo, GameRepo } from "../../src/repository.ts";
+
+async function getUser(username: string) {
+  const user = await getUserByUsername(username);
+  if (!user) throw new Error(`Missing test user ${username}`);
+  return user;
+}
+
+describe("joinGame", () => {
+  it("should add a user to a public game", async () => {
+    const host = await getUser("user0");
+    const joiner = await getUser("user1");
+
+    const game = await createGame(host, "nim", "PUBLIC", new Date("2025-01-01"));
+    const joined = await joinGame(game.gameId, joiner);
+
+    expect(joined.players.map((p) => p.username)).toEqual(["user0", "user1"]);
+    expect(joined.status).toBe("waiting");
+  });
+
+  it("should reject invalid game ids", async () => {
+    const joiner = await getUser("user1");
+    await expect(joinGame(randomUUID().toString(), joiner)).rejects.toThrow("joining invalid game");
+  });
+
+  it("should reject started, done, already-joined, or full games", async () => {
+    const host = await getUser("user0");
+    const joiner = await getUser("user1");
+    const other = await getUser("user2");
+
+    const game = await createGame(host, "nim", "PUBLIC", new Date("2025-02-02"));
+
+    await expect(joinGame(game.gameId, host)).rejects.toThrow("joining game they are in already");
+
+    const started = await GameRepo.get(game.gameId);
+    started.state = { started: true };
+    await GameRepo.set(game.gameId, started);
+    await expect(joinGame(game.gameId, joiner)).rejects.toThrow("joining game that started");
+
+    started.state = undefined;
+    started.done = true;
+    await GameRepo.set(game.gameId, started);
+    await expect(joinGame(game.gameId, joiner)).rejects.toThrow("joining game that is done");
+
+    started.done = false;
+    await GameRepo.set(game.gameId, started);
+    await joinGame(game.gameId, joiner);
+    await expect(joinGame(game.gameId, other)).rejects.toThrow("Game full");
+  });
+
+  it("should enforce friends-only games for non-hosts", async () => {
+    const host = await getUser("user0");
+    const joiner = await getUser("user1");
+
+    const game = await createGame(host, "nim", "FRIENDS_ONLY", new Date("2025-03-03"));
+
+    await expect(joinGame(game.gameId, joiner)).rejects.toThrow(
+      "403 Forbidden: You are not permitted to join this game",
+    );
+
+    const [user1Id, user2Id] = [host.userId, joiner.userId].toSorted();
+    await FriendRepo.add({
+      user1Id,
+      user2Id,
+      createdAt: new Date("2025-03-03").toISOString(),
+    });
+
+    const joined = await joinGame(game.gameId, joiner);
+    expect(joined.players.map((p) => p.username)).toEqual(["user0", "user1"]);
+  });
+
+  it("should enforce invite-only games for non-hosts", async () => {
+    const host = await getUser("user2");
+    const joiner = await getUser("user3");
+
+    const game = await createGame(host, "nim", "INVITE_ONLY", new Date("2025-04-04"));
+    await expect(joinGame(game.gameId, joiner)).rejects.toThrow(
+      "403 Forbidden: You are not permitted to join this game",
+    );
+    await expect(joinGame(game.gameId, joiner, "bad-code")).rejects.toThrow(
+      "403 Forbidden: You are not permitted to join this game",
+    );
+
+    const stored = await GameRepo.get(game.gameId);
+    const joined = await joinGame(game.gameId, joiner, stored.inviteCode);
+    expect(joined.players.map((p) => p.username)).toEqual(["user2", "user3"]);
+  });
+});
