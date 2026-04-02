@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  computePushYourLuckOutcome,
   computePushYourLuckTimeoutOutcome,
   pushYourLuckLogic,
 } from "../../src/games/pushYourLuck/pushYourLuck.ts";
@@ -29,6 +30,16 @@ describe("Push Your Luck update()", () => {
       lastRoll: [null, null, null],
     };
     expect(pushYourLuckLogic.update(state, { type: "roll" }, 0)).toBeNull();
+  });
+
+  it("rejects invalid move payloads", () => {
+    const state = {
+      scores: [0, 0],
+      locked: [false, false],
+      busted: [false, false],
+      lastRoll: [null, null],
+    };
+    expect(pushYourLuckLogic.update(state, { type: "dance" } as never, 0)).toBeNull();
   });
 
   it("sit locks the player without changing score", () => {
@@ -77,6 +88,51 @@ describe("Push Your Luck update()", () => {
       lastRoll: [4, null, null],
     });
   });
+
+  it("roll of 6 adds to score", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.999);
+    const state = {
+      scores: [1, 0, 0],
+      locked: [false, false, false],
+      busted: [false, false, false],
+      lastRoll: [null, null, null],
+    };
+    expect(pushYourLuckLogic.update(state, { type: "roll" }, 0)).toStrictEqual({
+      scores: [7, 0, 0],
+      locked: [false, false, false],
+      busted: [false, false, false],
+      lastRoll: [6, null, null],
+    });
+  });
+
+  it("only updates the current player's lastRoll", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const state = {
+      scores: [0, 0, 0],
+      locked: [false, false, false],
+      busted: [false, false, false],
+      lastRoll: [2, 3, 4],
+    };
+    expect(pushYourLuckLogic.update(state, { type: "roll" }, 1)).toStrictEqual({
+      scores: [0, 4, 0],
+      locked: [false, false, false],
+      busted: [false, false, false],
+      lastRoll: [2, 4, 4],
+    });
+  });
+
+  it("does not mutate the input state", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const state = {
+      scores: [2, 0, 0],
+      locked: [false, false, false],
+      busted: [false, false, false],
+      lastRoll: [null, null, null],
+    };
+    const snapshot = JSON.parse(JSON.stringify(state));
+    pushYourLuckLogic.update(state, { type: "roll" }, 0);
+    expect(state).toStrictEqual(snapshot);
+  });
 });
 
 describe("Push Your Luck isDone()", () => {
@@ -124,6 +180,18 @@ describe("Push Your Luck viewAs() outcome", () => {
     expect(pushYourLuckLogic.viewAs(doneState, -1).myScore).toBeNull();
   });
 
+  it("includes final scores and player index when finished", () => {
+    const view = pushYourLuckLogic.viewAs(doneState, 1);
+    expect(view.finalScores).toStrictEqual([2, 9, 0]);
+    expect(view.myPlayerIndex).toBe(1);
+  });
+
+  it("returns a copy of locked flags", () => {
+    const view = pushYourLuckLogic.viewAs(doneState, 0);
+    expect(view.locked).toStrictEqual([true, true, true]);
+    expect(view.locked).not.toBe(doneState.locked);
+  });
+
   it("reports no winners on a tie for first among positive scores", () => {
     const view = pushYourLuckLogic.viewAs(
       {
@@ -148,6 +216,35 @@ describe("Push Your Luck viewAs() outcome", () => {
       0,
     );
     expect(view.outcome).toStrictEqual({ kind: "noWinners" });
+  });
+
+  it("does not expose final scores or outcome before finished", () => {
+    const view = pushYourLuckLogic.viewAs(
+      {
+        scores: [3, 2, 0],
+        locked: [true, false, true],
+        busted: [false, false, true],
+        lastRoll: [3, null, 1],
+      },
+      1,
+    );
+    expect(view.finished).toBe(false);
+    expect(view.finalScores).toBeNull();
+    expect(view.outcome).toBeNull();
+  });
+
+  it("uses timeout outcome when endedByTimeout is true", () => {
+    const view = pushYourLuckLogic.viewAs(
+      {
+        scores: [2, 2, 3],
+        locked: [true, true, true],
+        busted: [false, false, false],
+        lastRoll: [2, 2, 3],
+        endedByTimeout: true,
+      },
+      -1,
+    );
+    expect(view.outcome).toStrictEqual({ kind: "winner", winnerIndex: 2 });
   });
 });
 
@@ -184,6 +281,52 @@ describe("computePushYourLuckTimeoutOutcome()", () => {
       }),
     ).toStrictEqual({ kind: "noWinners" });
   });
+
+  it("no winners when scores are empty", () => {
+    expect(
+      computePushYourLuckTimeoutOutcome({
+        scores: [],
+        locked: [],
+        busted: [],
+        lastRoll: [],
+      }),
+    ).toStrictEqual({ kind: "noWinners" });
+  });
+});
+
+describe("computePushYourLuckOutcome()", () => {
+  it("ignores zero scores and chooses unique positive winner", () => {
+    expect(
+      computePushYourLuckOutcome({
+        scores: [0, 4, 0],
+        locked: [true, true, true],
+        busted: [true, false, true],
+        lastRoll: [1, 4, 1],
+      }),
+    ).toStrictEqual({ kind: "winner", winnerIndex: 1 });
+  });
+
+  it("no winners when all scores are zero", () => {
+    expect(
+      computePushYourLuckOutcome({
+        scores: [0, 0],
+        locked: [true, true],
+        busted: [true, true],
+        lastRoll: [1, 1],
+      }),
+    ).toStrictEqual({ kind: "noWinners" });
+  });
+
+  it("no winner on tie among positive scores", () => {
+    expect(
+      computePushYourLuckOutcome({
+        scores: [3, 3, 1],
+        locked: [true, true, true],
+        busted: [false, false, false],
+        lastRoll: [3, 3, 1],
+      }),
+    ).toStrictEqual({ kind: "noWinners" });
+  });
 });
 
 describe("Push Your Luck tagView()", () => {
@@ -198,5 +341,77 @@ describe("Push Your Luck tagView()", () => {
       0,
     );
     expect(pushYourLuckLogic.tagView(view)).toStrictEqual({ type: "pushYourLuck", view });
+  });
+});
+
+describe("Push Your Luck describeMove()", () => {
+  it("describes sit move", () => {
+    const prev = {
+      scores: [5, 0],
+      locked: [false, false],
+      busted: [false, false],
+      lastRoll: [null, null],
+    };
+    const next = {
+      scores: [5, 0],
+      locked: [true, false],
+      busted: [false, false],
+      lastRoll: [null, null],
+    };
+    expect(pushYourLuckLogic.describeMove(prev, next, { type: "sit" }, 0)).toBe(
+      " sat with 5 points",
+    );
+  });
+
+  it("describes roll when lastRoll is null", () => {
+    const prev = {
+      scores: [0, 0],
+      locked: [false, false],
+      busted: [false, false],
+      lastRoll: [null, null],
+    };
+    const next = {
+      scores: [0, 0],
+      locked: [false, false],
+      busted: [false, false],
+      lastRoll: [null, null],
+    };
+    expect(pushYourLuckLogic.describeMove(prev, next, { type: "roll" }, 0)).toBe(" rolled");
+  });
+
+  it("describes roll 1 as bust", () => {
+    const prev = {
+      scores: [3, 0],
+      locked: [false, false],
+      busted: [false, false],
+      lastRoll: [null, null],
+    };
+    const next = {
+      scores: [0, 0],
+      locked: [true, false],
+      busted: [true, false],
+      lastRoll: [1, null],
+    };
+    expect(pushYourLuckLogic.describeMove(prev, next, { type: "roll" }, 0)).toBe(
+      " rolled 1 — bust!",
+    );
+  });
+
+  it("describes roll with updated score", () => {
+    const prev = {
+      scores: [2, 0],
+      locked: [false, false],
+      busted: [false, false],
+      lastRoll: [null, null],
+    };
+    const next = {
+      scores: [6, 0],
+      locked: [false, false],
+      busted: [false, false],
+      lastRoll: [4, null],
+    };
+    expect(pushYourLuckLogic.describeMove(prev, next, { type: "roll" }, 0)).toBe(
+      " rolled 4 (score 6)",
+    );
   });
 });
