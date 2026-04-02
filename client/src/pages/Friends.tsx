@@ -2,6 +2,7 @@ import "./Friends.css";
 import { useEffect, useState } from "react";
 import type { FriendInfo, FriendRequestsInfo } from "@gamenite/shared";
 import useAuth from "../hooks/useAuth.ts";
+import useLoginContext from "../hooks/useLoginContext.ts";
 import {
   acceptFriendRequest,
   listFriends,
@@ -14,6 +15,7 @@ import UserLink from "../components/UserLink.tsx";
 
 export default function Friends() {
   const auth = useAuth();
+  const { socket } = useLoginContext();
   const [friends, setFriends] = useState<FriendInfo[]>([]);
   const [friendsError, setFriendsError] = useState<string | null>(null);
   const [requests, setRequests] = useState<FriendRequestsInfo>({ incoming: [], outgoing: [] });
@@ -74,6 +76,27 @@ export default function Friends() {
 
     void load();
   }, [auth]);
+
+  useEffect(() => {
+    const handleFriendPresenceUpdated = ({
+      username,
+      isOnline,
+    }: {
+      username: string;
+      isOnline: boolean;
+    }) => {
+      setFriends((current) =>
+        current.map((friend) =>
+          friend.user.username === username ? { ...friend, isOnline } : friend,
+        ),
+      );
+    };
+
+    socket.on("friendPresenceUpdated", handleFriendPresenceUpdated);
+    return () => {
+      socket.off("friendPresenceUpdated", handleFriendPresenceUpdated);
+    };
+  }, [socket]);
 
   const handleSendRequest = async () => {
     setMessage(null);

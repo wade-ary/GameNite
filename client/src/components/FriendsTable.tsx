@@ -25,14 +25,32 @@ export default function FriendsTable({ friends, loading, error }: FriendsTablePr
       <thead>
         <tr>
           <th>Friend name</th>
+          <th>Status</th>
         </tr>
       </thead>
       <tbody>
-        {friends.map((friend) => (
-          <tr key={friend.friendId}>
-            <td>{friend.user.display}</td>
-          </tr>
-        ))}
+        {friends.map((friend) => {
+          const statusLabel = friend.isOnline ? "Online" : "Offline";
+
+          return (
+            <tr key={friend.friendId}>
+              <td>
+                <div className="friendNameCell">
+                  <span
+                    className={`statusDot ${friend.isOnline ? "online" : "offline"}`}
+                    aria-hidden="true"
+                  />
+                  <span>{friend.user.display}</span>
+                </div>
+              </td>
+              <td>
+                <span className={`friendStatusBadge ${friend.isOnline ? "online" : "offline"}`}>
+                  {statusLabel}
+                </span>
+              </td>
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   );
