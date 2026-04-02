@@ -2,6 +2,7 @@ import type { FriendInfo, FriendRequestInfo, FriendRequestsInfo } from "@gamenit
 import { FriendRepo, FriendRequestRepo } from "../repository.ts";
 import { type FriendRequestRecord, type FriendRecord } from "../models.ts";
 import { getUserByUsername } from "./auth.service.ts";
+import { isUserOnline } from "./presence.service.ts";
 import { populateSafeUserInfo } from "./user.service.ts";
 import type { UserWithId } from "../types.ts";
 
@@ -48,7 +49,17 @@ async function toFriendInfo(
     friendId,
     user: await populateSafeUserInfo(otherId),
     createdAt: new Date(record.createdAt),
+    isOnline: isUserOnline(otherId),
   };
+}
+
+export async function listFriendUserIds(userId: string): Promise<string[]> {
+  const friends = await getFriendRecords();
+  return friends.flatMap(({ record }) => {
+    if (record.user1Id === userId) return [record.user2Id];
+    if (record.user2Id === userId) return [record.user1Id];
+    return [];
+  });
 }
 
 export async function areFriends(userA: string, userB: string): Promise<boolean> {

@@ -9,6 +9,7 @@ import {
   sendFriendRequest,
 } from "../../src/services/friend.service.ts";
 import { getUserByUsername } from "../../src/services/auth.service.ts";
+import { markUserOnline, resetPresenceTracking } from "../../src/services/presence.service.ts";
 import { FriendRepo, FriendRequestRepo } from "../../src/repository.ts";
 
 async function getUser(username: string) {
@@ -182,6 +183,28 @@ describe("listFriends", () => {
     expect([friends[0].user.username, friends[1].user.username]).toEqual(
       expect.arrayContaining(["user1", "user2"]),
     );
+    expect(friends.every((friend) => friend.isOnline === false)).toBe(true);
+  });
+
+  it("should report online friends based on active presence", async () => {
+    resetPresenceTracking();
+
+    const user0 = await getUser("user0");
+    const user1 = await getUser("user1");
+    const [user1Id, user2Id] = [user0.userId, user1.userId].toSorted();
+
+    await FriendRepo.add({
+      user1Id,
+      user2Id,
+      createdAt: new Date("2025-03-01").toISOString(),
+    });
+
+    markUserOnline(user1.userId, "socket-user1");
+
+    const friends = await listFriends(user0);
+    expect(friends).toHaveLength(1);
+    expect(friends[0].user.username).toBe("user1");
+    expect(friends[0].isOnline).toBe(true);
   });
 });
 
