@@ -12,7 +12,7 @@
 }
 
 .header::after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: 0;
   left: 210px;
@@ -37,7 +37,6 @@
   overflow: hidden;
 }
 
-/* strip the standalone BalanceDisplay styles when inside the bar */
 .sessionSummary .balanceDisplay {
   border: none;
   border-radius: 0;
