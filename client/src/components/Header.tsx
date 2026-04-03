@@ -2,6 +2,7 @@ import useLoginContext from "../hooks/useLoginContext.ts";
 import "./Header.css";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
+import { User, LogOut } from "lucide-react";
 import BalanceDisplay from "./BalanceDisplay.tsx";
 
 /**
@@ -12,10 +13,7 @@ export default function Header() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Subscribe once per socket connection so the server can emit
-    // `balanceUpdated` events to this client.
     const handleBalanceUpdated = (updatedUser: typeof user) => {
-      // Keep the LoginContext user object in sync with the backend.
       setUser(updatedUser);
     };
 
@@ -36,23 +34,25 @@ export default function Header() {
       <div className="title">GameNite!</div>
       <div className="sessionSummary">
         <BalanceDisplay balance={user.balance} />
-        <span className="signedInText">Signed in as {user.display}</span>
+        <button
+          className="profileSection"
+          onClick={() => navigate(`/profile/${user.username}`)}
+          aria-label="View profile"
+        >
+          <User size={16} strokeWidth={2.5} />
+          <span>{user.display}</span>
+        </button>
+        <button
+          className="logoutSection"
+          onClick={() => {
+            reset();
+            navigate("/login");
+          }}
+          aria-label="Log out"
+        >
+          <LogOut size={16} strokeWidth={2.5} />
+        </button>
       </div>
-      <button
-        className="narrowcenter secondary"
-        onClick={() => {
-          reset();
-          navigate("/login");
-        }}
-      >
-        Log Out
-      </button>
-      <button
-        className="narrowcenter secondary"
-        onClick={() => navigate(`/profile/${user.username}`)}
-      >
-        View Profile
-      </button>
     </div>
   );
 }

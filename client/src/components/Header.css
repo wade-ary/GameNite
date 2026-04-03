@@ -1,26 +1,79 @@
 .header {
   display: grid;
   align-items: center;
-  height: 3rem;
+  height: 3.5rem;
   gap: 0.5rem;
-  padding-inline: 1rem;
-  grid-template-columns: 1fr repeat(3, max-content);
+  padding-inline: 1.25rem;
+  grid-template-columns: 1fr max-content;
   width: 100%;
-  background: var(--gray-background);
+  background: #fdf8f0;
   grid-area: header;
+  position: relative;
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 210px;
+  right: 0;
+  height: 3px;
+  background: #1a1a1a;
 }
 
 .title {
-  font-size: 1.5rem;
-  font-weight: 800;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  letter-spacing: 0.03em;
 }
 
 .sessionSummary {
   display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
+  align-items: stretch;
+  background: #ffffff;
+  border: 2.5px solid #1a1a1a;
+  border-radius: 6px;
+  overflow: hidden;
 }
 
-.signedInText {
+/* strip the standalone BalanceDisplay styles when inside the bar */
+.sessionSummary .balanceDisplay {
+  border: none;
+  border-radius: 0;
+  border-right: 2px solid #1a1a1a;
+  padding: 0 0.75rem;
+  background: transparent;
+}
+
+.profileSection {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 0.75rem;
+  border: none;
+  border-right: 2px solid #1a1a1a;
+  background: transparent;
   font-size: 0.95rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  cursor: pointer;
+}
+
+.profileSection:hover {
+  background: #f0f0f0;
+}
+
+.logoutSection {
+  display: flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  border: none;
+  background: transparent;
+  color: #1a1a1a;
+  cursor: pointer;
+}
+
+.logoutSection:hover {
+  background: #ffd166;
 }

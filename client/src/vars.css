@@ -1,0 +1,7 @@
+:root {
+  --sidenav-button-bg-color: #ffffff;
+  --sidenav-button-stroke-color: #1a1a1a;
+  --sidenav-button-hover-color: #f0f0f0;
+  --sidenav-button-active-color: #ffd166;
+  --sidenav-button-hover-active-color: #ffc94a;
+}

@@ -1,6 +1,7 @@
 import "./SideBarNav.css";
 import { useEffect, useState } from "react";
 import { NavLink, type NavLinkRenderProps } from "react-router-dom";
+import { Home, Gamepad2, Users, MessageSquare, User, Sword } from "lucide-react";
 import useAuth from "../hooks/useAuth.ts";
 import { listFriendRequests } from "../services/friendService.ts";
 
@@ -54,24 +55,25 @@ export default function SideBarNav() {
   return (
     <div className="sideBarNav">
       <NavLink to="/" className={navClass}>
-        Home
+        <Home size={18} strokeWidth={2.5} /> Home
       </NavLink>
       <NavLink to="/games" className={navClass}>
-        Games
+        <Gamepad2 size={18} strokeWidth={2.5} /> Games
       </NavLink>
       <NavLink to="/friends" className={navClass}>
+        <Users size={18} strokeWidth={2.5} />
         <span>Friends</span>
         {incomingRequestCount > 0 && (
           <span
             className="friendsRequestBadge"
             aria-label={`${incomingRequestCount} request${incomingRequestCount === 1 ? "" : "s"}`}
           >
-            {incomingRequestCount} request{incomingRequestCount === 1 ? "" : "s"}
+            {incomingRequestCount}
           </span>
         )}
       </NavLink>
       <NavLink to="/forum" className={navClass}>
-        Forum
+        <MessageSquare size={18} strokeWidth={2.5} /> Forum
       </NavLink>
       <NavLink
         to={`/profile/${username}`}
@@ -79,10 +81,10 @@ export default function SideBarNav() {
         className={navClass}
         onClick={toggleOptions}
       >
-        Profile
+        <User size={18} strokeWidth={2.5} /> Profile
       </NavLink>
       <NavLink to="/wager-history" className={navClass}>
-        Wager History
+        <Sword size={18} strokeWidth={2.5} /> Wagers
       </NavLink>
     </div>
   );
