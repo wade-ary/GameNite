@@ -41,7 +41,12 @@ export default function WagerHistory() {
                 <td style={cellStyle}>
                   {w.gameType.charAt(0).toUpperCase() + w.gameType.slice(1)}
                 </td>
-                <td style={{ ...cellStyle, color: w.type === "WIN" ? "green" : "red" }}>
+                <td
+                  style={{
+                    ...cellStyle,
+                    color: w.type === "WIN" ? "green" : w.type === "RESERVE" ? "blue" : "red",
+                  }}
+                >
                   {w.type}
                 </td>
                 <td style={cellStyle}>{w.amount}</td>
