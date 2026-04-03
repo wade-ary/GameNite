@@ -64,7 +64,7 @@ describe("Header component", () => {
       </LoginContext>,
     );
 
-    fireEvent.click(screen.getByText(/Log Out/i));
+    fireEvent.click(screen.getByRole("button", { name: /log out/i }));
     expect(mockedReset).toHaveBeenCalledOnce();
     expect(mockedUseNavigate).toHaveBeenCalledExactlyOnceWith("/login");
   });
@@ -90,7 +90,7 @@ describe("Header component", () => {
       </LoginContext>,
     );
 
-    fireEvent.click(screen.getByText(/View Profile/i));
+    fireEvent.click(screen.getByRole("button", { name: /view profile/i }));
     expect(mockedUseNavigate).toHaveBeenCalledExactlyOnceWith("/profile/username123");
   });
 });
