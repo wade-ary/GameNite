@@ -23,7 +23,9 @@ button.widefill {
   font-size: 1rem;
   min-height: 2.5rem;
   box-shadow: 3px 3px 0px #1a1a1a;
-  transition: transform 0.07s ease, box-shadow 0.07s ease;
+  transition:
+    transform 0.07s ease,
+    box-shadow 0.07s ease;
 }
 
 button.narrowcenter {
@@ -35,7 +37,9 @@ button.narrowcenter {
   font-size: 1rem;
   min-height: 2.5rem;
   box-shadow: 3px 3px 0px #1a1a1a;
-  transition: transform 0.07s ease, box-shadow 0.07s ease;
+  transition:
+    transform 0.07s ease,
+    box-shadow 0.07s ease;
 }
 
 button.narrow {
@@ -46,7 +50,9 @@ button.narrow {
   font-size: 1rem;
   min-height: 2.5rem;
   box-shadow: 3px 3px 0px #1a1a1a;
-  transition: transform 0.07s ease, box-shadow 0.07s ease;
+  transition:
+    transform 0.07s ease,
+    box-shadow 0.07s ease;
 }
 
 button.primary {
@@ -157,7 +163,6 @@ hr {
   align-items: center;
   gap: 0.4rem;
 }
-
 
 .centered {
   text-align: center;

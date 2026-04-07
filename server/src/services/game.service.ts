@@ -99,9 +99,7 @@ async function settleWageredGame(gameId: string) {
       });
       const min = Math.min(...distances);
       const winners = Number.isFinite(min)
-        ? distances
-            .map((d, idx) => (d === min ? idx : null))
-            .filter((x): x is number => x !== null)
+        ? distances.map((d, idx) => (d === min ? idx : null)).filter((x): x is number => x !== null)
         : [];
       const uniqueWinner = winners.length === 1 ? winners[0] : null;
       await payout(uniqueWinner, 2 * wagerAmount);
