@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
-import { createGame, joinGame } from "../../src/services/game.service.ts";
+import { createGame, getGames, getInviteCode, joinGame } from "../../src/services/game.service.ts";
 import { getUserByUsername } from "../../src/services/auth.service.ts";
 import { FriendRepo, GameRepo } from "../../src/repository.ts";
 
@@ -88,5 +88,79 @@ describe("joinGame", () => {
     const stored = await GameRepo.get(game.gameId);
     const joined = await joinGame(game.gameId, joiner, stored.inviteCode);
     expect(joined.players.map((p) => p.username)).toEqual(["user2", "user3"]);
+  });
+});
+
+describe("getGames", () => {
+  it("should show public games broadly, friends-only games selectively, and hide invite-only games", async () => {
+    const host = await getUser("user0");
+    const friend = await getUser("user1");
+    const stranger = await getUser("user3");
+
+    const [user1Id, user2Id] = [host.userId, friend.userId].toSorted();
+    await FriendRepo.add({
+      user1Id,
+      user2Id,
+      createdAt: new Date("2025-05-05").toISOString(),
+    });
+
+    const publicGame = await createGame(host, "nim", "PUBLIC", new Date("2025-05-05T10:00:00Z"));
+    const friendsGame = await createGame(
+      host,
+      "guess",
+      "FRIENDS_ONLY",
+      new Date("2025-05-05T11:00:00Z"),
+    );
+    const inviteOnlyGame = await createGame(
+      host,
+      "nim",
+      "INVITE_ONLY",
+      new Date("2025-05-05T12:00:00Z"),
+    );
+
+    const hostVisible = await getGames(host.userId);
+    expect(hostVisible.map((game) => game.gameId)).toContain(publicGame.gameId);
+    expect(hostVisible.map((game) => game.gameId)).toContain(friendsGame.gameId);
+    expect(hostVisible.map((game) => game.gameId)).not.toContain(inviteOnlyGame.gameId);
+
+    const friendVisible = await getGames(friend.userId);
+    expect(friendVisible.map((game) => game.gameId)).toContain(publicGame.gameId);
+    expect(friendVisible.map((game) => game.gameId)).toContain(friendsGame.gameId);
+    expect(friendVisible.map((game) => game.gameId)).not.toContain(inviteOnlyGame.gameId);
+
+    const strangerVisible = await getGames(stranger.userId);
+    expect(strangerVisible.map((game) => game.gameId)).toContain(publicGame.gameId);
+    expect(strangerVisible.map((game) => game.gameId)).not.toContain(friendsGame.gameId);
+    expect(strangerVisible.map((game) => game.gameId)).not.toContain(inviteOnlyGame.gameId);
+  });
+});
+
+describe("getInviteCode", () => {
+  it("should enforce private invite access rules and persist a generated invite code", async () => {
+    const host = await getUser("user2");
+    const stranger = await getUser("user3");
+
+    await expect(getInviteCode(randomUUID().toString(), host)).rejects.toThrow("Game not found");
+
+    const publicGame = await createGame(host, "nim", "PUBLIC", new Date("2025-06-06"));
+    await expect(getInviteCode(publicGame.gameId, host)).rejects.toThrow("Game is not invite-only");
+
+    const inviteOnlyGame = await createGame(host, "nim", "INVITE_ONLY", new Date("2025-06-07"));
+    await expect(getInviteCode(inviteOnlyGame.gameId, stranger)).rejects.toThrow(
+      "Not authorized to view invite",
+    );
+
+    const stored = await GameRepo.get(inviteOnlyGame.gameId);
+    stored.inviteCode = undefined;
+    await GameRepo.set(inviteOnlyGame.gameId, stored);
+
+    const firstCode = await getInviteCode(inviteOnlyGame.gameId, host);
+    expect(firstCode).toEqual(expect.any(String));
+
+    const persisted = await GameRepo.get(inviteOnlyGame.gameId);
+    expect(persisted.inviteCode).toBe(firstCode);
+
+    const secondCode = await getInviteCode(inviteOnlyGame.gameId, host);
+    expect(secondCode).toBe(firstCode);
   });
 });

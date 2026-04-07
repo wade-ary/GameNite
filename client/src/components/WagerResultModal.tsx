@@ -77,6 +77,9 @@ export default function WagerResultModal({
           {outcome === "loss" && (
             <img src="/sad.png" alt="" aria-hidden="true" className="wagerResultImage" />
           )}
+          {outcome === "draw" && (
+            <img src="/handshake.png" alt="" aria-hidden="true" className="wagerResultImage" />
+          )}
           {balanceMessage(outcome, currentBalance)}
         </div>
       }

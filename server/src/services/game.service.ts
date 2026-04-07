@@ -95,12 +95,14 @@ async function settleWageredGame(gameId: string) {
       const secret = state.secret;
       const distances = state.guesses.map((guessesForPlayer) => {
         const last = guessesForPlayer[guessesForPlayer.length - 1];
-        return Math.abs(last - secret);
+        return last === undefined ? Number.POSITIVE_INFINITY : Math.abs(last - secret);
       });
       const min = Math.min(...distances);
-      const winners = distances
-        .map((d, idx) => (d === min ? idx : null))
-        .filter((x): x is number => x !== null);
+      const winners = Number.isFinite(min)
+        ? distances
+            .map((d, idx) => (d === min ? idx : null))
+            .filter((x): x is number => x !== null)
+        : [];
       const uniqueWinner = winners.length === 1 ? winners[0] : null;
       await payout(uniqueWinner, 2 * wagerAmount);
     }
@@ -349,7 +351,7 @@ export async function getGames(userId: string): Promise<GameInfo[]> {
       keys.map(async (gameId) => {
         const game = await GameRepo.get(gameId);
         if (game.visibility === "PUBLIC") return gameId;
-        if (game.visibility === "INVITE_ONLY") return gameId;
+        if (game.visibility === "INVITE_ONLY") return null;
         // FRIENDS_ONLY: visible to host and their friends
         if (game.createdBy === userId) return gameId;
         return (await areFriends(game.createdBy, userId)) ? gameId : null;
