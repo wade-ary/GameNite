@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgb(0 0 0 / 45%);
+  background: rgb(0 0 0 / 50%);
   display: grid;
   place-items: center;
   padding: 1rem;
@@ -9,36 +9,54 @@
 }
 
 .modal {
-  width: min(30rem, 100%);
-  background: #fff;
-  border: 1px solid #b9b9b9;
-  border-radius: 0.75rem;
-  padding: 1.5rem;
-  box-shadow: 0 20px 40px rgb(0 0 0 / 20%);
+  width: min(28rem, 100%);
+  background: #fdf8f0;
+  border: 3px solid #1a1a1a;
+  border-radius: 6px;
+  box-shadow: 5px 5px 0px #1a1a1a;
+  overflow: hidden;
 }
 
-.modal h3 {
-  margin-top: 0;
-  margin-bottom: 0.5rem;
+.modalTitleBar {
+  background: #1a1a1a;
+  color: #fdf8f0;
+  padding: 0.65rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.modalBody {
+  padding: 1.5rem 1.25rem 1rem;
+  text-align: center;
 }
 
 .modalMessage {
-  margin: 0.5rem 0 1rem 0;
-  display: flex;
+  font-size: 0.95rem;
+  line-height: 1.5;
 }
 
 .modalActions {
   display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1.25rem 1.5rem;
 }
 
 .modalCancel {
-  background: #fff;
-  color: #222;
-  border: 1px solid #b6b6b6;
+  background: #ffffff;
+  color: #1a1a1a;
+  border: 2.5px solid #1a1a1a;
+  box-shadow: 3px 3px 0px #1a1a1a;
 }
 
 .modalCancel:hover {
-  background: #f4f4f4;
+  background: #e8e8e8;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #1a1a1a;
+}
+
+.modalCancel:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #1a1a1a;
 }

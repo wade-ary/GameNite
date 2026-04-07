@@ -69,7 +69,17 @@ export default function WagerResultModal({
   return (
     <ConfirmationModal
       title={outcomeTitle(outcome, amountDelta)}
-      message={<div className="wagerResultContent">{balanceMessage(outcome, currentBalance)}</div>}
+      message={
+        <div className="wagerResultContent">
+          {outcome === "win" && (
+            <img src="/stars.png" alt="" aria-hidden="true" className="wagerResultImage" />
+          )}
+          {outcome === "loss" && (
+            <img src="/sad.png" alt="" aria-hidden="true" className="wagerResultImage" />
+          )}
+          {balanceMessage(outcome, currentBalance)}
+        </div>
+      }
       confirmLabel="Close"
       cancelLabel={null}
       onConfirm={onClose}

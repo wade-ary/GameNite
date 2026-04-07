@@ -1,5 +1,6 @@
 import "./Friends.css";
 import { useEffect, useState } from "react";
+import { Users } from "lucide-react";
 import type { FriendInfo, FriendRequestsInfo } from "@gamenite/shared";
 import useAuth from "../hooks/useAuth.ts";
 import useLoginContext from "../hooks/useLoginContext.ts";
@@ -136,7 +137,10 @@ export default function Friends() {
 
   return (
     <div className="content friendsPage">
-      <h2>Friends</h2>
+      <h2 className="iconHeading">
+        <Users size={20} strokeWidth={2.5} />
+        Friends
+      </h2>
 
       <div className="spacedSection card">
         <h3>Send request</h3>

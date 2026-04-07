@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
 import { listTransactions, type TransactionWithGameType } from "../services/currencyService";
+import { Sword } from "lucide-react";
 
 const cellStyle: React.CSSProperties = {
   border: "1px solid #ccc",
@@ -24,7 +25,11 @@ export default function WagerHistory() {
   }, [auth]);
   if (isLoading) return <div className="centered">Loading...</div>;
   return (
-    <div>
+    <div className="content">
+      <h2 className="iconHeading">
+        <Sword size={20} strokeWidth={2.5} />
+        Wager History
+      </h2>
       {wagers.length !== 0 ? (
         <table style={{ borderCollapse: "collapse", width: "100%" }}>
           <thead>

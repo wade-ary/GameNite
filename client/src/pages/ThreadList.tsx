@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import ThreadSummaryView from "../components/ThreadSummaryView.tsx";
 import useThreadList from "../hooks/useThreadList.ts";
+import { MessageSquare } from "lucide-react";
 
 export default function ThreadList() {
   const threadList = useThreadList();
@@ -9,8 +10,11 @@ export default function ThreadList() {
   return (
     <div className="content">
       <div className="spacedSection">
-        <h2>All forum posts</h2>
-        <div>
+        <div className="sectionTitle">
+          <h2 className="iconHeading">
+            <MessageSquare size={20} strokeWidth={2.5} />
+            All forum posts
+          </h2>
           <button className="primary narrow" onClick={() => navigate("/forum/post/new")}>
             Create New Post
           </button>

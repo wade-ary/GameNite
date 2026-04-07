@@ -1,6 +1,7 @@
 import useNewGameForm from "../hooks/useNewGameForm.ts";
 import { gameNames, visibilityLabels } from "@gamenite/shared/src/util/consts.ts";
 import WagerConfirmationModal from "../components/WagerConfirmationModal.tsx";
+import { Gamepad2 } from "lucide-react";
 
 export default function NewGame() {
   const {
@@ -23,7 +24,10 @@ export default function NewGame() {
   return (
     <>
       <form className="content spacedSection" onSubmit={handleSubmit}>
-        <h2>Create new game</h2>
+        <h2 className="iconHeading">
+          <Gamepad2 size={20} strokeWidth={2.5} />
+          Create new game
+        </h2>
         <div>
           <select
             value={gameKey}

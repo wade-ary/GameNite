@@ -2,6 +2,7 @@ import { useState } from "react";
 import useLoginContext from "../hooks/useLoginContext";
 import useTimeSince from "../hooks/useTimeSince";
 import useEditProfileForm from "../hooks/useEditProfileForm";
+import { User } from "lucide-react";
 
 export default function UpdateProfile() {
   const { user } = useLoginContext();
@@ -12,7 +13,10 @@ export default function UpdateProfile() {
 
   return (
     <form className="content spacedSection" onSubmit={handleSubmit}>
-      <h2>Profile</h2>
+      <h2 className="iconHeading">
+        <User size={20} strokeWidth={2.5} />
+        Profile
+      </h2>
       <div>
         <h3>General information</h3>
         <ul>

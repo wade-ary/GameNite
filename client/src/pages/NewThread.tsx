@@ -1,11 +1,15 @@
 import useNewThreadForm from "../hooks/useNewThreadForm.ts";
+import { PenLine } from "lucide-react";
 
 export default function NewThread() {
   const { title, contents, err, handleInputChange, handleSubmit } = useNewThreadForm();
 
   return (
     <form className="content spacedSection" onSubmit={handleSubmit}>
-      <h2>Create new post</h2>
+      <h2 className="iconHeading">
+        <PenLine size={20} strokeWidth={2.5} />
+        Create new post
+      </h2>
       <div className="tightSection">
         <div className="smallAndGray">Title</div>
         <input

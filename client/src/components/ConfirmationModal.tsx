@@ -11,7 +11,7 @@ interface ConfirmationModalProps {
 }
 
 /**
- * a modal for confirminguser actions
+ * a modal for confirming user actions
  */
 export default function ConfirmationModal({
   title,
@@ -27,14 +27,18 @@ export default function ConfirmationModal({
         className="modal"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="title"
+        aria-labelledby="modalTitle"
         onClick={(event) => event.stopPropagation()}
       >
-        <h3 id="title">{title}</h3>
-        <div className="modalMessage">{message}</div>
+        <div className="modalTitleBar" id="modalTitle">
+          {title}
+        </div>
+        <div className="modalBody">
+          <div className="modalMessage">{message}</div>
+        </div>
         <div className="modalActions">
           {cancelLabel && (
-            <button className="narrow secondary" onClick={onCancel}>
+            <button className="narrow modalCancel" onClick={onCancel}>
               {cancelLabel}
             </button>
           )}

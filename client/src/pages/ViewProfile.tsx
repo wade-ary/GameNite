@@ -2,6 +2,7 @@ import type { SafeUserInfo } from "@gamenite/shared";
 import { useEffect, useState } from "react";
 import useTimeSince from "../hooks/useTimeSince";
 import { getUserById } from "../services/userService";
+import { User } from "lucide-react";
 
 interface ViewProfileProps {
   username: string;
@@ -42,7 +43,10 @@ export default function ViewProfile({ username }: ViewProfileProps) {
     case "profile":
       return (
         <>
-          <h2>Profile for {componentState.user.display}</h2>
+          <h2 className="iconHeading">
+            <User size={20} strokeWidth={2.5} />
+            Profile for {componentState.user.display}
+          </h2>
           <div>
             <ul>
               <li>Username: {componentState.user.username}</li>
