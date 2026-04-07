@@ -33,16 +33,13 @@ function temperatureHint(distance: number): string {
   return "Ice Cold";
 }
 
-/** "Too high" / "Too low" / "Correct!" */
+/** "Too high" / "Too low" for non-exact guesses */
 function directionWord(guess: number, secret: number): string {
-  if (guess > secret) return "Too high";
-  if (guess < secret) return "Too low";
-  return "Correct!";
+  return guess > secret ? "Too high" : "Too low";
 }
 
-/** Approximate range bucket string */
+/** Approximate range bucket string for non-exact guesses */
 function rangeBucket(distance: number): string {
-  if (distance === 0) return "Correct!";
   if (distance <= 3) return "within 3";
   if (distance <= 5) return "within 5";
   if (distance <= 10) return "within 10";

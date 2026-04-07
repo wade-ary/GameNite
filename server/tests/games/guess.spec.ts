@@ -139,6 +139,84 @@ describe(`Guessing game's viewAs() logic`, () => {
   });
 });
 
+describe(`Guessing game's extra hint coverage`, () => {
+  it.each([
+    { secret: 50, guess: 48, expected: "On Fire!" },
+    { secret: 50, guess: 40, expected: "Hot" },
+    { secret: 50, guess: 25, expected: "Warm" },
+    { secret: 50, guess: 5, expected: "Cold" },
+    { secret: 20, guess: 90, expected: "Ice Cold" },
+  ])("Should provide a first-guess hint of $expected", ({ secret, guess, expected }) => {
+    const view = guessLogic.viewAs({ secret, guesses: [[guess], []] }, 0);
+    expect(view.finished).toBe(false);
+    if (!view.finished) {
+      expect(view.myGuesses[0].hint).toBe(expected);
+    }
+  });
+
+  it.each([
+    { secret: 50, guess: 47, expected: "Too low — within 3" },
+    { secret: 50, guess: 45, expected: "Too low — within 5" },
+    { secret: 50, guess: 40, expected: "Too low — within 10" },
+    { secret: 50, guess: 30, expected: "Too low — within 20" },
+    { secret: 50, guess: 20, expected: "Too low — within 30" },
+    { secret: 50, guess: 1, expected: "Too low — within 50" },
+    { secret: 20, guess: 90, expected: "Too high — more than 50 away" },
+  ])("Should provide a third-guess hint of $expected", ({ secret, guess, expected }) => {
+    const view = guessLogic.viewAs({ secret, guesses: [[1, 2, guess], []] }, 0);
+    expect(view.finished).toBe(false);
+    if (!view.finished) {
+      expect(view.myGuesses[2].hint).toBe(expected);
+    }
+  });
+});
+
+describe(`Guessing game's describeMove() logic`, () => {
+  it("Should describe a winning move by revealing the secret", () => {
+    expect(
+      guessLogic.describeMove(
+        { secret: 44, guesses: [[], []] },
+        { secret: 44, guesses: [[44], []] },
+        44,
+        0,
+      ),
+    ).toBe(" guessed 44 — the secret was 44!");
+  });
+
+  it("Should describe unfinished guesses with directional hints", () => {
+    expect(
+      guessLogic.describeMove(
+        { secret: 50, guesses: [[80], []] },
+        { secret: 50, guesses: [[80, 40], []] },
+        40,
+        0,
+      ),
+    ).toBe(" guessed 40 (Too low — Hot)");
+  });
+
+  it("Should fall back to first-guess hinting if the move is not found", () => {
+    expect(
+      guessLogic.describeMove(
+        { secret: 44, guesses: [[], []] },
+        { secret: 44, guesses: [[80], []] },
+        1,
+        0,
+      ),
+    ).toBe(" guessed 1 (Cold)");
+  });
+
+  it("Should still report an exact payload as Correct! in the fallback path", () => {
+    expect(
+      guessLogic.describeMove(
+        { secret: 44, guesses: [[], []] },
+        { secret: 44, guesses: [[80], []] },
+        44,
+        0,
+      ),
+    ).toBe(" guessed 44 (Correct!)");
+  });
+});
+
 describe(`Guessing game's tagView() logic`, () => {
   it("Should appropriately tag the view", () => {
     const full = Array.from({ length: MAX_GUESSES }, (_, i) => i + 1);
