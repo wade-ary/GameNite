@@ -142,6 +142,8 @@ export default function GamePanel({
 
   useEffect(() => {
     let ignore = false;
+    // Only the host should see or fetch the invite code, and only for rooms that
+    // were intentionally created as invite-only.
     if (!isHost || visibility !== "INVITE_ONLY") return;
     (async () => {
       const res = await getInviteCode(auth, gameId);
@@ -192,6 +194,8 @@ export default function GamePanel({
           userPlayerIndex < 0 && !view && (
             <div className="spacedSection">
               {visibility === "INVITE_ONLY" && (
+                // Invite-only rooms are hidden from the lobby, so a guest needs the
+                // code supplied by the host before the join request can succeed.
                 <label className="inviteField">
                   Invite code
                   <input

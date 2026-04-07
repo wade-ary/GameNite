@@ -6,6 +6,11 @@ export const gameNames: { [key in GameKey]: string } = {
   pushYourLuck: "Push Your Luck",
 };
 
+/**
+ * Human-readable labels for the shared visibility enum.
+ * These labels are reused in the create-game form, lobby cards, and live game panel
+ * so the UI explains the same access rules everywhere.
+ */
 /* eslint-disable @typescript-eslint/naming-convention */
 export const visibilityLabels: { [key in VisibilityType]: string } = {
   PUBLIC: "Public",

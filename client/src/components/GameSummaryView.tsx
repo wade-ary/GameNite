@@ -1,6 +1,6 @@
 import "./GameSummaryView.css";
 import type { GameInfo } from "@gamenite/shared";
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { gameNames } from "@gamenite/shared/src/util/consts.ts";
 import useTimeSince from "../hooks/useTimeSince.ts";
 import UserLink from "./UserLink.tsx";
@@ -40,7 +40,13 @@ export default function GameSummaryView({
           )}
         </span>
       </div>
-      <div className="gameSummaryTitle">{gameNames[type]}</div>
+      <NavLink
+        to={`/game/${gameId}`}
+        className="gameSummaryTitle"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {gameNames[type]}
+      </NavLink>
       <div className="gameSummaryMeta">
         <UserLink user={createdBy} capitalize /> · {timeSince(createdAt)}
       </div>

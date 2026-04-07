@@ -5,6 +5,7 @@ import { type SafeUserInfo } from "./user.types.ts";
  * Represents game information needed to load the game page
  * - `gameId`: database key
  * - `type`: picks which game this is
+ * - `visibility`: controls who can discover or join the game from the lobby
  * - `status`: whether the game is waiting, active, or done
  * - `chat`: id for the game's chat
  * - `players`: active players for the game
@@ -59,6 +60,12 @@ export interface GameTimerUpdate {
 export type GameKey = z.infer<typeof zGameKey>;
 export const zGameKey = z.union([z.literal("nim"), z.literal("guess"), z.literal("pushYourLuck")]);
 
+/**
+ * Shared visibility rules for game discovery and joining.
+ * - `PUBLIC`: shown to everyone in the lobby
+ * - `FRIENDS_ONLY`: shown only to the host and their friends
+ * - `INVITE_ONLY`: hidden from the lobby and joined via invite code
+ */
 export type VisibilityType = z.infer<typeof zVisibilityType>;
 export const zVisibilityType = z.enum(["PUBLIC", "FRIENDS_ONLY", "INVITE_ONLY"]);
 

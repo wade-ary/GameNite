@@ -28,6 +28,8 @@ function normalizeCreateGameError(error: string) {
  */
 export default function useNewGameForm() {
   const [gameKey, setGameKey] = useState<GameKey | "">("");
+  // Default to the most discoverable option; users can explicitly narrow access
+  // to friends or invite-only when they want a more private waiting room.
   const [visibility, setVisibility] = useState<VisibilityType>("PUBLIC");
   const [wagerMode, setWagerMode] = useState<WagerMode>("NON_WAGERED");
   const [wagerAmount, setWagerAmount] = useState<string>("10");

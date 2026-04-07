@@ -76,14 +76,14 @@ export async function createAndLoadGame(
       page2
         .getByRole("listitem")
         .filter({ hasText: username1 })
-        .getByRole("link", { name: /^A game of .+/ }),
+        .getByRole("link", { name: /^(Nim|Number Guesser|Push Your Luck)$/ }),
     ).toHaveCount(1);
   }
 
   await page2
     .getByRole("listitem")
     .filter({ hasText: username1 })
-    .getByRole("link", { name: /^A game of .+/ })
+    .getByRole("link", { name: /^(Nim|Number Guesser|Push Your Luck)$/ })
     .click();
 
   if (doAssess) {

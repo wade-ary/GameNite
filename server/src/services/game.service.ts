@@ -184,6 +184,7 @@ async function populateGameInfo(gameId: string): Promise<GameInfo> {
  *
  * @param user - Initial player in the game's waiting room
  * @param type - Game key
+ * @param visibility - Lobby/join access rule for the new room
  * @param createdAt - Creation time for this game
  * @returns the new game's info object
  */
@@ -203,6 +204,8 @@ export async function createGame(
   }
 
   const chat = await createChat(createdAt);
+  // Only invite-only rooms need a secret join token. Public and friends-only
+  // rooms rely on lobby visibility plus the join checks in `joinGame`.
   const inviteCode = visibility === "INVITE_ONLY" ? randomUUID().toString() : undefined;
   const gameId = await GameRepo.add({
     type,
@@ -265,6 +268,8 @@ export async function joinGame(
   if (game.players.length === gameServices[game.type].maxPlayers) {
     throw new Error("Game full");
   }
+  // The host is always allowed into their own room. Everyone else must satisfy
+  // the access rule encoded by the room's visibility setting.
   if (game.createdBy !== user.userId) {
     if (game.visibility === "FRIENDS_ONLY") {
       if (!(await areFriends(game.createdBy, user.userId))) {
@@ -344,6 +349,8 @@ export async function startGame(gameId: string, user: UserWithId): Promise<GameV
 export async function getGames(userId: string): Promise<GameInfo[]> {
   const keys = await GameRepo.getAllKeys();
 
+  // This server-side filter is authoritative for the lobby. The client can group
+  // or relabel these results, but hidden games should never be exposed there.
   const visibleKeys = (
     await Promise.all(
       keys.map(async (gameId) => {
@@ -373,6 +380,8 @@ export async function getInviteCode(gameId: string, user: UserWithId): Promise<s
   if (!game) throw new Error("Game not found");
   if (game.createdBy !== user.userId) throw new Error("Not authorized to view invite");
   if (game.visibility !== "INVITE_ONLY") throw new Error("Game is not invite-only");
+  // Preserve the same code across refreshes so an invite the host already shared
+  // stays valid unless the room itself changes.
   if (!game.inviteCode) {
     game.inviteCode = randomUUID().toString();
     await GameRepo.set(gameId, game);

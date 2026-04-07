@@ -12,6 +12,8 @@ export default function GameList() {
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>("all");
 
+  // `useGameList` already excludes games the signed-in user is not allowed to see.
+  // This tab UI only narrows that authorized list into a friends-only subset.
   const filtered =
     "message" in gameList
       ? gameList
