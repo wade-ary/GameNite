@@ -1,0 +1,40 @@
+.gameTabsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.gameTabs {
+  display: flex;
+  gap: 0;
+  border: 2.5px solid #1a1a1a;
+  border-radius: 6px;
+  overflow: hidden;
+  align-self: flex-start;
+  box-shadow: 3px 3px 0 #1a1a1a;
+}
+
+.gameTab {
+  padding: 0.4rem 1.1rem;
+  background: #fff;
+  border: none;
+  border-right: 2px solid #1a1a1a;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  cursor: pointer;
+  transition: background 0.07s ease;
+}
+
+.gameTab:last-child {
+  border-right: none;
+}
+
+.gameTab:hover:not(.gameTab--active) {
+  background: #f0f0f0;
+}
+
+.gameTab--active {
+  background: #ffd166;
+}

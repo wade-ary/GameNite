@@ -1,12 +1,12 @@
 import "./GameSummaryView.css";
 import type { GameInfo } from "@gamenite/shared";
-import { NavLink, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { gameNames } from "@gamenite/shared/src/util/consts.ts";
 import useTimeSince from "../hooks/useTimeSince.ts";
 import UserLink from "./UserLink.tsx";
 
 /**
- * Summarizes information for a single game as part of a list of games
+ * Summarizes information for a single game as a card
  */
 export default function GameSummaryView({
   gameId,
@@ -20,22 +20,29 @@ export default function GameSummaryView({
   const timeSince = useTimeSince();
   const navigate = useNavigate();
   const numPlayers = players.length;
+  const wagered = wagerAmount && wagerAmount > 0;
+
   return (
-    <div className="gameSummary" role="listitem">
-      <div className="stats" onClick={() => navigate(`/game/${gameId}`)}>
-        {status}
-        {status !== "done" && `, ${numPlayers} player${numPlayers === 1 ? "" : "s"}`}
+    <div className="gameSummary" role="listitem" onClick={() => navigate(`/game/${gameId}`)}>
+      <div className="gameSummaryBadges">
+        <span className={`gameBadge status-${status}`}>
+          {status}
+          {status !== "done" && ` · ${numPlayers}p`}
+        </span>
+        <span className="gameBadge wager">
+          {wagered ? (
+            <>
+              <img src="/game-coin.png" alt="" aria-hidden="true" className="gameBadgeCoin" />
+              {wagerAmount}
+            </>
+          ) : (
+            "non-wagered"
+          )}
+        </span>
       </div>
-      <NavLink to={`/game/${gameId}`} className="mid">
-        A game of {gameNames[type]}
-      </NavLink>
-      <div className="smallAndGray">
-        {wagerAmount && wagerAmount > 0
-          ? `Wagered (${wagerAmount} coin${wagerAmount === 1 ? "" : "s"})`
-          : "Non-wagered"}
-      </div>
-      <div className="lastActivity">
-        <UserLink user={createdBy} capitalize /> created {timeSince(createdAt)}
+      <div className="gameSummaryTitle">{gameNames[type]}</div>
+      <div className="gameSummaryMeta">
+        <UserLink user={createdBy} capitalize /> · {timeSince(createdAt)}
       </div>
     </div>
   );

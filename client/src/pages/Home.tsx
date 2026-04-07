@@ -25,7 +25,7 @@ export default function Home() {
         {"message" in gameList ? (
           <div>{gameList.message}</div>
         ) : (
-          <div id="gameList" className="dottedList">
+          <div id="gameList" className="gameCardGrid">
             {gameList.map((game) => (
               <GameSummaryView {...game} key={game.gameId.toString()} />
             ))}

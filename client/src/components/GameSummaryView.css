@@ -1,21 +1,91 @@
+.gameCardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.75rem;
+}
+
 .gameSummary {
   display: flex;
-  flex-direction: row;
-  border-top: 1px dashed black;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.1rem 1.25rem;
+  background: #fff;
+  border: 2.5px solid #1a1a1a;
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 #1a1a1a;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    transform 0.07s ease,
+    box-shadow 0.07s ease;
+}
+
+.gameSummary:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #1a1a1a;
+}
+
+.gameSummary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #1a1a1a;
+}
+
+.gameSummaryBadges {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.gameBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  border: 1.5px solid #1a1a1a;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-transform: capitalize;
+}
+
+.gameBadge.status-waiting {
+  background: #ffd166;
+}
+
+.gameBadge.status-playing {
+  background: #8ed1e6;
+}
+
+.gameBadge.status-done {
+  background: #e8e8e8;
+  color: #555;
+}
+
+.gameBadge.visibility {
+  background: #f0f0f0;
+}
+
+.gameBadge.wager {
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.gameBadgeCoin {
+  width: 0.85rem;
+  height: 0.85rem;
+  object-fit: contain;
+  display: block;
+}
+
+.gameSummaryTitle {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.gameSummaryMeta {
+  font-size: 0.78rem;
   color: var(--gray-foreground);
-}
-
-.gameSummary div {
-  white-space: nowrap;
-}
-
-.gameSummary .mid {
-  flex-grow: 1;
-  color: cornflowerblue;
-}
-
-.gameSummary .stats {
-  text-align: center;
-  width: 10rem;
-  flex-shrink: 0;
 }
