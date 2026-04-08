@@ -23,7 +23,7 @@ function resolveWagerOutcome(
   playerCount: number,
   wagerAmount?: number,
 ): WagerOutcome | null {
-  if (!view || userPlayerIndex < 0 || !wagerAmount || wagerAmount <= 0) {
+  if (!view || userPlayerIndex < 0) {
     return null;
   }
 
@@ -62,7 +62,13 @@ function resolveWagerOutcome(
     return null;
   }
 
-  const amountDelta = outcome === "win" ? (playerCount - 1) * wagerAmount : -wagerAmount;
+  const effectiveWager = wagerAmount && wagerAmount > 0 ? wagerAmount : 0;
+  const amountDelta =
+    effectiveWager === 0
+      ? 0
+      : outcome === "win"
+        ? (playerCount - 1) * effectiveWager
+        : -effectiveWager;
   return { outcome, amountDelta };
 }
 

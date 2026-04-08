@@ -14,10 +14,11 @@ function coinLabel(amount: number) {
 
 function outcomeTitle(outcome: WagerResultModalProps["outcome"], amountDelta: number) {
   const amount = Math.abs(amountDelta);
+  const wagered = amountDelta !== 0;
 
   switch (outcome) {
     case "win":
-      return (
+      return wagered ? (
         <span className="wagerResultSingleLine">
           <span>You won</span>
           <span className="wagerResultCoinWrap">
@@ -26,9 +27,11 @@ function outcomeTitle(outcome: WagerResultModalProps["outcome"], amountDelta: nu
           </span>
           <span>{coinLabel(amount)}!</span>
         </span>
+      ) : (
+        "You win!"
       );
     case "loss":
-      return (
+      return wagered ? (
         <span className="wagerResultSingleLine">
           <span>You lost</span>
           <span className="wagerResultCoinWrap">
@@ -37,13 +40,21 @@ function outcomeTitle(outcome: WagerResultModalProps["outcome"], amountDelta: nu
           </span>
           <span>!</span>
         </span>
+      ) : (
+        "You lose!"
       );
     case "draw":
-      return "There was a draw.";
+      return "Draw!";
   }
 }
 
-function balanceMessage(outcome: WagerResultModalProps["outcome"], currentBalance: number) {
+function balanceMessage(
+  outcome: WagerResultModalProps["outcome"],
+  currentBalance: number,
+  amountDelta: number,
+) {
+  if (amountDelta === 0) return null;
+
   if (outcome === "draw") {
     return <p className="wagerResultText">You did not win or lose any coins.</p>;
   }
@@ -80,7 +91,7 @@ export default function WagerResultModal({
           {outcome === "draw" && (
             <img src="/handshake.png" alt="" aria-hidden="true" className="wagerResultImage" />
           )}
-          {balanceMessage(outcome, currentBalance)}
+          {balanceMessage(outcome, currentBalance, amountDelta)}
         </div>
       }
       confirmLabel="Close"
