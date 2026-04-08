@@ -33,14 +33,14 @@ test.describe("The game of Number Guesser", () => {
     // Each player must submit MAX_GUESSES (5) times; game ends when all guesses are exhausted.
     // Both players use the default slider value each round so their guesses are identical.
     for (let i = 0; i < 5; i++) {
-      await expect(page1.getByRole("button", { name: "Submit Guess", exact: true })).toBeVisible();
-      await page1.getByRole("button", { name: "Submit Guess", exact: true }).click();
-      await expect(page2.getByRole("button", { name: "Submit Guess", exact: true })).toBeVisible();
-      await page2.getByRole("button", { name: "Submit Guess", exact: true }).click();
+      await expect(page1.getByRole("button", { name: /^Submit guess/i })).toBeVisible();
+      await page1.getByRole("button", { name: /^Submit guess/i }).click();
+      await expect(page2.getByRole("button", { name: /^Submit guess/i })).toBeVisible();
+      await page2.getByRole("button", { name: /^Submit guess/i }).click();
     }
 
-    await expect(page1.getByText("Game over!")).toBeVisible();
-    await expect(page2.getByText("Game over!")).toBeVisible();
+    await expect(page1.getByText(/Secret number:/)).toBeVisible();
+    await expect(page2.getByText(/Secret number:/)).toBeVisible();
     expect(await page1.getByText("👑").count()).toBe(2);
     expect(await page2.getByText("👑").count()).toBe(2);
   });

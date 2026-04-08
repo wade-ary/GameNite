@@ -1,3 +1,4 @@
+import "./NimGame.css";
 import type { NimMove, NimView, NimSpecialAbilityType } from "@gamenite/shared";
 import type { GameProps } from "../util/types.ts";
 
@@ -11,6 +12,7 @@ export default function NimGame({
   const normalDisabled = !isMyTurn || view.remaining === 0;
   const abilityDisabled =
     !isMyTurn || view.remaining === 0 || view.myAbility === null || view.myAbilityUsed;
+  const gameOver = view.remaining === 0;
 
   function sendAbilityMove(ability: NimSpecialAbilityType, amount?: number) {
     const move: NimMove = {
@@ -21,84 +23,73 @@ export default function NimGame({
     makeMove(move);
   }
 
-  /** Player's name */
   function playerDisplay(index: number) {
     return index === userPlayerIndex ? "you" : players[index].display;
   }
 
-  /** Possessive form of player's name */
   function playerPoss(index: number) {
     return index === userPlayerIndex ? "your" : `${players[index].display}'s`;
   }
 
+  const bannerClass = gameOver
+    ? "turnBanner turnBanner--over"
+    : isMyTurn
+      ? "turnBanner turnBanner--mine"
+      : "turnBanner turnBanner--theirs";
+
+  const bannerText = gameOver
+    ? `Game over — ${playerDisplay(view.nextPlayer)} wins!`
+    : isMyTurn
+      ? "Your turn"
+      : `${playerPoss(view.nextPlayer)} turn`;
+
   return (
-    <div className="content spacedSection">
-      <div>
-        The game of Nim is played as follows:
-        <ol>
-          <li>The game starts with a pile of objects. </li>
-          <li>Players take turns removing objects from the pile. </li>
-          <li>On their turn, a player must remove 1, 2, or 3 objects from the pile. </li>
-          <li>The player who removes the last object loses the game. </li>
-        </ol>
-        Think strategically and try to force your opponent into a losing position!
+    <div className="nimGame">
+      <div className={bannerClass}>{bannerText}</div>
+
+      <div className="nimPile">
+        <div className="nimCount">{view.remaining}</div>
+        <div className="nimPileLabel">objects in the pile</div>
+        {view.remaining > 0 && (
+          <div className="nimDots">
+            {Array.from({ length: Math.min(view.remaining, 24) }).map((_, i) => (
+              <span key={i} className="nimDot" />
+            ))}
+            {view.remaining > 24 && <span className="nimDotMore">+{view.remaining - 24}</span>}
+          </div>
+        )}
       </div>
-      <hr />
-      <h2>Current game</h2>
-      <div>
-        There are {view.remaining} object{view.remaining !== 1 && "s"} left in the pile.
-      </div>
-      {view.remaining > 0 && <div>Currently it is {playerPoss(view.nextPlayer)} turn</div>}
-      {view.remaining === 0 && (
-        <div>
-          The game is over: {playerDisplay(view.nextPlayer)} won by forcing{" "}
-          {playerDisplay(1 - view.nextPlayer)} to take the last object.
-        </div>
-      )}
-      {userPlayerIndex >= 0 && (
-        <>
-          <div
-            style={{ display: "flex", flexDirection: "row", gap: "0.5rem", marginTop: "0.5rem" }}
-          >
-            <button
-              className="secondary narrow"
-              disabled={normalDisabled || view.remaining < 1}
-              onClick={() => makeMove(1)}
-            >
-              Take one
-            </button>
-            <button
-              disabled={normalDisabled || view.remaining < 2}
-              className="secondary narrow"
-              onClick={() => makeMove(2)}
-            >
-              Take two
-            </button>
-            <button
-              disabled={normalDisabled || view.remaining < 3}
-              className="secondary narrow"
-              onClick={() => makeMove(3)}
-            >
-              Take three
-            </button>
+
+      {userPlayerIndex >= 0 && !gameOver && (
+        <div className="nimActions">
+          <div className="nimActionLabel">Take objects</div>
+          <div className="nimButtons">
+            {[1, 2, 3].map((n) => (
+              <button
+                key={n}
+                className="secondary narrow"
+                disabled={normalDisabled || view.remaining < n}
+                onClick={() => makeMove(n)}
+              >
+                Take {n}
+              </button>
+            ))}
           </div>
 
           {view.myAbility && (
-            <div style={{ marginTop: "1rem" }}>
-              <div style={{ marginBottom: "0.25rem" }}>Special ability:</div>
-
+            <div className="nimSpecial">
+              <div className="nimActionLabel">Special ability</div>
               {view.myAbility === "passTurn" && (
                 <button
                   className="secondary narrow"
                   disabled={abilityDisabled}
                   onClick={() => sendAbilityMove("passTurn")}
                 >
-                  Pass
+                  Pass turn
                 </button>
               )}
-
               {view.myAbility === "removeUpTo5" && (
-                <div style={{ display: "flex", flexDirection: "row", gap: "0.5rem" }}>
+                <div className="nimButtons">
                   {[1, 2, 3, 4, 5].map((amount) => (
                     <button
                       key={amount}
@@ -111,9 +102,8 @@ export default function NimGame({
                   ))}
                 </div>
               )}
-
               {view.myAbility === "add1To3" && (
-                <div style={{ display: "flex", flexDirection: "row", gap: "0.5rem" }}>
+                <div className="nimButtons">
                   {[1, 2, 3].map((amount) => (
                     <button
                       key={amount}
@@ -128,7 +118,7 @@ export default function NimGame({
               )}
             </div>
           )}
-        </>
+        </div>
       )}
     </div>
   );

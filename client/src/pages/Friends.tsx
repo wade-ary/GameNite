@@ -195,8 +195,8 @@ export default function Friends() {
           {tab === "friends" && (
             <FriendsTable friends={friends} loading={loading} error={friendsError} />
           )}
-          {tab === "requests" && (
-            loading ? (
+          {tab === "requests" &&
+            (loading ? (
               <div className="smallAndGray">Loading...</div>
             ) : requests.incoming.length === 0 ? (
               <div className="smallAndGray">No incoming requests</div>
@@ -219,10 +219,9 @@ export default function Friends() {
                   </div>
                 ))}
               </div>
-            )
-          )}
-          {tab === "outgoing" && (
-            loading ? (
+            ))}
+          {tab === "outgoing" &&
+            (loading ? (
               <div className="smallAndGray">Loading...</div>
             ) : requests.outgoing.length === 0 ? (
               <div className="smallAndGray">No outgoing requests</div>
@@ -235,8 +234,7 @@ export default function Friends() {
                   </div>
                 ))}
               </div>
-            )
-          )}
+            ))}
         </div>
       </div>
     </div>

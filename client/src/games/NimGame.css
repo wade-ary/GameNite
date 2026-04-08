@@ -1,0 +1,112 @@
+.nimGame {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* ── Turn banner ─────────────────────────────────── */
+.turnBanner {
+  border: 2.5px solid #1a1a1a;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.turnBanner--mine {
+  background: #ffd166;
+  box-shadow: 3px 3px 0 #1a1a1a;
+}
+
+.turnBanner--theirs {
+  background: #f0f0f0;
+  color: #555;
+}
+
+.turnBanner--over {
+  background: #bbf7d0;
+  box-shadow: 3px 3px 0 #1a1a1a;
+}
+
+/* ── Pile display ────────────────────────────────── */
+.nimPile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  background: #fdf8f0;
+  border: 2.5px solid #1a1a1a;
+  border-radius: 6px;
+}
+
+.nimCount {
+  font-size: 3.5rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #1a1a1a;
+}
+
+.nimPileLabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #888;
+}
+
+.nimDots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: center;
+  max-width: 20rem;
+  margin-top: 0.25rem;
+}
+
+.nimDot {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #1a1a1a;
+  border: 2px solid #1a1a1a;
+  display: inline-block;
+}
+
+.nimDotMore {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #555;
+  align-self: center;
+}
+
+/* ── Action area ─────────────────────────────────── */
+.nimActions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.nimActionLabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #555;
+}
+
+.nimButtons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.nimSpecial {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1.5px dashed #ccc;
+}
