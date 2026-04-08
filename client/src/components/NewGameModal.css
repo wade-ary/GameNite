@@ -1,0 +1,85 @@
+.newGameModal {
+  width: min(32rem, 100%);
+}
+
+.newGameBody {
+  padding: 1.25rem 1.25rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.newGameBody .modalActions {
+  margin-top: 0.5rem;
+}
+
+.newGameSection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.newGameLabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #555;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.newGameLabel .newGameCoin {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Option button group */
+.optionGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.optionBtn {
+  padding: 0.4rem 0.9rem;
+  border-radius: 6px;
+  border: 2.5px solid #1a1a1a;
+  background: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #1a1a1a;
+  transition: transform 0.07s ease, box-shadow 0.07s ease;
+}
+
+.optionBtn:hover:not(.optionBtn--active) {
+  background: #f0f0f0;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #1a1a1a;
+}
+
+.optionBtn--active {
+  background: #ffd166;
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+/* Wager amount row */
+.newGameWagerRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.newGameWagerRow input {
+  width: 6rem;
+}
+
+.newGameCoin {
+  width: 1.4rem;
+  height: 1.4rem;
+  object-fit: contain;
+}

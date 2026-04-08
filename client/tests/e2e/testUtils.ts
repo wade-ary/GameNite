@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { gameNames } from "@gamenite/shared/src/util/consts.ts";
 
 /**
  * Log a user in with a username and password, and wait for successful
@@ -49,11 +50,10 @@ export async function createAndLoadGame(
   await page1.getByRole("button", { name: "Sign Up" }).click();
   await page1.waitForURL("/");
 
-  // User 1 creates a new game
-  await page1.getByRole("button", { name: "Create New Game" }).click();
-  await page1.waitForURL("/game/new");
-  await page1.getByLabel("Game selection").selectOption(gameId);
-  await page1.getByRole("button", { name: "Create New Game" }).click();
+  // User 1 creates a new game via the modal
+  await page1.getByRole("button", { name: "Create New Game" }).first().click();
+  await page1.getByRole("button", { name: gameNames[gameId as keyof typeof gameNames] }).click();
+  await page1.getByRole("button", { name: "Create Game" }).click();
 
   // Causes Playwright to auto-wait for for game to be enabled
   await page1.getByPlaceholder("Send a message to chat").click();

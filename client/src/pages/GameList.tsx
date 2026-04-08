@@ -1,16 +1,16 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import GameSummaryView from "../components/GameSummaryView.tsx";
 import useGameList from "../hooks/useGameList.ts";
 import { Gamepad2 } from "lucide-react";
 import "./GameList.css";
+import NewGameModal from "../components/NewGameModal.tsx";
 
 type Tab = "all" | "friends";
 
 export default function GameList() {
   const gameList = useGameList();
-  const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>("all");
+  const [showNewGame, setShowNewGame] = useState(false);
 
   // `useGameList` already excludes games the signed-in user is not allowed to see.
   // This tab UI only narrows that authorized list into a friends-only subset.
@@ -31,21 +31,21 @@ export default function GameList() {
           </h2>
         </div>
         <div className="gameTabsRow">
-          <div className="gameTabs">
+          <div className="tabs">
             <button
-              className={`gameTab ${tab === "all" ? "gameTab--active" : ""}`}
+              className={`tab ${tab === "all" ? "tab--active" : ""}`}
               onClick={() => setTab("all")}
             >
               All games
             </button>
             <button
-              className={`gameTab ${tab === "friends" ? "gameTab--active" : ""}`}
+              className={`tab ${tab === "friends" ? "tab--active" : ""}`}
               onClick={() => setTab("friends")}
             >
               Friends only
             </button>
           </div>
-          <button className="primary narrow" onClick={() => navigate("/game/new")}>
+          <button className="primary narrow" onClick={() => setShowNewGame(true)}>
             Create New Game
           </button>
         </div>
@@ -63,6 +63,7 @@ export default function GameList() {
           )}
         </>
       </div>
+      {showNewGame && <NewGameModal onClose={() => setShowNewGame(false)} />}
     </div>
   );
 }

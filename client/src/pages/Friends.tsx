@@ -1,5 +1,5 @@
 import "./Friends.css";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Users } from "lucide-react";
 import type { FriendInfo, FriendRequestsInfo } from "@gamenite/shared";
 import useAuth from "../hooks/useAuth.ts";
@@ -14,6 +14,8 @@ import {
 import FriendsTable from "../components/FriendsTable.tsx";
 import UserLink from "../components/UserLink.tsx";
 
+type FriendsTab = "friends" | "requests" | "outgoing";
+
 export default function Friends() {
   const auth = useAuth();
   const { socket } = useLoginContext();
@@ -26,6 +28,7 @@ export default function Friends() {
     type: "success" | "error";
   } | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [tab, setTab] = useState<FriendsTab>("friends");
 
   const setRequestsAndNotify = (nextRequests: FriendRequestsInfo) => {
     setRequests(nextRequests);
@@ -36,7 +39,7 @@ export default function Friends() {
     );
   };
 
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     setLoading(true);
     const [friendsRes, requestsRes] = await Promise.all([
       listFriends(auth),
@@ -53,30 +56,22 @@ export default function Friends() {
 
     if (!("error" in requestsRes)) setRequestsAndNotify(requestsRes);
     setLoading(false);
-  };
+  }, [auth]);
 
   useEffect(() => {
     const load = async () => {
-      setLoading(true);
-      const [friendsRes, requestsRes] = await Promise.all([
-        listFriends(auth),
-        listFriendRequests(auth),
-      ]);
-
-      if ("error" in friendsRes) {
-        setFriendsError(friendsRes.error);
-        setFriends([]);
-      } else {
-        setFriendsError(null);
-        setFriends(friendsRes);
-      }
-
-      if (!("error" in requestsRes)) setRequestsAndNotify(requestsRes);
-      setLoading(false);
+      await refresh();
     };
-
     void load();
-  }, [auth]);
+  }, [refresh]);
+
+  // Poll for request updates every 30s (same cadence as sidenav)
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      void refresh();
+    }, 30000);
+    return () => window.clearInterval(intervalId);
+  }, [refresh]);
 
   useEffect(() => {
     const handleFriendPresenceUpdated = ({
@@ -135,81 +130,114 @@ export default function Friends() {
     await refresh();
   };
 
+  const incomingCount = requests.incoming.length;
+
   return (
     <div className="content friendsPage">
-      <h2 className="iconHeading">
-        <Users size={20} strokeWidth={2.5} />
-        Friends
-      </h2>
+      <div className="sectionTitle">
+        <h2 className="iconHeading">
+          <Users size={20} strokeWidth={2.5} />
+          Friends
+        </h2>
+      </div>
 
-      <div className="spacedSection card">
-        <h3>Send request</h3>
-        <div className="friendForm">
-          <input
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
-            placeholder="Username"
-          />
-          <button className="primary narrow" onClick={handleSendRequest}>
-            Send
-          </button>
+      <div className="card">
+        <div className="cardHeader">Send request</div>
+        <div className="cardBody">
+          <div className="friendForm">
+            <input
+              type="text"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              placeholder="Username"
+            />
+            <button className="primary narrow" onClick={handleSendRequest}>
+              Send
+            </button>
+          </div>
+          {message && (
+            <p className={message.type === "error" ? "error-message" : "success-message"}>
+              {message.text}
+            </p>
+          )}
         </div>
-        {message && (
-          <p className={message.type === "error" ? "error-message" : "success-message"}>
-            {message.text}
-          </p>
-        )}
       </div>
 
-      <div className="spacedSection card">
-        <h3>Incoming requests</h3>
-        {loading ? (
-          <div className="smallAndGray">Loading...</div>
-        ) : requests.incoming.length === 0 ? (
-          <div className="smallAndGray">No incoming requests</div>
-        ) : (
-          <div className="dottedList" role="list">
-            {requests.incoming.map((request) => (
-              <div className="dottedListItem requestRow" role="listitem" key={request.requestId}>
-                <UserLink user={request.sender} />
-                <div className="rowActions">
-                  <button
-                    className="primary narrow"
-                    onClick={() => handleAccept(request.requestId)}
-                  >
-                    Accept
-                  </button>
-                  <button className="narrow" onClick={() => handleReject(request.requestId)}>
-                    Decline
-                  </button>
-                </div>
-              </div>
-            ))}
+      <div className="card cardFill">
+        <div className="cardHeader">
+          <div className="tabs">
+            <button
+              className={`tab ${tab === "friends" ? "tab--active" : ""}`}
+              onClick={() => setTab("friends")}
+            >
+              Friends
+            </button>
+            <button
+              className={`tab ${tab === "requests" ? "tab--active" : ""}`}
+              onClick={() => setTab("requests")}
+            >
+              Requests
+              {incomingCount > 0 && (
+                <span className="notifBadge" style={{ marginLeft: "0.35rem" }}>
+                  {incomingCount}
+                </span>
+              )}
+            </button>
+            <button
+              className={`tab ${tab === "outgoing" ? "tab--active" : ""}`}
+              onClick={() => setTab("outgoing")}
+            >
+              Outgoing Requests
+            </button>
           </div>
-        )}
-      </div>
-
-      <div className="spacedSection card">
-        <h3>Outgoing requests</h3>
-        {loading ? (
-          <div className="smallAndGray">Loading...</div>
-        ) : requests.outgoing.length === 0 ? (
-          <div className="smallAndGray">No outgoing requests</div>
-        ) : (
-          <div className="dottedList" role="list">
-            {requests.outgoing.map((request) => (
-              <div className="dottedListItem requestRow" role="listitem" key={request.requestId}>
-                <UserLink user={request.receiver} />
-                <div className="smallAndGray">Pending</div>
+        </div>
+        <div className="cardBody">
+          {tab === "friends" && (
+            <FriendsTable friends={friends} loading={loading} error={friendsError} />
+          )}
+          {tab === "requests" && (
+            loading ? (
+              <div className="smallAndGray">Loading...</div>
+            ) : requests.incoming.length === 0 ? (
+              <div className="smallAndGray">No incoming requests</div>
+            ) : (
+              <div className="requestList" role="list">
+                {requests.incoming.map((request) => (
+                  <div className="requestRow" role="listitem" key={request.requestId}>
+                    <UserLink user={request.sender} />
+                    <div className="rowActions">
+                      <button
+                        className="primary narrow"
+                        onClick={() => handleAccept(request.requestId)}
+                      >
+                        Accept
+                      </button>
+                      <button className="narrow" onClick={() => handleReject(request.requestId)}>
+                        Decline
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div className="spacedSection card">
-        <h3>Friends list</h3>
-        <FriendsTable friends={friends} loading={loading} error={friendsError} />
+            )
+          )}
+          {tab === "outgoing" && (
+            loading ? (
+              <div className="smallAndGray">Loading...</div>
+            ) : requests.outgoing.length === 0 ? (
+              <div className="smallAndGray">No outgoing requests</div>
+            ) : (
+              <div className="requestList" role="list">
+                {requests.outgoing.map((request) => (
+                  <div className="requestRow" role="listitem" key={request.requestId}>
+                    <UserLink user={request.receiver} />
+                    <div className="smallAndGray">Pending</div>
+                  </div>
+                ))}
+              </div>
+            )
+          )}
+        </div>
       </div>
     </div>
   );

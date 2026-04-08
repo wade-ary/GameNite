@@ -28,7 +28,7 @@ export default function WagerHistory() {
     <div className="content">
       <h2 className="iconHeading">
         <Sword size={20} strokeWidth={2.5} />
-        Wager History
+        Wager history
       </h2>
       {wagers.length !== 0 ? (
         <table style={{ borderCollapse: "collapse", width: "100%" }}>

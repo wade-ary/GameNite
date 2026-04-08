@@ -56,16 +56,5 @@
 }
 
 .friendsRequestBadge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.1rem 0.4rem;
-  border-radius: 4px;
-  font-size: 0.65rem;
-  line-height: 1;
-  background: #ef476f;
-  color: #fff;
-  border: 1.5px solid #1a1a1a;
-  font-weight: 700;
   margin-left: auto;
-  white-space: nowrap;
 }

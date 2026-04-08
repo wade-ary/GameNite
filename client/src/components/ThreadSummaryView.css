@@ -1,22 +1,65 @@
+.threadList {
+  display: flex;
+  flex-direction: column;
+  border: 2.5px solid #1a1a1a;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 3px 3px 0 #1a1a1a;
+}
+
 .threadSummary {
   display: flex;
   flex-direction: row;
-  border-top: 1px dashed black;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border-bottom: 2px solid #1a1a1a;
+  color: var(--gray-foreground);
+  text-decoration: none;
+}
+
+.threadSummary:last-child {
+  border-bottom: none;
+}
+
+.threadSummary:hover {
+  background: #fdf8f0;
+}
+
+.threadReplies {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
   color: var(--gray-foreground);
 }
 
-.threadSummary div {
+.threadMain {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.threadTitle {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  text-decoration: none;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.threadSummary .postStats {
-  text-align: center;
-  width: 5rem;
-  flex-shrink: 0;
-  flex-grow: 0;
+.threadTitle:hover {
+  text-decoration: underline;
 }
 
-.threadSummary .mid {
-  flex-grow: 1;
-  color: cornflowerblue;
+.threadMeta {
+  font-size: 0.75rem;
+  color: var(--gray-foreground);
 }

@@ -13,7 +13,7 @@ export default function ThreadList() {
         <div className="sectionTitle">
           <h2 className="iconHeading">
             <MessageSquare size={20} strokeWidth={2.5} />
-            All forum posts
+            Forum posts
           </h2>
           <button className="primary narrow" onClick={() => navigate("/forum/post/new")}>
             Create New Post
@@ -23,7 +23,7 @@ export default function ThreadList() {
           {"message" in threadList ? (
             threadList.message
           ) : (
-            <div className="dottedList" role="list">
+            <div className="threadList" role="list">
               {threadList.map((thread) => (
                 <ThreadSummaryView {...thread} key={thread.threadId.toString()} />
               ))}

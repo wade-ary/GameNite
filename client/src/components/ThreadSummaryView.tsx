@@ -1,6 +1,7 @@
 import "./ThreadSummaryView.css";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import type { ThreadSummary } from "@gamenite/shared";
+import { MessageCircle } from "lucide-react";
 import useTimeSince from "../hooks/useTimeSince.ts";
 import UserLink from "./UserLink.tsx";
 
@@ -14,20 +15,20 @@ export default function ThreadSummaryView({
   title,
   comments,
 }: ThreadSummary) {
-  const navigate = useNavigate();
   const timeSince = useTimeSince();
 
   return (
-    <div className="threadSummary" role="listitem">
-      <div className="postStats" onClick={() => navigate(`/forum/post/${threadId}`)}>
-        {comments} {comments === 1 ? "reply" : "replies"}
+    <NavLink to={`/forum/post/${threadId}`} className="threadSummary" role="listitem">
+      <div className="threadReplies">
+        <MessageCircle size={15} strokeWidth={2.5} />
+        <span>{comments}</span>
       </div>
-      <NavLink to={`/forum/post/${threadId}`} className="mid">
-        {title}
-      </NavLink>
-      <div className="lastActivity">
-        <UserLink user={createdBy} capitalize /> posted {timeSince(createdAt)}
+      <div className="threadMain">
+        <span className="threadTitle">{title}</span>
+        <span className="threadMeta">
+          <UserLink user={createdBy} capitalize /> · {timeSince(createdAt)}
+        </span>
       </div>
-    </div>
+    </NavLink>
   );
 }

@@ -65,7 +65,7 @@ export default function SideBarNav() {
         <span>Friends</span>
         {incomingRequestCount > 0 && (
           <span
-            className="friendsRequestBadge"
+            className="friendsRequestBadge notifBadge"
             aria-label={`${incomingRequestCount} request${incomingRequestCount === 1 ? "" : "s"}`}
           >
             {incomingRequestCount}

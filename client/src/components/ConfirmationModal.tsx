@@ -32,6 +32,9 @@ export default function ConfirmationModal({
       >
         <div className="modalTitleBar" id="modalTitle">
           {title}
+          <button className="modalCloseBtn" aria-label="Close" onClick={onCancel}>
+            ✕
+          </button>
         </div>
         <div className="modalBody">
           <div className="modalMessage">{message}</div>

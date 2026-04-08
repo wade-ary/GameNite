@@ -24,6 +24,39 @@
   font-size: 0.95rem;
   font-weight: 700;
   text-align: center;
+  position: relative;
+}
+
+.modalCloseBtn {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.6rem;
+  height: 1.6rem;
+  background: #fdf8f0;
+  color: #1a1a1a;
+  border: 2.5px solid #fdf8f0;
+  border-radius: 3px;
+  box-shadow: 2px 2px 0 #fdf8f0;
+  font-size: 0.85rem;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.07s ease, box-shadow 0.07s ease;
+}
+
+.modalCloseBtn:hover {
+  transform: translateY(-50%) translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #fdf8f0;
+}
+
+.modalCloseBtn:active {
+  transform: translateY(-50%) translate(2px, 2px);
+  box-shadow: none;
 }
 
 .modalBody {
