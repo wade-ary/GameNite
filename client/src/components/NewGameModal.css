@@ -52,7 +52,9 @@
   color: #1a1a1a;
   cursor: pointer;
   box-shadow: 2px 2px 0 #1a1a1a;
-  transition: transform 0.07s ease, box-shadow 0.07s ease;
+  transition:
+    transform 0.07s ease,
+    box-shadow 0.07s ease;
 }
 
 .optionBtn:hover:not(.optionBtn--active) {

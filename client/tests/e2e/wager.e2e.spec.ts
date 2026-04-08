@@ -1,4 +1,33 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+
+async function openGameCreationUI(page: Page) {
+  await page.getByRole("button", { name: "Create New Game" }).click();
+
+  return Promise.race([
+    page.waitForURL("/game/new", { timeout: 5_000 }).then(() => "route" as const),
+    page
+      .getByRole("button", { name: "Nim" })
+      .waitFor({ state: "visible", timeout: 5_000 })
+      .then(() => "modal" as const),
+  ]);
+}
+
+async function configureWageredNimGame(page: Page, amount: string) {
+  const flow = await openGameCreationUI(page);
+
+  if (flow === "route") {
+    await page.getByLabel("Game selection").selectOption("nim");
+    await page.getByLabel("Game wager mode selection").selectOption("WAGERED");
+    await page.getByLabel("Game wager amount").fill(amount);
+    await page.getByRole("button", { name: "Create New Game" }).click();
+    return;
+  }
+
+  await page.getByRole("button", { name: "Nim", exact: true }).click();
+  await page.getByRole("button", { name: "Wagered", exact: true }).click();
+  await page.getByLabel("Game wager amount").fill(amount);
+  await page.getByRole("button", { name: "Create Game", exact: true }).click();
+}
 
 test.describe("Wagered game UX", () => {
   test("shows a clear insufficient funds error when creating a wagered game", async ({ page }) => {
@@ -15,12 +44,7 @@ test.describe("Wagered game UX", () => {
     await page.waitForURL("/");
 
     // try to create a wagered game above the default balance
-    await page.getByRole("button", { name: "Create New Game" }).click();
-    await page.waitForURL("/game/new");
-    await page.getByLabel("Game selection").selectOption("nim");
-    await page.getByLabel("Game wager mode selection").selectOption("WAGERED");
-    await page.getByLabel("Game wager amount").fill("51");
-    await page.getByRole("button", { name: "Create New Game" }).click();
+    await configureWageredNimGame(page, "51");
 
     await expect(page.getByText("You don't have enough coins to make that wager.")).toBeVisible();
   });
@@ -57,23 +81,13 @@ test.describe("Wagered game UX", () => {
       await page2.waitForURL("/");
 
       // user 2 spends entire balance by creating a wagered game
-      await page2.getByRole("button", { name: "Create New Game" }).click();
-      await page2.waitForURL("/game/new");
-      await page2.getByLabel("Game selection").selectOption("nim");
-      await page2.getByLabel("Game wager mode selection").selectOption("WAGERED");
-      await page2.getByLabel("Game wager amount").fill("50");
-      await page2.getByRole("button", { name: "Create New Game" }).click();
+      await configureWageredNimGame(page2, "50");
       await expect(page2.getByRole("button", { name: "Continue" })).toBeVisible();
       await page2.getByRole("button", { name: "Continue" }).click();
       await page2.waitForURL(/\/game\/(?!new).+/);
 
       // user 1 creates a wagered game with same amount
-      await page1.getByRole("button", { name: "Create New Game" }).click();
-      await page1.waitForURL("/game/new");
-      await page1.getByLabel("Game selection").selectOption("nim");
-      await page1.getByLabel("Game wager mode selection").selectOption("WAGERED");
-      await page1.getByLabel("Game wager amount").fill("50");
-      await page1.getByRole("button", { name: "Create New Game" }).click();
+      await configureWageredNimGame(page1, "50");
       await expect(page1.getByRole("button", { name: "Continue" })).toBeVisible();
       await page1.getByRole("button", { name: "Continue" }).click();
       await page1.waitForURL(/\/game\/(?!new).+/);
