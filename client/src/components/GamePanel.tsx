@@ -11,6 +11,8 @@ import { useEffect, useState } from "react";
 import { getInviteCode } from "../services/gameService.ts";
 import WagerConfirmationModal from "./WagerConfirmationModal.tsx";
 import WagerResultModal from "./WagerResultModal.tsx";
+import HowToPlayModal from "./HowToPlayModal.tsx";
+import { LogOut } from "lucide-react";
 
 type WagerOutcome = {
   outcome: "win" | "loss" | "draw";
@@ -97,6 +99,7 @@ export default function GamePanel({
   const [showJoinConfirm, setShowJoinConfirm] = useState<boolean>(false);
   const [pendingInviteCode, setPendingInviteCode] = useState<string>("");
   const [dismissedWagerResultKey, setDismissedWagerResultKey] = useState<string | null>(null);
+  const [showHowToPlay, setShowHowToPlay] = useState<boolean>(false);
   const isHost = createdBy.username === user.username;
 
   const {
@@ -168,7 +171,27 @@ export default function GamePanel({
   return hasWatched ? (
     <div className="gamePanel">
       <div className="gameRoster">
-        <h2>{gameNames[type]}</h2>
+        <div className="rosterHeader">
+          <h2>{gameNames[type]}</h2>
+          <div className="rosterHeaderActions">
+            <button
+              className="rosterIconBtn rosterIconBtn--howToPlay"
+              onClick={() => setShowHowToPlay(true)}
+            >
+              How to play
+            </button>
+            {userPlayerIndex >= 0 && (
+              <button
+                className="rosterIconBtn rosterIconBtn--leave"
+                aria-label="Leave game"
+                title="Leave game"
+                onClick={leaveGame}
+              >
+                <LogOut size={16} strokeWidth={2.5} />
+              </button>
+            )}
+          </div>
+        </div>
         <div className="smallAndGray">Game room created {timeSince(createdAt)}</div>
         <div className="smallAndGray">Visibility: {visibilityLabels[visibility]}</div>
         <div className="smallAndGray">
@@ -233,14 +256,6 @@ export default function GamePanel({
               </button>
             )
         }
-        {
-          // If the user is a player, they can leave
-          userPlayerIndex >= 0 && (
-            <button className="narrow" onClick={leaveGame} style={{ marginTop: "0.5rem" }}>
-              Leave Game
-            </button>
-          )
-        }
       </div>
       {forfeitedBy && (
         <div
@@ -295,6 +310,7 @@ export default function GamePanel({
           onClose={handleCloseWagerResult}
         />
       )}
+      {showHowToPlay && <HowToPlayModal gameType={type} onClose={() => setShowHowToPlay(false)} />}
     </div>
   ) : (
     <div></div>

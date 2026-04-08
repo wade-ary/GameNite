@@ -16,6 +16,66 @@
   align-self: flex-start;
 }
 
+.rosterHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.rosterHeader h2 {
+  margin: 0;
+}
+
+.rosterHeaderActions {
+  display: flex;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.rosterIconBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.75rem;
+  padding: 0 0.6rem;
+  border: 2px solid #1a1a1a;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 2px 2px 0 #1a1a1a;
+  cursor: pointer;
+  color: #1a1a1a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform 0.07s ease, box-shadow 0.07s ease;
+}
+
+.rosterIconBtn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #1a1a1a;
+}
+
+.rosterIconBtn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.rosterIconBtn--leave {
+  border-color: #c0392b;
+  box-shadow: 2px 2px 0 #c0392b;
+  color: #c0392b;
+}
+
+.rosterIconBtn--leave:hover {
+  background: #fff0ee;
+  box-shadow: 3px 3px 0 #c0392b;
+}
+
+.rosterIconBtn--leave:active {
+  box-shadow: none;
+}
+
 .inviteField {
   display: flex;
   flex-direction: column;
