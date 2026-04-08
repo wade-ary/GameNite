@@ -50,31 +50,16 @@ export async function createAndLoadGame(
   await page1.getByRole("button", { name: "Sign Up" }).click();
   await page1.waitForURL("/");
 
-  // User 1 creates a new game using whichever creation UI is currently active:
-  // the routed `/game/new` page or the in-page modal.
+  // User 1 creates a new game via the modal
   await page1.getByRole("button", { name: "Create New Game" }).first().click();
-
-  const creationFlow = await Promise.race([
-    page1.waitForURL("/game/new", { timeout: 5_000 }).then(() => "route" as const),
-    page1
-      .getByRole("button", { name: gameNames[gameId as keyof typeof gameNames] })
-      .waitFor({ state: "visible", timeout: 5_000 })
-      .then(() => "modal" as const),
-  ]);
-
-  if (creationFlow === "route") {
-    await page1.getByLabel("Game selection").selectOption(gameId);
-    await page1.getByRole("button", { name: "Create New Game" }).last().click();
-  } else {
-    await page1.getByRole("button", { name: gameNames[gameId as keyof typeof gameNames] }).click();
-    await page1.getByRole("button", { name: "Create Game" }).click();
-  }
+  await page1.getByRole("button", { name: gameNames[gameId as keyof typeof gameNames] }).click();
+  await page1.getByRole("button", { name: "Create Game" }).click();
 
   // Causes Playwright to auto-wait for for game to be enabled
   await page1.getByPlaceholder("Send a message to chat").click();
 
   if (doAssess) {
-    await expect(page1.getByText(/(you are player #1|You \(#1\))/i)).toBeVisible();
+    await expect(page1.getByText("you are player #1")).toBeVisible();
 
     // This is the only expectation that insists the game cannot start with one player
     await expect(page1.getByRole("button", { name: "Start Game" })).not.toBeVisible();
@@ -109,8 +94,8 @@ export async function createAndLoadGame(
   await page2.getByRole("button", { name: "Join Game" }).click();
 
   if (doAssess) {
-    await expect(page1.getByText(/(you are player #1|You \(#1\))/i)).toBeVisible();
-    await expect(page2.getByText(/(you are player #2|You \(#2\))/i)).toBeVisible();
+    await expect(page1.getByText("you are player #1")).toBeVisible();
+    await expect(page2.getByText("you are player #2")).toBeVisible();
 
     // React's strict mode causes chat to be joined twice
     // https://react.dev/reference/react/StrictMode

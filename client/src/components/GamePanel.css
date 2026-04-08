@@ -1,86 +1,19 @@
 .gamePanel {
   padding: 1rem;
-  padding-right: 0.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  height: var(--content-vh);
-  overflow: hidden;
+  padding-right: 0;
+  display: grid;
+  grid-template-rows: max-content 1fr;
 }
 
-/* ── Roster card ─────────────────────────────────── */
 .gameRoster {
-  background: #fdf8f0;
-  border: 2.5px solid #1a1a1a;
-  border-radius: 6px;
-  box-shadow: 3px 3px 0 #1a1a1a;
-  padding: 0.85rem 1rem;
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 
-.rosterTitle {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.rosterMeta {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.rosterMetaItem {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.78rem;
-  color: #555;
-  font-weight: 500;
-}
-
-.rosterMetaItem img {
-  width: 0.85rem;
-  height: 0.85rem;
-  object-fit: contain;
-}
-
-/* Player chips */
-.playerList {
-  display: flex;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-}
-
-.playerChip {
-  border: 1.5px solid #1a1a1a;
-  border-radius: 4px;
-  padding: 0.15rem 0.5rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  background: #fff;
-  box-shadow: 1.5px 1.5px 0 #1a1a1a;
-}
-
-.playerChip.me {
-  background: #ffd166;
-}
-
-/* Invite code box */
-.inviteCode {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  background: #fff;
-  border: 1.5px solid #1a1a1a;
-  border-radius: 4px;
-  padding: 0.3rem 0.6rem;
-  font-size: 0.85rem;
+.gameRoster button {
+  align-self: flex-start;
 }
 
 .inviteField {
@@ -90,42 +23,18 @@
   max-width: 16rem;
 }
 
-/* Action buttons row */
-.rosterActions {
+.inviteCode {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
-/* ── Forfeit alert ────────────────────────────────── */
-.forfeitAlert {
-  border: 2px solid #92400e;
-  border-radius: 6px;
-  background: #fef3cd;
-  color: #856404;
-  padding: 0.6rem 0.85rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-/* ── Game frame ───────────────────────────────────── */
 .gameFrame {
-  flex: 1;
-  min-height: 0;
-  border: 2.5px solid #1a1a1a;
-  border-radius: 6px;
-  box-shadow: 3px 3px 0 #1a1a1a;
-  overflow-y: auto;
-  background: #fff;
+  border: 1px solid black;
+  border-radius: 0.5rem;
+  margin-top: 0.5rem;
 }
 
 .gameFrame.waiting {
-  background: #fdf8f0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #888;
-  font-style: italic;
-  font-size: 0.9rem;
+  background-color: var(--gray-background);
 }

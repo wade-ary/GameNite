@@ -11,7 +11,6 @@ import { useEffect, useState } from "react";
 import { getInviteCode } from "../services/gameService.ts";
 import WagerConfirmationModal from "./WagerConfirmationModal.tsx";
 import WagerResultModal from "./WagerResultModal.tsx";
-import { Gamepad2, Eye, Clock } from "lucide-react";
 
 type WagerOutcome = {
   outcome: "win" | "loss" | "draw";
@@ -143,6 +142,8 @@ export default function GamePanel({
 
   useEffect(() => {
     let ignore = false;
+    // Only the host should see or fetch the invite code, and only for rooms that
+    // were intentionally created as invite-only.
     if (!isHost || visibility !== "INVITE_ONLY") return;
     (async () => {
       const res = await getInviteCode(auth, gameId);
@@ -160,59 +161,41 @@ export default function GamePanel({
 
   return hasWatched ? (
     <div className="gamePanel">
-      {/* ── Roster card ── */}
       <div className="gameRoster">
-        <h2 className="rosterTitle">
-          <Gamepad2 size={16} strokeWidth={2.5} />
-          {gameNames[type]}
-        </h2>
-
-        <div className="rosterMeta">
-          <span className="rosterMetaItem">
-            <Clock size={12} strokeWidth={2.5} />
-            {timeSince(createdAt)}
-          </span>
-          <span className="rosterMetaItem">
-            <Eye size={12} strokeWidth={2.5} />
-            {visibilityLabels[visibility]}
-          </span>
-          <span className="rosterMetaItem">
-            <img src="/game-coin.png" alt="" aria-hidden="true" />
-            {wagerAmount && wagerAmount > 0
-              ? `${wagerAmount} coin${wagerAmount === 1 ? "" : "s"}`
-              : "Non-wagered"}
-          </span>
+        <h2>{gameNames[type]}</h2>
+        <div className="smallAndGray">Game room created {timeSince(createdAt)}</div>
+        <div className="smallAndGray">Visibility: {visibilityLabels[visibility]}</div>
+        <div className="smallAndGray">
+          {wagerAmount && wagerAmount > 0
+            ? `Wagered game (${wagerAmount} coin${wagerAmount === 1 ? "" : "s"})`
+            : "Non-wagered game"}
         </div>
-
-        <div className="playerList" role="list">
+        <div className="dottedList" role="list">
           {players.map((player, index) => (
-            <div
-              className={`playerChip ${player.username === user.username ? "me" : ""}`}
-              role="listitem"
-              key={player.username}
-            >
+            <div className="dottedListItem" role="listitem" key={player.username}>
               {player.username === user.username ? (
-                `You (#${index + 1})`
+                `you are player #${index + 1}`
               ) : (
                 <span>
-                  #{index + 1} <UserLink user={player} />
+                  Player #{index + 1} is <UserLink user={player} />
                 </span>
               )}
             </div>
           ))}
         </div>
-
         {visibility === "INVITE_ONLY" && isHost && (
           <div className="inviteCode">
             <div className="smallAndGray">Invite code</div>
             <div>{inviteCode || inviteStatus || "Loading invite code..."}</div>
           </div>
         )}
-
-        <div className="rosterActions">
-          {userPlayerIndex < 0 && !view && (
-            <>
+        {
+          // If the game hasn't started and user hasn't joined, they can join
+          userPlayerIndex < 0 && !view && (
+            <div className="spacedSection">
               {visibility === "INVITE_ONLY" && (
+                // Invite-only rooms are hidden from the lobby, so a guest needs the
+                // code supplied by the host before the join request can succeed.
                 <label className="inviteField">
                   Invite code
                   <input
@@ -225,39 +208,51 @@ export default function GamePanel({
                 Join Game
               </button>
               {joinError && <p className="error-message">{joinError}</p>}
-            </>
-          )}
-          {userPlayerIndex >= 0 &&
-            !view &&
-            players.length >= minPlayers &&
-            onlyCreatorCanStart &&
-            !isHost && <p className="smallAndGray">Waiting for the host to start the game.</p>}
-          {userPlayerIndex >= 0 &&
+            </div>
+          )
+        }
+        {userPlayerIndex >= 0 &&
+          !view &&
+          players.length >= minPlayers &&
+          onlyCreatorCanStart &&
+          !isHost && <p className="smallAndGray">Waiting for the host to start the game.</p>}
+        {
+          // If the game hasn't started and the user has joined, they can start the game if a minimum number of players are present
+          userPlayerIndex >= 0 &&
             !view &&
             players.length >= minPlayers &&
             (!onlyCreatorCanStart || isHost) && (
               <button className="primary narrow" onClick={startGame}>
                 Start Game
               </button>
-            )}
-          {userPlayerIndex >= 0 && (
-            <button className="narrow" onClick={leaveGame}>
+            )
+        }
+        {
+          // If the user is a player, they can leave
+          userPlayerIndex >= 0 && (
+            <button className="narrow" onClick={leaveGame} style={{ marginTop: "0.5rem" }}>
               Leave Game
             </button>
-          )}
-        </div>
+          )
+        }
       </div>
-
-      {/* ── Forfeit alert ── */}
       {forfeitedBy && (
-        <div className="forfeitAlert">
+        <div
+          className="gameFrame content"
+          style={{
+            background: "#fef3cd",
+            color: "#856404",
+            padding: "0.75rem",
+            borderRadius: "6px",
+            marginBottom: "0.5rem",
+            fontWeight: 500,
+          }}
+        >
           {forfeitedBy === user.username
             ? "You forfeited the game."
             : `${forfeitedBy} forfeited — you win!`}
         </div>
       )}
-
-      {/* ── Game frame ── */}
       {view ? (
         <div className="gameFrame">
           <GameDispatch
@@ -273,13 +268,12 @@ export default function GamePanel({
           />
         </div>
       ) : players.length === 0 ? (
-        <div className="gameFrame waiting">Game cancelled</div>
+        <div className="gameFrame waiting content">Game cancelled</div>
       ) : userPlayerIndex < 0 ? (
-        <div className="gameFrame waiting">You left this game</div>
+        <div className="gameFrame waiting content">You left this game</div>
       ) : (
-        <div className="gameFrame waiting">waiting for game to begin</div>
+        <div className="gameFrame waiting content">waiting for game to begin</div>
       )}
-
       {showJoinConfirm && isWageredGame && (
         <WagerConfirmationModal
           wagerAmount={wagerAmount!}

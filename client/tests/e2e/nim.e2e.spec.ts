@@ -32,32 +32,34 @@ test.describe("The game of Nim", () => {
   });
 
   test("should start player 1 with enabled buttons and player 2 with disabled buttons", async () => {
-    await expect(page1.getByRole("button", { name: "Take 1" }).first()).toBeEnabled();
-    await expect(page1.getByRole("button", { name: "Take 2" }).first()).toBeEnabled();
-    await expect(page1.getByRole("button", { name: "Take 3" }).first()).toBeEnabled();
+    await expect(page1.getByRole("button", { name: "Take one" })).toBeEnabled();
+    await expect(page1.getByRole("button", { name: "Take two" })).toBeEnabled();
+    await expect(page1.getByRole("button", { name: "Take three" })).toBeEnabled();
 
-    await expect(page2.getByRole("button", { name: "Take 1" }).first()).toBeDisabled();
-    await expect(page2.getByRole("button", { name: "Take 2" }).first()).toBeDisabled();
-    await expect(page2.getByRole("button", { name: "Take 3" }).first()).toBeDisabled();
+    await expect(page2.getByRole("button", { name: "Take one" })).toBeDisabled();
+    await expect(page2.getByRole("button", { name: "Take two" })).toBeDisabled();
+    await expect(page2.getByRole("button", { name: "Take three" })).toBeDisabled();
   });
 
   test("supports a playthrough with player 2 winning", async () => {
-    await page1.getByRole("button", { name: "Take 3" }).first().click(); // 18 left
-    await page2.getByRole("button", { name: "Take 3" }).first().click(); // 15 left
-    await page1.getByRole("button", { name: "Take 3" }).first().click(); // 12 left
-    await page2.getByRole("button", { name: "Take 3" }).first().click(); // 9 left
-    await page1.getByRole("button", { name: "Take 3" }).first().click(); // 6 left
-    await page2.getByRole("button", { name: "Take 2" }).first().click(); // 4 left
-    await page1.getByRole("button", { name: "Take 2" }).first().click(); // 2 left
+    await page1.getByRole("button", { name: "Take three" }).click(); // 18 left
+    await page2.getByRole("button", { name: "Take three" }).click(); // 15 left
+    await page1.getByRole("button", { name: "Take three" }).click(); // 12 left
+    await page2.getByRole("button", { name: "Take three" }).click(); // 9 left
+    await page1.getByRole("button", { name: "Take three" }).click(); // 6 left
+    await page2.getByRole("button", { name: "Take two" }).click(); // 4 left
+    await page1.getByRole("button", { name: "Take two" }).click(); // 2 left
 
-    await expect(page2.getByRole("button", { name: "Take 3" }).first()).toBeDisabled();
-    await expect(page2.getByRole("button", { name: "Take 2" }).first()).toBeEnabled();
-    await page2.getByRole("button", { name: "Take 1" }).first().click(); // 1 left
+    await expect(page2.getByRole("button", { name: "Take three" })).toBeDisabled();
+    await expect(page2.getByRole("button", { name: "Take two" })).toBeEnabled();
+    await page2.getByRole("button", { name: "Take one" }).click(); // 1 left
 
-    await expect(page2.getByRole("button", { name: "Take 3" }).first()).toBeDisabled();
-    await expect(page2.getByRole("button", { name: "Take 2" }).first()).toBeDisabled();
-    await page1.getByRole("button", { name: "Take 1" }).first().click(); // 0 left
+    await expect(page2.getByRole("button", { name: "Take three" })).toBeDisabled();
+    await expect(page2.getByRole("button", { name: "Take two" })).toBeDisabled();
+    await page1.getByRole("button", { name: "Take one" }).click(); // 0 left
 
-    await expect(page2.getByText(/Game over .*wins!/i)).toBeVisible();
+    await expect(
+      page2.getByText(`The game is over: you won by forcing ${username1} to take the last object.`),
+    ).toBeVisible();
   });
 });

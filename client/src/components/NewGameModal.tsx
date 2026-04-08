@@ -45,21 +45,16 @@ export default function NewGameModal({ onClose }: NewGameModalProps) {
             </button>
           </div>
           <div className="newGameBody">
+
             <div className="newGameSection">
-              <div className="newGameLabel">
-                <Gamepad2 size={13} strokeWidth={2.5} />
-                Game
-              </div>
+              <div className="newGameLabel"><Gamepad2 size={13} strokeWidth={2.5} />Game</div>
               <div className="optionGroup">
                 {Object.entries(gameNames).map(([key, name]) => (
                   <button
                     key={key}
                     type="button"
                     className={`optionBtn ${gameKey === key ? "optionBtn--active" : ""}`}
-                    onClick={() => {
-                      setGameKey(key as GameKey);
-                      setErr(null);
-                    }}
+                    onClick={() => { setGameKey(key as GameKey); setErr(null); }}
                   >
                     {name}
                   </button>
@@ -68,41 +63,30 @@ export default function NewGameModal({ onClose }: NewGameModalProps) {
             </div>
 
             <div className="newGameSection">
-              <div className="newGameLabel">
-                <Eye size={13} strokeWidth={2.5} />
-                Visibility
-              </div>
+              <div className="newGameLabel"><Eye size={13} strokeWidth={2.5} />Visibility</div>
               <div className="optionGroup">
-                {(Object.entries(visibilityLabels) as [VisibilityType, string][]).map(
-                  ([key, label]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      className={`optionBtn ${visibility === key ? "optionBtn--active" : ""}`}
-                      onClick={() => setVisibility(key)}
-                    >
-                      {label}
-                    </button>
-                  ),
-                )}
+                {(Object.entries(visibilityLabels) as [VisibilityType, string][]).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`optionBtn ${visibility === key ? "optionBtn--active" : ""}`}
+                    onClick={() => setVisibility(key)}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
             </div>
 
             <div className="newGameSection">
-              <div className="newGameLabel">
-                <img src="/game-coin.png" alt="" aria-hidden="true" className="newGameCoin" />
-                Wager
-              </div>
+              <div className="newGameLabel"><img src="/game-coin.png" alt="" aria-hidden="true" className="newGameCoin" />Wager</div>
               <div className="optionGroup">
                 {(["NON_WAGERED", "WAGERED"] as WagerMode[]).map((mode) => (
                   <button
                     key={mode}
                     type="button"
                     className={`optionBtn ${wagerMode === mode ? "optionBtn--active" : ""}`}
-                    onClick={() => {
-                      setWagerMode(mode);
-                      setErr(null);
-                    }}
+                    onClick={() => { setWagerMode(mode); setErr(null); }}
                   >
                     {mode === "NON_WAGERED" ? "Non-wagered" : "Wagered"}
                   </button>
@@ -121,10 +105,7 @@ export default function NewGameModal({ onClose }: NewGameModalProps) {
                     step={1}
                     value={wagerAmount}
                     aria-label="Game wager amount"
-                    onChange={(e) => {
-                      setWagerAmount(e.target.value);
-                      setErr(null);
-                    }}
+                    onChange={(e) => { setWagerAmount(e.target.value); setErr(null); }}
                   />
                 </div>
               </div>
@@ -133,12 +114,8 @@ export default function NewGameModal({ onClose }: NewGameModalProps) {
             {err && <p className="error-message">{err}</p>}
 
             <div className="modalActions">
-              <button className="narrow modalCancel" onClick={onClose}>
-                Cancel
-              </button>
-              <button className="narrow primary" onClick={handleSubmit} disabled={!gameKey}>
-                Create Game
-              </button>
+              <button className="narrow modalCancel" onClick={onClose}>Cancel</button>
+              <button className="narrow primary" onClick={handleSubmit} disabled={!gameKey}>Create Game</button>
             </div>
           </div>
         </div>

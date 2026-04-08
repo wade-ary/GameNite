@@ -1,4 +1,3 @@
-import "./GuessGame.css";
 import type { GuessMove, GuessView } from "@gamenite/shared";
 import type { GameProps } from "../util/types.ts";
 import { useState } from "react";
@@ -11,6 +10,7 @@ export default function GuessGame({
 }: GameProps<GuessView, GuessMove>) {
   const [guess, setGuess] = useState(50);
 
+  /** Check if a player has the best (closest) final guess */
   function isBestGuess(playerIndex: number) {
     if (!view.finished) return false;
     const playerGuesses = view.allGuesses[playerIndex];
@@ -24,98 +24,81 @@ export default function GuessGame({
     return true;
   }
 
-  function guessCountForPlayer(playerIndex: number) {
-    return view.finished
-      ? (view.allGuesses[playerIndex]?.length ?? 0)
-      : (view.guessCounts[playerIndex] ?? 0);
-  }
-
-  const playerDone = view.finished || guessCountForPlayer(userPlayerIndex) >= view.maxGuesses;
+  const playerDone =
+    view.finished || (!view.finished && view.guessCounts[userPlayerIndex] >= view.maxGuesses);
 
   return (
-    <div className="guessGame">
-      {/* ── Player progress ── */}
-      <div className="guessPlayers">
-        {players.map((player, index) => (
-          <div key={index} className={`guessPlayerRow ${index === userPlayerIndex ? "me" : ""}`}>
-            <span className="guessPlayerName">
-              {index === userPlayerIndex ? "You" : player.display}
-            </span>
-            <div className="guessProgress" aria-hidden="true">
-              {Array.from({ length: view.maxGuesses }).map((_, i) => (
-                <span
-                  key={i}
-                  className={`guessDot ${i < guessCountForPlayer(index) ? "guessDot--used" : ""}`}
-                />
-              ))}
-            </div>
-            <span className="guessCountLabel">
-              {guessCountForPlayer(index)}/{view.maxGuesses}
-            </span>
-          </div>
-        ))}
+    <div className="content spacedSection">
+      <div>
+        Guess a number between 1 and 100. You get {view.maxGuesses} guesses. Early guesses give
+        vague hints; later guesses reveal more. Your final guess determines the winner!
       </div>
 
-      {/* ── Your guess history ── */}
+      {/* Show player statuses */}
+      <ul>
+        {view.finished
+          ? view.allGuesses.map((pg, index) => {
+              const lastGuess = pg[pg.length - 1];
+              return (
+                <li key={index}>
+                  {players[index].display}: guesses were{" "}
+                  {pg.map((g) => `${g.guess} (${g.distance} away)`).join(", ")}
+                  {" — final distance: "}
+                  {lastGuess.distance}
+                  {isBestGuess(index) && " 👑"}
+                </li>
+              );
+            })
+          : players.map((player, index) => (
+              <li key={index}>
+                {index === userPlayerIndex
+                  ? `You: ${view.guessCounts[index]}/${view.maxGuesses} guesses`
+                  : `${player.display}: ${view.guessCounts[index]}/${view.maxGuesses} guesses`}
+              </li>
+            ))}
+      </ul>
+
+      {/* Show own guesses with distances during the game */}
       {!view.finished && view.myGuesses.length > 0 && (
-        <div className="guessHistory">
-          {view.myGuesses.map((g, i) => (
-            <div key={i} className="guessHistoryItem">
-              <span className="guessHistoryNum">{g.guess}</span>
-              <span className="guessHistoryHint">{g.hint}</span>
-            </div>
-          ))}
+        <div>
+          <strong>Your guesses:</strong>
+          <ul>
+            {view.myGuesses.map((g, i) => (
+              <li key={i}>
+                Guess {i + 1}: {g.guess} — {g.hint}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
-      {/* ── Game over results ── */}
-      {view.finished && (
-        <div className="guessResult">
-          <div className="guessSecret">Secret number: {view.secret}</div>
-          {view.allGuesses.map((pg, index) => {
-            const lastGuess = pg[pg.length - 1];
-            const best = isBestGuess(index);
-            return (
-              <div key={index} className={`guessResultRow ${best ? "winner" : ""}`}>
-                {best && <span className="guessCrown">👑</span>}
-                <span>
-                  {players[index].display}
-                  {index === userPlayerIndex ? " (you)" : ""}
-                </span>
-                <span>
-                  — final guess: {lastGuess.guess} ({lastGuess.distance} away)
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* ── Guess input ── */}
+      <hr />
+      {view.finished && `Game over! The secret was ${view.secret}`}
       {!view.finished &&
         userPlayerIndex >= 0 &&
         (playerDone ? (
-          <p className="guessWaiting">Waiting for other players...</p>
+          <>Waiting for other players...</>
         ) : (
-          <div className="guessInputArea">
-            <div className="guessSliderRow">
-              <div className="guessCurrentValue">{guess}</div>
-              <input
-                className="guessSlider"
-                type="range"
-                value={guess}
-                min={1}
-                max={100}
-                step={1}
-                onChange={(e) => setGuess(parseInt(e.target.value))}
-              />
-            </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              makeMove(guess);
+            }}
+          >
             <div>
-              <button className="primary narrow" onClick={() => makeMove(guess)}>
-                Submit guess {view.guessCounts[userPlayerIndex] + 1} of {view.maxGuesses}
-              </button>
+              Guess {view.guessCounts[userPlayerIndex] + 1} of {view.maxGuesses}
             </div>
-          </div>
+            <input
+              type="range"
+              value={guess}
+              min={1}
+              max={100}
+              step={1}
+              onChange={(e) => setGuess(parseInt(e.target.value))}
+            />
+            <div>Ready to guess {guess}?</div>
+            <button className="primary narrow">Submit Guess</button>
+          </form>
         ))}
     </div>
   );

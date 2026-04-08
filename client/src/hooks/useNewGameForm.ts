@@ -1,5 +1,5 @@
 import type { GameKey, VisibilityType } from "@gamenite/shared";
-import { useState, type ChangeEvent } from "react";
+import { useState } from "react";
 import useAuth from "./useAuth.ts";
 import { useNavigate } from "react-router-dom";
 import { createGame } from "../services/gameService.ts";
@@ -39,27 +39,7 @@ export default function useNewGameForm() {
     navigate(`/game/${game.gameId}`);
   };
 
-  const handleInputChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    setErr(null);
-    setGameKey(e.target.value as GameKey | "");
-  };
-
-  const handleVisibilityChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    setVisibility(e.target.value as VisibilityType);
-  };
-
-  const handleWagerModeChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    setErr(null);
-    setWagerMode(e.target.value as WagerMode);
-  };
-
-  const handleWagerAmountChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setErr(null);
-    setWagerAmount(e.target.value);
-  };
-
-  const handleSubmit = async (event?: { preventDefault?: () => void }) => {
-    event?.preventDefault?.();
+  const handleSubmit = async () => {
     setErr(null);
 
     if (gameKey === "") {
@@ -117,10 +97,6 @@ export default function useNewGameForm() {
     pendingWagerAmount,
     err,
     setErr,
-    handleInputChange,
-    handleVisibilityChange,
-    handleWagerModeChange,
-    handleWagerAmountChange,
     handleSubmit,
     handleCreateConfirm,
     handleCreateCancel,
