@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth";
+import useLoginContext from "../hooks/useLoginContext";
 import { listTransactions, type TransactionWithGameType } from "../services/currencyService";
 import { Sword } from "lucide-react";
 
@@ -9,10 +10,30 @@ const cellStyle: React.CSSProperties = {
   textAlign: "left",
 };
 
+function computeWagersWithBalance(wagers: TransactionWithGameType[], startingBalance: number) {
+  return wagers.reduce(
+    (acc, w) => {
+      const balanceAfter = acc.runningBalance;
+      const difference = w.type === "RESERVE" || w.type === "LOSS" ? w.amount : -w.amount;
+      return {
+        runningBalance: acc.runningBalance + difference,
+        result: [...acc.result, { ...w, balanceAfter }],
+      };
+    },
+    {
+      runningBalance: startingBalance,
+      result: [] as (TransactionWithGameType & { balanceAfter: number })[],
+    },
+  ).result;
+}
+
 export default function WagerHistory() {
   const [wagers, setWagers] = useState<TransactionWithGameType[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const auth = useAuth();
+  const { user } = useLoginContext();
+
+  const wagersWithBalance = computeWagersWithBalance(wagers, user.balance);
 
   useEffect(() => {
     const fetchTransactions = async () => {
@@ -37,11 +58,12 @@ export default function WagerHistory() {
               <th style={cellStyle}>Game</th>
               <th style={cellStyle}>Type</th>
               <th style={cellStyle}>Amount</th>
+              <th style={cellStyle}>Updated Balance</th>
               <th style={cellStyle}>Date</th>
             </tr>
           </thead>
           <tbody>
-            {wagers.map((w) => (
+            {wagersWithBalance.map((w) => (
               <tr key={w.transactionId}>
                 <td style={cellStyle}>
                   {w.gameType.charAt(0).toUpperCase() + w.gameType.slice(1)}
@@ -55,6 +77,7 @@ export default function WagerHistory() {
                   {w.type}
                 </td>
                 <td style={cellStyle}>{w.amount}</td>
+                <td style={cellStyle}>{w.balanceAfter.toFixed(2)}</td>
                 <td style={cellStyle}>{new Date(w.createdAt).toLocaleString()}</td>
               </tr>
             ))}
