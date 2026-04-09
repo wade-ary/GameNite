@@ -204,7 +204,9 @@ export default function Friends() {
               <div className="requestList" role="list">
                 {requests.incoming.map((request) => (
                   <div className="requestRow" role="listitem" key={request.requestId}>
-                    <NavLink to={`/profile/${request.sender.username}`}>{request.sender.username}</NavLink>
+                    <NavLink to={`/profile/${request.sender.username}`}>
+                      {request.sender.username}
+                    </NavLink>
                     <div className="rowActions">
                       <button
                         className="primary narrow"
@@ -229,7 +231,9 @@ export default function Friends() {
               <div className="requestList" role="list">
                 {requests.outgoing.map((request) => (
                   <div className="requestRow" role="listitem" key={request.requestId}>
-                    <NavLink to={`/profile/${request.receiver.username}`}>{request.receiver.username}</NavLink>
+                    <NavLink to={`/profile/${request.receiver.username}`}>
+                      {request.receiver.username}
+                    </NavLink>
                     <div className="smallAndGray">Pending</div>
                   </div>
                 ))}

@@ -48,7 +48,9 @@
   font-size: 0.78rem;
   font-weight: 700;
   white-space: nowrap;
-  transition: transform 0.07s ease, box-shadow 0.07s ease;
+  transition:
+    transform 0.07s ease,
+    box-shadow 0.07s ease;
 }
 
 .rosterIconBtn:hover {
