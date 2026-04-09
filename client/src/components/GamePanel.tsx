@@ -102,7 +102,7 @@ export default function GamePanel({
   const [dismissedWagerResultKey, setDismissedWagerResultKey] = useState<string | null>(null);
   const [showHowToPlay, setShowHowToPlay] = useState<boolean>(false);
   const [pendingKickPlayer, setPendingKickPlayer] = useState<SafeUserInfo | null>(null);
-  const [showKickedAlert, setShowKickedAlert] = useState<boolean>(false);
+  const [kickedAlertDismissed, setKickedAlertDismissed] = useState<boolean>(false);
   const isHost = createdBy.username === user.username;
 
   const {
@@ -153,10 +153,6 @@ export default function GamePanel({
     if (!wagerResultKey) return;
     setDismissedWagerResultKey(wagerResultKey);
   };
-
-  useEffect(() => {
-    if (kickedFromGame) setShowKickedAlert(true);
-  }, [kickedFromGame]);
 
   useEffect(() => {
     let ignore = false;
@@ -342,14 +338,14 @@ export default function GamePanel({
           onCancel={() => setPendingKickPlayer(null)}
         />
       )}
-      {showKickedAlert && (
+      {kickedFromGame && !kickedAlertDismissed && (
         <ConfirmationModal
           title="Removed from lobby"
           message="You were removed from this game by the host."
           confirmLabel="OK"
           cancelLabel={null}
-          onConfirm={() => setShowKickedAlert(false)}
-          onCancel={() => setShowKickedAlert(false)}
+          onConfirm={() => setKickedAlertDismissed(true)}
+          onCancel={() => setKickedAlertDismissed(true)}
         />
       )}
       {showHowToPlay && <HowToPlayModal gameType={type} onClose={() => setShowHowToPlay(false)} />}
