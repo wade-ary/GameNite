@@ -72,6 +72,7 @@ function buildHint(guess: number, secret: number, guessNumber: number): string {
 export const guessLogic: GameLogic<GuessState, GuessView> = {
   minPlayers: 2,
   maxPlayers: null,
+  onlyCreatorCanStart: true,
   start: (numPlayers) => ({
     secret: Math.round(Math.random() * 99) + 1,
     guesses: Array.from({ length: numPlayers }, () => []),
