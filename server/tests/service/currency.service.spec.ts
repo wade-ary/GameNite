@@ -165,6 +165,8 @@ describe("resolveUserId", () => {
   });
 
   it("should throw when the username does not exist", async () => {
-    await expect(resolveUserId("not_a_real_user_ever")).rejects.toThrow("No user not_a_real_user_ever");
+    await expect(resolveUserId("not_a_real_user_ever")).rejects.toThrow(
+      "No user not_a_real_user_ever",
+    );
   });
 });

@@ -53,6 +53,8 @@ describe("zGameJoinByInvitePayload", () => {
   });
 
   it("rejects empty invite code", () => {
-    expect(zGameJoinByInvitePayload.safeParse({ inviteCode: "" })).toMatchObject({ success: false });
+    expect(zGameJoinByInvitePayload.safeParse({ inviteCode: "" })).toMatchObject({
+      success: false,
+    });
   });
 });

@@ -85,9 +85,7 @@ export default function PushYourLuckGame({
               }}
             >
               {timer.timerWarning ? (
-                <>
-                  TIME REMAINING: {Math.ceil(timer.timeRemainingMs / 1000)} SECONDS!!!
-                </>
+                <>TIME REMAINING: {Math.ceil(timer.timeRemainingMs / 1000)} SECONDS!!!</>
               ) : (
                 <>Time remaining: {Math.ceil(timer.timeRemainingMs / 1000)}s</>
               )}

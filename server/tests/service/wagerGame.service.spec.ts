@@ -32,9 +32,9 @@ describe("createGame (wagered lobby)", () => {
     expect(game.wagerAmount).toBe(WAGER);
     expect(await getBalance(host.userId)).toBe(before - WAGER);
     const txs = await getTransactionsByUser(host.userId);
-    expect(txs.some((t) => t.gameId === game.gameId && t.type === "RESERVE" && t.amount === WAGER)).toBe(
-      true,
-    );
+    expect(
+      txs.some((t) => t.gameId === game.gameId && t.type === "RESERVE" && t.amount === WAGER),
+    ).toBe(true);
   });
 
   it("should reject creation when the host cannot cover the wager", async () => {
@@ -82,7 +82,9 @@ describe("joinGame (wagered lobby)", () => {
     rec.balance = WAGER - 1;
     await UserRepo.set(poor.userId, rec);
 
-    await expect(joinGame(game.gameId, poor)).rejects.toThrow("Insufficient balance to join wagered game");
+    await expect(joinGame(game.gameId, poor)).rejects.toThrow(
+      "Insufficient balance to join wagered game",
+    );
     const stored = await GameRepo.get(game.gameId);
     expect(stored.players).toHaveLength(1);
   });
