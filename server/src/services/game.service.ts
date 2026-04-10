@@ -66,25 +66,13 @@ export interface PushYourLuckTimerExpiryResult {
 /**
  * Credits the wager pool to the winner(s) once when a wagered game is finished.
  * Idempotent: guarded by `wagerSettled` on the game record.
+ *
+ * Safe to call multiple times — `wagerSettled` prevents double payouts. No-ops when
+ * there is no wager, the game is not done, or settlement already ran.
+ *
+ * Payout: Nim and 2p Guess use `2 × wager`; Push Your Luck uses `players × wager`.
  */
 export async function settleWageredGame(gameId: string) {
- * Settle wagers for a completed wagered game by crediting the winner(s).
- *
- * Safe to call multiple times — the `wagerSettled` flag on the game record
- * prevents double-payouts. Returns immediately if the game has no wager,
- * is not finished, or was already settled.
- *
- * Payout rules per game type:
- * - **Nim**: winner receives `2 × wagerAmount` (winner-takes-all, 2-player)
- * - **Guess**: winner receives `2 × wagerAmount` (2-player only; multi-player has no settlement)
- * - **Push Your Luck**: winner receives `numPlayers × wagerAmount` (all-in pool)
- *
- * In all cases the loser's funds were already debited by a RESERVE transaction
- * when they joined/created, so only a WIN credit is written here.
- *
- * @param gameId - ID of the game to settle
- */
-async function settleWageredGame(gameId: string) {
   const game = await GameRepo.find(gameId);
   if (!game) return;
 
