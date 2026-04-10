@@ -48,7 +48,9 @@
   font-size: 0.78rem;
   font-weight: 700;
   white-space: nowrap;
-  transition: transform 0.07s ease, box-shadow 0.07s ease;
+  transition:
+    transform 0.07s ease,
+    box-shadow 0.07s ease;
 }
 
 .rosterIconBtn:hover {
@@ -97,4 +99,20 @@
 
 .gameFrame.waiting {
   background-color: var(--gray-background);
+}
+
+.kickPlayerBtn {
+  margin-left: 0.4rem;
+  padding: 0 0.25rem;
+  background: none;
+  border: none;
+  color: #c0392b;
+  cursor: pointer;
+  font-size: 0.8rem;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+.kickPlayerBtn:hover {
+  color: #922b21;
 }

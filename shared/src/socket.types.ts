@@ -27,6 +27,7 @@ export interface ClientToServerEvents {
   gameMakeMove: (payload: WithAuth<GameMakeMovePayload>) => void;
   gameLeave: (payload: WithAuth<string>) => void;
   gameStart: (payload: WithAuth<string>) => void;
+  gameKickPlayer: (payload: WithAuth<{ gameId: string; targetUsername: string }>) => void;
   gameWatch: (payload: WithAuth<string>) => void;
   /**
    * Subscribe this socket to the user's "balance updates" room.
@@ -51,6 +52,8 @@ export interface ServerToClientEvents {
   gameWatched: (payload: GamePlayInfo) => void;
   /** Emitted when a player forfeits (leave or disconnect). */
   gameForfeited: (payload: { gameId: string; forfeitedBy: string }) => void;
+  /** Emitted to the kicked player when the host removes them from the lobby. */
+  gameKicked: (payload: { gameId: string }) => void;
   /** Emitted whenever a user's balance changes (wager create/join/end settlement). */
   balanceUpdated: (payload: SafeUserInfo) => void;
   /** Emitted when one of the user's friends comes online or goes offline. */
