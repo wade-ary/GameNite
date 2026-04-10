@@ -1,5 +1,5 @@
 import "./GamePanel.css";
-import type { GameInfo } from "@gamenite/shared";
+import type { GameInfo, SafeUserInfo } from "@gamenite/shared";
 import { gameNames, visibilityLabels } from "@gamenite/shared/src/util/consts.ts";
 import useLoginContext from "../hooks/useLoginContext.ts";
 import useAuth from "../hooks/useAuth.ts";
@@ -9,6 +9,7 @@ import useTimeSince from "../hooks/useTimeSince.ts";
 import UserLink from "./UserLink.tsx";
 import { useEffect, useState } from "react";
 import { getInviteCode } from "../services/gameService.ts";
+import ConfirmationModal from "./ConfirmationModal.tsx";
 import WagerConfirmationModal from "./WagerConfirmationModal.tsx";
 import WagerResultModal from "./WagerResultModal.tsx";
 import HowToPlayModal from "./HowToPlayModal.tsx";
@@ -100,6 +101,8 @@ export default function GamePanel({
   const [pendingInviteCode, setPendingInviteCode] = useState<string>("");
   const [dismissedWagerResultKey, setDismissedWagerResultKey] = useState<string | null>(null);
   const [showHowToPlay, setShowHowToPlay] = useState<boolean>(false);
+  const [pendingKickPlayer, setPendingKickPlayer] = useState<SafeUserInfo | null>(null);
+  const [kickedAlertDismissed, setKickedAlertDismissed] = useState<boolean>(false);
   const isHost = createdBy.username === user.username;
 
   const {
@@ -112,6 +115,8 @@ export default function GamePanel({
     joinGame,
     startGame,
     leaveGame,
+    kickPlayer,
+    kickedFromGame,
     timeRemainingMs,
     timerWarning,
     timerEnded,
@@ -207,6 +212,15 @@ export default function GamePanel({
               ) : (
                 <span>
                   Player #{index + 1} is <UserLink user={player} />
+                  {isHost && !view && (
+                    <button
+                      className="kickPlayerBtn"
+                      aria-label={`Remove ${player.display}`}
+                      onClick={() => setPendingKickPlayer(player)}
+                    >
+                      ✕
+                    </button>
+                  )}
                 </span>
               )}
             </div>
@@ -290,6 +304,8 @@ export default function GamePanel({
         </div>
       ) : players.length === 0 ? (
         <div className="gameFrame waiting content">Game cancelled</div>
+      ) : kickedFromGame ? (
+        <div className="gameFrame waiting content">You were removed from this game</div>
       ) : userPlayerIndex < 0 ? null : (
         <div className="gameFrame waiting content">waiting for game to begin</div>
       )}
@@ -306,6 +322,28 @@ export default function GamePanel({
           amountDelta={wagerOutcome.amountDelta}
           currentBalance={user.balance}
           onClose={handleCloseWagerResult}
+        />
+      )}
+      {pendingKickPlayer !== null && (
+        <ConfirmationModal
+          title="Remove player"
+          message={`Remove ${pendingKickPlayer.display} from the lobby?`}
+          confirmLabel="Remove"
+          onConfirm={() => {
+            kickPlayer(pendingKickPlayer.username);
+            setPendingKickPlayer(null);
+          }}
+          onCancel={() => setPendingKickPlayer(null)}
+        />
+      )}
+      {kickedFromGame && !kickedAlertDismissed && (
+        <ConfirmationModal
+          title="Removed from lobby"
+          message="You were removed from this game by the host."
+          confirmLabel="OK"
+          cancelLabel={null}
+          onConfirm={() => setKickedAlertDismissed(true)}
+          onCancel={() => setKickedAlertDismissed(true)}
         />
       )}
       {showHowToPlay && <HowToPlayModal gameType={type} onClose={() => setShowHowToPlay(false)} />}

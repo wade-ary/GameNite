@@ -18,7 +18,9 @@ function GameDirections({ gameType }: { gameType: GameKey }) {
           </p>
           <ul>
             <li>On your turn, remove 1, 2, or 3 objects.</li>
-            <li>The player forced to take the last object <strong>loses</strong>.</li>
+            <li>
+              The player forced to take the last object <strong>loses</strong>.
+            </li>
             <li>Think ahead — try to leave your opponent in a losing position!</li>
           </ul>
           <p>Some games include a one-time special ability (pass, remove up to 5, or add 1–3).</p>
@@ -27,10 +29,15 @@ function GameDirections({ gameType }: { gameType: GameKey }) {
     case "guess":
       return (
         <>
-          <p>A secret number between 1 and 100 is chosen. Each player gets a fixed number of guesses.</p>
+          <p>
+            A secret number between 1 and 100 is chosen. Each player gets a fixed number of guesses.
+          </p>
           <ul>
             <li>Early guesses give vague hints; later guesses reveal more.</li>
-            <li>Your <strong>final guess</strong> determines how you rank — closest to the secret wins.</li>
+            <li>
+              Your <strong>final guess</strong> determines how you rank — closest to the secret
+              wins.
+            </li>
             <li>If multiple players tie on distance, it's a draw.</li>
           </ul>
           <p>Use your hints wisely and save your most precise guess for last!</p>
@@ -39,11 +46,16 @@ function GameDirections({ gameType }: { gameType: GameKey }) {
     case "pushYourLuck":
       return (
         <>
-          <p>Roll or sit privately — only you see your own score. Everyone else just sees Rolling or Done.</p>
+          <p>
+            Roll or sit privately — only you see your own score. Everyone else just sees Rolling or
+            Done.
+          </p>
           <ul>
             <li>Each roll adds to your score, but busting (rolling a 1) sets you to 0.</li>
             <li>Sit to lock in your score safely.</li>
-            <li>You have <strong>60 seconds</strong>. When time runs out, scores are revealed.</li>
+            <li>
+              You have <strong>60 seconds</strong>. When time runs out, scores are revealed.
+            </li>
             <li>Highest score wins. Ties result in no winner.</li>
           </ul>
           <p>Know when to push your luck and when to play it safe!</p>

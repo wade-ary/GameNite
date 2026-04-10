@@ -24,6 +24,7 @@ export default function useSocketsForGame(gameId: string, initialPlayers: SafeUs
   const [players, setPlayers] = useState<SafeUserInfo[]>(initialPlayers);
   const [joinError, setJoinError] = useState<string | null>(null);
   const [forfeitedBy, setForfeitedBy] = useState<string | null>(null);
+  const [kickedFromGame, setKickedFromGame] = useState<boolean>(false);
   const [timeRemainingMs, setTimeRemainingMs] = useState<number | null>(null);
   const [timerWarning, setTimerWarning] = useState<boolean>(false);
   const [timerEnded, setTimerEnded] = useState<boolean>(false);
@@ -81,6 +82,11 @@ export default function useSocketsForGame(gameId: string, initialPlayers: SafeUs
     };
     socket.on("gameForfeited", handleForfeited);
 
+    const handleKicked = (payload: { gameId: string }) => {
+      if (payload.gameId === gameId) setKickedFromGame(true);
+    };
+    socket.on("gameKicked", handleKicked);
+
     socket.emit("gameWatch", { auth, payload: gameId });
 
     return () => {
@@ -90,6 +96,7 @@ export default function useSocketsForGame(gameId: string, initialPlayers: SafeUs
       socket.off("gameTimerUpdated", handleTimerUpdated);
       socket.off("gameJoinError", handleJoinError);
       socket.off("gameForfeited", handleForfeited);
+      socket.off("gameKicked", handleKicked);
     };
   }, [gameId, socket, userPlayerIndex, auth]);
 
@@ -106,6 +113,10 @@ export default function useSocketsForGame(gameId: string, initialPlayers: SafeUs
     socket.emit("gameLeave", { auth, payload: gameId });
   }
 
+  function kickPlayer(targetUsername: string) {
+    socket.emit("gameKickPlayer", { auth, payload: { gameId, targetUsername } });
+  }
+
   return {
     hasWatched,
     players,
@@ -113,11 +124,13 @@ export default function useSocketsForGame(gameId: string, initialPlayers: SafeUs
     view,
     joinError,
     forfeitedBy,
+    kickedFromGame,
     timeRemainingMs,
     timerWarning,
     timerEnded,
     joinGame,
     startGame,
     leaveGame,
+    kickPlayer,
   };
 }

@@ -13,7 +13,7 @@ import {
   sendFriendRequest,
 } from "../services/friendService.ts";
 import FriendsTable from "../components/FriendsTable.tsx";
-import UserLink from "../components/UserLink.tsx";
+import { NavLink } from "react-router-dom";
 
 type FriendsTab = "friends" | "requests" | "outgoing";
 
@@ -193,7 +193,7 @@ export default function Friends() {
             >
               Requests
               {incomingCount > 0 && (
-                <span className="notifBadge" style={{ marginLeft: "0.35rem" }}>
+                <span className="notifBadge" aria-hidden="true" style={{ marginLeft: "0.35rem" }}>
                   {incomingCount}
                 </span>
               )}
@@ -225,7 +225,9 @@ export default function Friends() {
               <div className="requestList" role="list">
                 {requests.incoming.map((request) => (
                   <div className="requestRow" role="listitem" key={request.requestId}>
-                    <UserLink user={request.sender} />
+                    <NavLink to={`/profile/${request.sender.username}`}>
+                      {request.sender.username}
+                    </NavLink>
                     <div className="rowActions">
                       <button
                         className="primary narrow"
@@ -250,7 +252,9 @@ export default function Friends() {
               <div className="requestList" role="list">
                 {requests.outgoing.map((request) => (
                   <div className="requestRow" role="listitem" key={request.requestId}>
-                    <UserLink user={request.receiver} />
+                    <NavLink to={`/profile/${request.receiver.username}`}>
+                      {request.receiver.username}
+                    </NavLink>
                     <div className="smallAndGray">Pending</div>
                   </div>
                 ))}

@@ -3,6 +3,7 @@ import {
   acceptFriendRequest,
   areFriends,
   listFriendRequests,
+  listFriendUserIds,
   listFriends,
   markUserOnline,
   rejectFriendRequest,
@@ -35,6 +36,12 @@ describe("areFriends", () => {
     });
 
     await expect(areFriends(user1.userId, user0.userId)).resolves.toBe(true);
+  });
+
+  it("should return false when no friendship exists", async () => {
+    const user0 = await getUser("user0");
+    const user1 = await getUser("user1");
+    await expect(areFriends(user0.userId, user1.userId)).resolves.toBe(false);
   });
 });
 
@@ -279,5 +286,124 @@ describe("removeFriend", () => {
     await expect(removeFriend(user0, friendId)).rejects.toThrow(
       "Not authorized to remove this friend",
     );
+  });
+
+  it("should allow either party in the friendship to remove", async () => {
+    const user0 = await getUser("user0");
+    const user1 = await getUser("user1");
+    const [a, b] = [user0.userId, user1.userId].toSorted();
+
+    const friendId = await FriendRepo.add({
+      user1Id: a,
+      user2Id: b,
+      createdAt: new Date("2025-10-10").toISOString(),
+    });
+
+    // Remove initiated by user1 (not user0 as in the other test)
+    const info = await removeFriend(user1, friendId);
+    expect(info.user.username).toBe("user0");
+    await expect(areFriends(user0.userId, user1.userId)).resolves.toBe(false);
+  });
+});
+
+describe("listFriendUserIds", () => {
+  it("should return IDs of all friends for a user", async () => {
+    const user0 = await getUser("user0");
+    const user1 = await getUser("user1");
+    const user2 = await getUser("user2");
+
+    const [a1, a2] = [user0.userId, user1.userId].toSorted();
+    const [b1, b2] = [user0.userId, user2.userId].toSorted();
+
+    await FriendRepo.add({
+      user1Id: a1,
+      user2Id: a2,
+      createdAt: new Date("2025-01-01").toISOString(),
+    });
+    await FriendRepo.add({
+      user1Id: b1,
+      user2Id: b2,
+      createdAt: new Date("2025-02-01").toISOString(),
+    });
+
+    const ids = await listFriendUserIds(user0.userId);
+    expect(ids).toHaveLength(2);
+    expect(ids).toEqual(expect.arrayContaining([user1.userId, user2.userId]));
+  });
+
+  it("should return an empty array when user has no friends", async () => {
+    const user0 = await getUser("user0");
+    const ids = await listFriendUserIds(user0.userId);
+    expect(ids).toEqual([]);
+  });
+});
+
+describe("sendFriendRequest (after decline)", () => {
+  it("should allow re-sending a request after a previous one was declined", async () => {
+    const sender = await getUser("user0");
+    const receiver = await getUser("user1");
+    const createdAt = new Date("2025-11-01T00:00:00Z");
+
+    const first = await sendFriendRequest(sender, "user1", createdAt);
+    await rejectFriendRequest(receiver, first.requestId);
+
+    // A declined request should not block a new pending request
+    const second = await sendFriendRequest(sender, "user1", createdAt);
+    expect(second.status).toBe("PENDING");
+  });
+});
+
+describe("acceptFriendRequest (sender cannot accept)", () => {
+  it("should reject an attempt by the sender to accept their own request", async () => {
+    const sender = await getUser("user0");
+    const request = await sendFriendRequest(sender, "user1", new Date("2025-12-01"));
+    await expect(acceptFriendRequest(sender, request.requestId)).rejects.toThrow(
+      "Not authorized to accept this request",
+    );
+  });
+});
+
+describe("rejectFriendRequest (sender cannot reject)", () => {
+  it("should reject an attempt by the sender to reject their own outgoing request", async () => {
+    const sender = await getUser("user0");
+    const request = await sendFriendRequest(sender, "user1", new Date("2025-12-15"));
+    await expect(rejectFriendRequest(sender, request.requestId)).rejects.toThrow(
+      "Not authorized to reject this request",
+    );
+  });
+});
+
+describe("listFriends (empty)", () => {
+  it("should return an empty array when the user has no friends", async () => {
+    const user0 = await getUser("user0");
+    const friends = await listFriends(user0);
+    expect(friends).toHaveLength(0);
+  });
+});
+
+describe("listFriendRequests (outgoing)", () => {
+  it("should list pending outgoing requests sorted by createdAt desc", async () => {
+    const user0 = await getUser("user0");
+
+    await FriendRequestRepo.add({
+      senderId: user0.userId,
+      receiverId: (await getUser("user1")).userId,
+      status: "PENDING",
+      createdAt: new Date("2025-05-01").toISOString(),
+    });
+    await FriendRequestRepo.add({
+      senderId: user0.userId,
+      receiverId: (await getUser("user2")).userId,
+      status: "PENDING",
+      createdAt: new Date("2025-06-01").toISOString(),
+    });
+
+    const result = await listFriendRequests(user0);
+    expect(result.outgoing).toHaveLength(2);
+    expect(result.incoming).toHaveLength(0);
+    expect(result.outgoing[0].createdAt.getTime()).toBeGreaterThan(
+      result.outgoing[1].createdAt.getTime(),
+    );
+    expect(result.outgoing.map((r) => r.receiver.username)).toEqual(["user2", "user1"]);
   });
 });

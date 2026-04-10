@@ -29,6 +29,7 @@ function randomAbility(): NimSpecialAbilityType {
 export const nimLogic: GameLogic<NimState, NimView> = {
   minPlayers: 2,
   maxPlayers: 2,
+  onlyCreatorCanStart: true,
   start: () => ({
     remaining: START_NIM_OBJECTS,
     nextPlayer: 0,

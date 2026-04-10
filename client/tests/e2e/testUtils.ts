@@ -111,7 +111,6 @@ export async function createAndLoadGame(
   } else {
     if (doAssess) {
       await expect(page1.getByRole("button", { name: "Start Game" })).toBeVisible();
-      await expect(page2.getByRole("button", { name: "Start Game" })).toBeVisible();
     }
 
     await page1.getByRole("button", { name: "Start Game" }).click();

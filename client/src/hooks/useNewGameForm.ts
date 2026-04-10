@@ -84,6 +84,22 @@ export default function useNewGameForm() {
     setPendingWagerAmount(null);
   };
 
+  const handleInputChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setGameKey(e.target.value as GameKey);
+  };
+
+  const handleVisibilityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setVisibility(e.target.value as VisibilityType);
+  };
+
+  const handleWagerModeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setWagerMode(e.target.value as WagerMode);
+  };
+
+  const handleWagerAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setWagerAmount(e.target.value);
+  };
+
   return {
     gameKey,
     setGameKey,
@@ -100,5 +116,9 @@ export default function useNewGameForm() {
     handleSubmit,
     handleCreateConfirm,
     handleCreateCancel,
+    handleInputChange,
+    handleVisibilityChange,
+    handleWagerModeChange,
+    handleWagerAmountChange,
   };
 }

@@ -27,7 +27,7 @@ import { GameRepo } from "../repository.ts";
 import { addMoveLogToChat } from "../services/chat.service.ts";
 import { z } from "zod";
 import { logSocketError } from "./socket.controller.ts";
-import { checkAuth, enforceAuth } from "../services/auth.service.ts";
+import { checkAuth, enforceAuth, getUserByUsername } from "../services/auth.service.ts";
 import { populateSafeUserInfo } from "../services/user.service.ts";
 import { userBalanceRoom } from "../socketRooms.ts";
 
@@ -431,6 +431,50 @@ export const socketLeaveGame: SocketAPI = (socket, io) => async (body) => {
       now,
     );
     io.to(forfeitResult.chatId).emit("chatMoveLog", moveLogPayload);
+  } catch (err) {
+    logSocketError(socket, err);
+  }
+};
+
+/**
+ * Handle a host request to remove another player from the waiting room.
+ * Validates the sender is the host, then reuses leaveWaitingGame for removal
+ * and wager refund logic.
+ */
+export const socketKickPlayer: SocketAPI = (socket, io) => async (body) => {
+  try {
+    const { auth, payload } = withAuth(
+      z.object({ gameId: z.string(), targetUsername: z.string() }),
+    ).parse(body);
+    const sender = await enforceAuth(auth);
+
+    const game = await GameRepo.find(payload.gameId);
+    if (!game) throw new Error("Game not found");
+    if (sender.userId !== game.createdBy) throw new Error("Only the host can remove players");
+    if (game.state || game.done) throw new Error("Game is not in the waiting state");
+
+    const targetUser = await getUserByUsername(payload.targetUsername);
+    if (!targetUser) throw new Error(`User ${payload.targetUsername} not found`);
+    if (!game.players.includes(targetUser.userId))
+      throw new Error(`${payload.targetUsername} is not in this game`);
+    if (targetUser.userId === game.createdBy) throw new Error("Cannot remove the host");
+
+    const result = await leaveWaitingGame(payload.gameId, targetUser.userId);
+    if (!result) return;
+
+    const updatedPlayers = await Promise.all(result.players.map(populateSafeUserInfo));
+    io.to(payload.gameId).emit("gamePlayersUpdated", updatedPlayers);
+
+    io.to(userRoom(payload.gameId, targetUser.userId)).emit("gameKicked", {
+      gameId: payload.gameId,
+    });
+
+    for (const refundedId of result.refundedUserIds) {
+      io.to(userBalanceRoom(refundedId)).emit(
+        "balanceUpdated",
+        await populateSafeUserInfo(refundedId),
+      );
+    }
   } catch (err) {
     logSocketError(socket, err);
   }

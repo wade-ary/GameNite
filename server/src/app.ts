@@ -203,6 +203,7 @@ io.on("connection", (socket) => {
 
   socket.on("gameMakeMove", game.socketMakeMove(socket, io));
   socket.on("gameStart", game.socketStart(socket, io));
+  socket.on("gameKickPlayer", game.socketKickPlayer(socket, io));
 
   socket.on("gameWatch", (...args) => {
     const handler = game.socketWatch(socket, io);
