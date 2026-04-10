@@ -70,17 +70,37 @@
 }
 
 .userProfileAddBtn,
-.userProfileSentBtn {
+.userProfileSentBtn,
+.userProfileFriendsBtn,
+.userProfileAcceptBtn,
+.userProfileLoadingBtn {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   margin-inline: auto;
 }
 
-.userProfileSentBtn {
-  background: #d4edda;
-  color: #555;
-  border: 2.5px solid #aaa;
+.userProfileSentBtn,
+.userProfileFriendsBtn,
+.userProfileLoadingBtn {
   box-shadow: none;
   cursor: default;
+}
+
+.userProfileSentBtn {
+  background: #f3f4f6;
+  color: #555;
+  border: 2.5px solid #d1d5db;
+}
+
+.userProfileFriendsBtn {
+  background: #dcfce7;
+  color: #166534;
+  border: 2.5px solid #86efac;
+}
+
+.userProfileLoadingBtn {
+  background: #f3f4f6;
+  color: #555;
+  border: 2.5px solid #d1d5db;
 }
