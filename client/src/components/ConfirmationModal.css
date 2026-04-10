@@ -38,7 +38,7 @@
   color: #1a1a1a;
   border: 2.5px solid #fdf8f0;
   border-radius: 3px;
-  box-shadow: 2px 2px 0 #fdf8f0;
+  box-shadow: 2px 2px 0 #a0a0a0;
   font-size: 0.85rem;
   font-weight: 900;
   line-height: 1;
@@ -53,7 +53,7 @@
 
 .modalCloseBtn:hover {
   transform: translateY(-50%) translate(-1px, -1px);
-  box-shadow: 3px 3px 0 #fdf8f0;
+  box-shadow: 3px 3px 0 #a0a0a0;
 }
 
 .modalCloseBtn:active {

@@ -1,0 +1,86 @@
+.userProfileModal {
+  width: min(24rem, 100%);
+}
+
+/* Banner behind the avatar */
+.userProfileBanner {
+  background: #fdf8f0;
+  height: 4.5rem;
+  position: relative;
+}
+
+/* Avatar circle overlapping banner / body boundary */
+.userProfileAvatar {
+  position: absolute;
+  bottom: -2.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5.2rem;
+  height: 5.2rem;
+  border-radius: 50%;
+  background: #e8f7fc;
+  border: 3px solid #1a1a1a;
+  box-shadow: 4px 4px 0 #1a1a1a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1a1a1a;
+}
+
+/* Body section below the banner */
+.userProfileBody {
+  padding: 3.2rem 1.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  text-align: center;
+}
+
+.userProfileInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.userProfileDisplayName {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.userProfileUsername {
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.userProfileMeta {
+  font-size: 0.8rem;
+  color: #888;
+  margin-top: 0.1rem;
+}
+
+.userProfileActions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: center;
+}
+
+.userProfileAddBtn,
+.userProfileSentBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-inline: auto;
+}
+
+.userProfileSentBtn {
+  background: #d4edda;
+  color: #555;
+  border: 2.5px solid #aaa;
+  box-shadow: none;
+  cursor: default;
+}

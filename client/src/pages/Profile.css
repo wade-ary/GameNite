@@ -1,0 +1,52 @@
+.profileHero {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  border: 2.5px solid #1a1a1a;
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 #1a1a1a;
+  background: #fff;
+  padding: 1.25rem 1.5rem;
+}
+
+.profileAvatar {
+  flex-shrink: 0;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: #e8f7fc;
+  border: 2.5px solid #1a1a1a;
+  box-shadow: 3px 3px 0 #1a1a1a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.profileHeroInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.profileName {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.profileUsername {
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.profileMeta {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.notTooWide {
+  max-width: 18rem;
+}
