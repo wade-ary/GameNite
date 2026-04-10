@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { nimLogic } from "../../src/games/nim/nim.ts";
+import {
+  Add1To3Ability,
+  PassTurnAbility,
+  RemoveUpTo5Ability,
+  createAbility,
+} from "../../src/games/nim/nimSpecialAbility.ts";
 
 describe(`Nim's start() logic`, () => {
   it("Should always start a 2 player game with player 0, and should set START_NIM_OBJECTS to 21", () => {
@@ -202,5 +208,111 @@ describe(`Nim's tagView() logic`, () => {
         opponentAbilityUsed: false,
       },
     });
+  });
+});
+
+describe(`Nim's describeMove() logic`, () => {
+  const baseState = {
+    remaining: 5,
+    nextPlayer: 0,
+    abilities: ["removeUpTo5", "add1To3"],
+    abilityUsed: [false, false],
+  } as const;
+
+  it("Should use a generic description for invalid payloads", () => {
+    expect(nimLogic.describeMove(baseState, baseState, { kind: "mystery" }, 0)).toBe(
+      " made a move",
+    );
+  });
+
+  it("Should describe normal moves using the right token wording", () => {
+    expect(
+      nimLogic.describeMove(baseState, { ...baseState, remaining: 4, nextPlayer: 1 }, 1, 0),
+    ).toBe(" took one token, leaving 4");
+    expect(
+      nimLogic.describeMove(
+        baseState,
+        { ...baseState, remaining: 3, nextPlayer: 1 },
+        { kind: "normal", take: 2 },
+        0,
+      ),
+    ).toBe(" took two tokens, leaving 3");
+    expect(
+      nimLogic.describeMove(baseState, { ...baseState, remaining: 0, nextPlayer: 1 }, 3, 0),
+    ).toBe(" took three tokens and lost the game");
+  });
+
+  it("Should describe each special ability outcome", () => {
+    expect(
+      nimLogic.describeMove(
+        baseState,
+        { ...baseState, remaining: 5, nextPlayer: 1 },
+        { kind: "ability", ability: "passTurn" },
+        0,
+      ),
+    ).toBe(" used their special ability to pass the turn");
+
+    expect(
+      nimLogic.describeMove(
+        baseState,
+        { ...baseState, remaining: 8, nextPlayer: 1 },
+        { kind: "ability", ability: "add1To3", amount: 3 },
+        0,
+      ),
+    ).toBe(" used their special ability to add three tokens (now 8)");
+
+    expect(
+      nimLogic.describeMove(
+        baseState,
+        { ...baseState, remaining: 1, nextPlayer: 1 },
+        { kind: "ability", ability: "removeUpTo5", amount: 4 },
+        0,
+      ),
+    ).toBe(" used their special ability to take 4 tokens, leaving 1");
+
+    expect(
+      nimLogic.describeMove(
+        baseState,
+        { ...baseState, remaining: 0, nextPlayer: 1 },
+        { kind: "ability", ability: "removeUpTo5", amount: 5 },
+        0,
+      ),
+    ).toBe(" used their special ability to take 5 tokens and lost the game");
+  });
+});
+
+describe(`Nim special ability helpers`, () => {
+  it("Should validate removeUpTo5 edge cases", () => {
+    const ability = new RemoveUpTo5Ability();
+
+    expect(ability.apply({ remaining: 4, nextPlayer: 0 }, 0)).toBeNull();
+    expect(ability.apply({ remaining: 4, nextPlayer: 0 }, 0, 1.5)).toBeNull();
+    expect(ability.apply({ remaining: 4, nextPlayer: 0 }, 0, 0)).toBeNull();
+    expect(ability.apply({ remaining: 7, nextPlayer: 0 }, 0, 6)).toBeNull();
+    expect(ability.apply({ remaining: 4, nextPlayer: 0 }, 0, 5)).toBeNull();
+    expect(ability.apply({ remaining: 7, nextPlayer: 0 }, 0, 4)).toStrictEqual({
+      remaining: 3,
+      nextPlayer: 1,
+    });
+  });
+
+  it("Should validate add1To3 edge cases", () => {
+    const ability = new Add1To3Ability();
+
+    expect(ability.apply({ remaining: 4, nextPlayer: 0 }, 1)).toBeNull();
+    expect(ability.apply({ remaining: 4, nextPlayer: 0 }, 1, 2.5)).toBeNull();
+    expect(ability.apply({ remaining: 4, nextPlayer: 0 }, 1, 0)).toBeNull();
+    expect(ability.apply({ remaining: 4, nextPlayer: 0 }, 1, 4)).toBeNull();
+    expect(ability.apply({ remaining: 4, nextPlayer: 0 }, 1, 3)).toStrictEqual({
+      remaining: 7,
+      nextPlayer: 0,
+    });
+  });
+
+  it("Should create each ability type and safely fall back for unknown input", () => {
+    expect(createAbility("removeUpTo5")).toBeInstanceOf(RemoveUpTo5Ability);
+    expect(createAbility("add1To3")).toBeInstanceOf(Add1To3Ability);
+    expect(createAbility("passTurn")).toBeInstanceOf(PassTurnAbility);
+    expect(createAbility("unknownAbility" as never)).toBeInstanceOf(PassTurnAbility);
   });
 });
