@@ -83,10 +83,15 @@ export interface GameRecord {
   createdAt: DateISO;
   createdBy: RecordId; // References User records
   inviteCode?: string;
+  /**
+   * The per-player coin stake for this game. Absent (or 0) for non-wagered games.
+   * Debited from each player's balance via a RESERVE transaction when they
+   * create or join; credited to the winner(s) via a WIN transaction at game end.
+   */
   wagerAmount?: number;
   /**
-   * Used to ensure wager settlement (debited on join/create, paid on winner)
-   * happens at most once per wagered game.
+   * Set to `true` after `settleWageredGame` runs so that subsequent calls
+   * (e.g., a redundant socket event or a retry) cannot issue double payouts.
    */
   wagerSettled?: boolean;
 }
@@ -124,7 +129,9 @@ export interface ThreadRecord {
  * - `username`: references Auth records
  * - `display`: A display name
  * - `createdAt`: when this user registered.
- * - `balance`: user's balance, stored as a number
+ * - `balance`: spendable coin balance; debited by RESERVE, credited by WIN/RELEASE
+ * - `reserved`: legacy field, kept at 0 — wager correctness is handled entirely
+ *   by the transaction log and `balance`; do not use `reserved` for game logic
  */
 export interface UserRecord {
   username: string; // References Auth records
@@ -151,6 +158,11 @@ export interface FriendRecord {
 
 export type TransactionType = "RESERVE" | "RELEASE" | "WIN" | "LOSS";
 
+/**
+ * Persisted record for a single wager ledger event.
+ * See `shared/src/currency.types.ts` for the full type documentation.
+ * `amount` is always positive; the direction (credit vs. debit) is implied by `type`.
+ */
 export interface TransactionRecord {
   userId: RecordId;
   gameId: RecordId;

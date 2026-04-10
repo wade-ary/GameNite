@@ -2,13 +2,17 @@ import "./WagerConfirmationModal.css";
 import ConfirmationModal from "./ConfirmationModal.tsx";
 
 interface WagerConfirmationModalProps {
+  /** The coin amount the player is about to stake. Displayed in the modal body. */
   wagerAmount: number;
+  /** Called when the player clicks "Continue" to proceed with the wager. */
   onConfirm: () => void;
+  /** Called when the player clicks "Cancel" to abort. */
   onCancel: () => void;
 }
 
 /**
- * modal for confirming wager amounts for creating a game and joining a game
+ * Confirmation modal shown before a wagered game create or join is submitted.
+ * Displays the coin amount and asks the player to confirm before funds are reserved.
  */
 export default function WagerConfirmationModal({
   wagerAmount,
