@@ -128,7 +128,10 @@ export async function acceptFriendRequest(
   user: UserWithId,
   requestId: string,
 ): Promise<FriendInfo> {
-  const request = await FriendRequestRepo.get(requestId);
+  const request = await FriendRequestRepo.find(requestId);
+  if (!request) {
+    throw new Error("This friend request no longer exists");
+  }
   if (request.receiverId !== user.userId) {
     throw new Error("Not authorized to accept this request");
   }
@@ -151,7 +154,10 @@ export async function rejectFriendRequest(
   user: UserWithId,
   requestId: string,
 ): Promise<FriendRequestInfo> {
-  const request = await FriendRequestRepo.get(requestId);
+  const request = await FriendRequestRepo.find(requestId);
+  if (!request) {
+    throw new Error("This friend request no longer exists");
+  }
   if (request.receiverId !== user.userId) {
     throw new Error("Not authorized to reject this request");
   }
@@ -195,7 +201,10 @@ export async function listFriendRequests(user: UserWithId): Promise<FriendReques
 }
 
 export async function removeFriend(user: UserWithId, friendId: string): Promise<FriendInfo> {
-  const friend = await FriendRepo.get(friendId);
+  const friend = await FriendRepo.find(friendId);
+  if (!friend) {
+    throw new Error("you're no longer friends with this user");
+  }
   if (friend.user1Id !== user.userId && friend.user2Id !== user.userId) {
     throw new Error("Not authorized to remove this friend");
   }
