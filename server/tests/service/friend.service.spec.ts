@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { randomUUID } from "node:crypto";
 import {
   acceptFriendRequest,
   areFriends,
@@ -138,6 +139,14 @@ describe("acceptFriendRequest", () => {
       "Request is not pending",
     );
   });
+
+  it("should reject missing requests gracefully", async () => {
+    const receiver = await getUser("user1");
+
+    await expect(acceptFriendRequest(receiver, randomUUID().toString())).rejects.toThrow(
+      "This friend request no longer exists",
+    );
+  });
 });
 
 describe("rejectFriendRequest", () => {
@@ -164,6 +173,14 @@ describe("rejectFriendRequest", () => {
     await rejectFriendRequest(receiver, request.requestId);
     await expect(rejectFriendRequest(receiver, request.requestId)).rejects.toThrow(
       "Request is not pending",
+    );
+  });
+
+  it("should reject missing requests gracefully", async () => {
+    const receiver = await getUser("user0");
+
+    await expect(rejectFriendRequest(receiver, randomUUID().toString())).rejects.toThrow(
+      "This friend request no longer exists",
     );
   });
 });
@@ -303,6 +320,14 @@ describe("removeFriend", () => {
     const info = await removeFriend(user1, friendId);
     expect(info.user.username).toBe("user0");
     await expect(areFriends(user0.userId, user1.userId)).resolves.toBe(false);
+  });
+
+  it("should explain when the friendship was already removed", async () => {
+    const user0 = await getUser("user0");
+
+    await expect(removeFriend(user0, randomUUID().toString())).rejects.toThrow(
+      "you're no longer friends with this user",
+    );
   });
 });
 

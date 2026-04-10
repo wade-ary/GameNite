@@ -24,7 +24,13 @@ export function authFromQuery(query: unknown): { username: string; password: str
 
 export function errorStatus(err: Error): number {
   if (err.message.startsWith("Not authorized")) return 403;
-  if (err.message === "User not found") return 404;
+  if (
+    err.message === "User not found" ||
+    err.message === "This friend request no longer exists" ||
+    err.message === "you're no longer friends with this user"
+  ) {
+    return 404;
+  }
   return 400;
 }
 

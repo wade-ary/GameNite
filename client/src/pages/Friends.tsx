@@ -14,6 +14,7 @@ import {
 } from "../services/friendService.ts";
 import FriendsTable from "../components/FriendsTable.tsx";
 import UserLink from "../components/UserLink.tsx";
+import ConfirmationModal from "../components/ConfirmationModal.tsx";
 
 type FriendsTab = "friends" | "requests" | "outgoing";
 
@@ -31,6 +32,7 @@ export default function Friends() {
   const [loading, setLoading] = useState<boolean>(true);
   const [tab, setTab] = useState<FriendsTab>("friends");
   const [removingFriendId, setRemovingFriendId] = useState<string | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState<FriendInfo | null>(null);
 
   const setRequestsAndNotify = (nextRequests: FriendRequestsInfo) => {
     setRequests(nextRequests);
@@ -138,7 +140,15 @@ export default function Friends() {
     await refresh();
   };
 
-  const handleRemoveFriend = async (friendId: string) => {
+  const handleRemoveFriend = (friendId: string) => {
+    const friend = friends.find((f) => f.friendId === friendId) ?? null;
+    setConfirmRemove(friend);
+  };
+
+  const handleConfirmRemove = async () => {
+    if (!confirmRemove) return;
+    const { friendId } = confirmRemove;
+    setConfirmRemove(null);
     setMessage(null);
     setRemovingFriendId(friendId);
     const res = await removeFriend(auth, friendId);
@@ -154,116 +164,127 @@ export default function Friends() {
   const incomingCount = requests.incoming.length;
 
   return (
-    <div className="content friendsPage">
-      <div className="sectionTitle">
-        <h2 className="iconHeading">
-          <Users size={20} strokeWidth={2.5} />
-          Friends
-        </h2>
-      </div>
-
-      <div className="card">
-        <div className="cardHeader">Send request</div>
-        <div className="cardBody">
-          <div className="friendForm">
-            <input
-              type="text"
-              value={username}
-              onChange={(event) => setUsername(event.target.value)}
-              placeholder="Username"
-            />
-            <button className="primary narrow" onClick={handleSendRequest}>
-              Send
-            </button>
-          </div>
-          {message && (
-            <p className={message.type === "error" ? "error-message" : "success-message"}>
-              {message.text}
-            </p>
-          )}
+    <>
+      <div className="content friendsPage">
+        <div className="sectionTitle">
+          <h2 className="iconHeading">
+            <Users size={20} strokeWidth={2.5} />
+            Friends
+          </h2>
         </div>
-      </div>
 
-      <div className="card cardFill">
-        <div className="cardHeader">
-          <div className="tabs">
-            <button
-              className={`tab ${tab === "friends" ? "tab--active" : ""}`}
-              onClick={() => setTab("friends")}
-            >
-              Friends
-            </button>
-            <button
-              className={`tab ${tab === "requests" ? "tab--active" : ""}`}
-              onClick={() => setTab("requests")}
-            >
-              Requests
-              {incomingCount > 0 && (
-                <span className="notifBadge" aria-hidden="true" style={{ marginLeft: "0.35rem" }}>
-                  {incomingCount}
-                </span>
-              )}
-            </button>
-            <button
-              className={`tab ${tab === "outgoing" ? "tab--active" : ""}`}
-              onClick={() => setTab("outgoing")}
-            >
-              Outgoing Requests
-            </button>
+        <div className="card">
+          <div className="cardHeader">Send request</div>
+          <div className="cardBody">
+            <div className="friendForm">
+              <input
+                type="text"
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                placeholder="Username"
+              />
+              <button className="primary narrow" onClick={handleSendRequest}>
+                Send
+              </button>
+            </div>
+            {message && (
+              <p className={message.type === "error" ? "error-message" : "success-message"}>
+                {message.text}
+              </p>
+            )}
           </div>
         </div>
-        <div className="cardBody">
-          {tab === "friends" && (
-            <FriendsTable
-              friends={friends}
-              loading={loading}
-              error={friendsError}
-              onRemoveFriend={handleRemoveFriend}
-              removingFriendId={removingFriendId}
-            />
-          )}
-          {tab === "requests" &&
-            (loading ? (
-              <div className="smallAndGray">Loading...</div>
-            ) : requests.incoming.length === 0 ? (
-              <div className="smallAndGray">No incoming requests</div>
-            ) : (
-              <div className="requestList" role="list">
-                {requests.incoming.map((request) => (
-                  <div className="requestRow" role="listitem" key={request.requestId}>
-                    <UserLink user={request.sender} />
-                    <div className="rowActions">
-                      <button
-                        className="primary narrow"
-                        onClick={() => handleAccept(request.requestId)}
-                      >
-                        Accept
-                      </button>
-                      <button className="narrow" onClick={() => handleReject(request.requestId)}>
-                        Decline
-                      </button>
+
+        <div className="card cardFill">
+          <div className="cardHeader">
+            <div className="tabs">
+              <button
+                className={`tab ${tab === "friends" ? "tab--active" : ""}`}
+                onClick={() => setTab("friends")}
+              >
+                Friends
+              </button>
+              <button
+                className={`tab ${tab === "requests" ? "tab--active" : ""}`}
+                onClick={() => setTab("requests")}
+              >
+                Requests
+                {incomingCount > 0 && (
+                  <span className="notifBadge" aria-hidden="true" style={{ marginLeft: "0.35rem" }}>
+                    {incomingCount}
+                  </span>
+                )}
+              </button>
+              <button
+                className={`tab ${tab === "outgoing" ? "tab--active" : ""}`}
+                onClick={() => setTab("outgoing")}
+              >
+                Outgoing Requests
+              </button>
+            </div>
+          </div>
+          <div className="cardBody">
+            {tab === "friends" && (
+              <FriendsTable
+                friends={friends}
+                loading={loading}
+                error={friendsError}
+                onRemoveFriend={handleRemoveFriend}
+                removingFriendId={removingFriendId}
+              />
+            )}
+            {tab === "requests" &&
+              (loading ? (
+                <div className="smallAndGray">Loading...</div>
+              ) : requests.incoming.length === 0 ? (
+                <div className="smallAndGray">No incoming requests</div>
+              ) : (
+                <div className="requestList" role="list">
+                  {requests.incoming.map((request) => (
+                    <div className="requestRow" role="listitem" key={request.requestId}>
+                      <UserLink user={request.sender} />
+                      <div className="rowActions">
+                        <button
+                          className="primary narrow"
+                          onClick={() => handleAccept(request.requestId)}
+                        >
+                          Accept
+                        </button>
+                        <button className="narrow" onClick={() => handleReject(request.requestId)}>
+                          Decline
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            ))}
-          {tab === "outgoing" &&
-            (loading ? (
-              <div className="smallAndGray">Loading...</div>
-            ) : requests.outgoing.length === 0 ? (
-              <div className="smallAndGray">No outgoing requests</div>
-            ) : (
-              <div className="requestList" role="list">
-                {requests.outgoing.map((request) => (
-                  <div className="requestRow" role="listitem" key={request.requestId}>
-                    <UserLink user={request.receiver} />
-                    <div className="smallAndGray">Pending</div>
-                  </div>
-                ))}
-              </div>
-            ))}
+                  ))}
+                </div>
+              ))}
+            {tab === "outgoing" &&
+              (loading ? (
+                <div className="smallAndGray">Loading...</div>
+              ) : requests.outgoing.length === 0 ? (
+                <div className="smallAndGray">No outgoing requests</div>
+              ) : (
+                <div className="requestList" role="list">
+                  {requests.outgoing.map((request) => (
+                    <div className="requestRow" role="listitem" key={request.requestId}>
+                      <UserLink user={request.receiver} />
+                      <div className="smallAndGray">Pending</div>
+                    </div>
+                  ))}
+                </div>
+              ))}
+          </div>
         </div>
       </div>
-    </div>
+      {confirmRemove && (
+        <ConfirmationModal
+          title="Remove friend"
+          message={`Are you sure you want to remove ${confirmRemove.user.display}?`}
+          confirmLabel="Remove"
+          onConfirm={() => void handleConfirmRemove()}
+          onCancel={() => setConfirmRemove(null)}
+        />
+      )}
+    </>
   );
 }
