@@ -353,7 +353,8 @@ export default function GamePanel({
           message={`Remove ${pendingKickPlayer.display} from the lobby?`}
           confirmLabel="Remove"
           onConfirm={() => {
-            kickPlayer(pendingKickPlayer.username);
+            const targetUsername = pendingKickPlayer.username;
+            (kickPlayer as (username: string) => void)(targetUsername);
             setPendingKickPlayer(null);
           }}
           onCancel={() => setPendingKickPlayer(null)}

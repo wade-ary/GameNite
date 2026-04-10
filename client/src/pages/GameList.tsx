@@ -1,3 +1,4 @@
+import { type ErrorMsg } from "@gamenite/shared";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import GameSummaryView from "../components/GameSummaryView.tsx";
@@ -9,6 +10,7 @@ import "./GameList.css";
 import NewGameModal from "../components/NewGameModal.tsx";
 
 type Tab = "all" | "friends" | "private";
+type JoinByCodeResponse = { gameId: string } | ErrorMsg;
 
 export default function GameList() {
   const gameList = useGameList();
@@ -21,15 +23,19 @@ export default function GameList() {
   const [privateLoading, setPrivateLoading] = useState(false);
 
   // `useGameList` already excludes games the signed-in user is not allowed to see.
-  // Private (invite-only) rooms are never listed; that tab only offers join-by-code.
+  // We keep invite-only rooms grouped under the Private tab while the All/Friends
+  // tabs stay focused on lobby-discoverable games.
+  const privateGames =
+    "message" in gameList ? [] : gameList.filter((g) => g.visibility === "INVITE_ONLY");
+
   const filtered =
     "message" in gameList
       ? gameList
       : tab === "friends"
         ? gameList.filter((g) => g.visibility === "FRIENDS_ONLY")
         : tab === "private"
-          ? []
-          : gameList;
+          ? privateGames
+          : gameList.filter((g) => g.visibility !== "INVITE_ONLY");
 
   const handleJoinPrivate = async () => {
     const code = privateCode.trim();
@@ -38,14 +44,23 @@ export default function GameList() {
       setPrivateError("Enter the game code from the host.");
       return;
     }
+
     setPrivateLoading(true);
-    const res = await joinGameByInviteCode(auth, code);
-    setPrivateLoading(false);
-    if ("error" in res) {
-      setPrivateError(res.error);
-      return;
+    try {
+      const res = await (
+        joinGameByInviteCode as (
+          authArg: typeof auth,
+          inviteCode: string,
+        ) => Promise<JoinByCodeResponse>
+      )(auth, code);
+      if ("error" in res) {
+        setPrivateError(res.error);
+        return;
+      }
+      navigate(`/game/${res.gameId}?invite=${encodeURIComponent(code)}`);
+    } finally {
+      setPrivateLoading(false);
     }
-    navigate(`/game/${res.gameId}?invite=${encodeURIComponent(code)}`);
   };
 
   return (
@@ -84,34 +99,45 @@ export default function GameList() {
         </div>
         <>
           {tab === "private" ? (
-            <div className="privateJoinCard">
-              <p className="privateJoinIntro">
-                Private games stay out of the lobby. Paste the code the host shared to open the room
-                and join.
-              </p>
-              <div className="privateJoinForm">
-                <input
-                  type="text"
-                  value={privateCode}
-                  onChange={(e) => setPrivateCode(e.target.value)}
-                  placeholder="Game code"
-                  aria-label="Private game code"
-                  className="privateJoinInput"
-                  disabled={privateLoading}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") void handleJoinPrivate();
-                  }}
-                />
-                <button
-                  type="button"
-                  className="primary narrow"
-                  disabled={privateLoading}
-                  onClick={() => void handleJoinPrivate()}
-                >
-                  {privateLoading ? "…" : "Join game"}
-                </button>
+            <div className="privateTabContent">
+              <div className="privateJoinCard">
+                <p className="privateJoinIntro">
+                  Private games stay out of the public lobby. Paste the code the host shared to open
+                  a new room, or jump back into one you already created or joined below.
+                </p>
+                <div className="privateJoinForm">
+                  <input
+                    type="text"
+                    value={privateCode}
+                    onChange={(e) => setPrivateCode(e.target.value)}
+                    placeholder="Game code"
+                    aria-label="Private game code"
+                    className="privateJoinInput"
+                    disabled={privateLoading}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") void handleJoinPrivate();
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="primary narrow"
+                    disabled={privateLoading}
+                    onClick={() => void handleJoinPrivate()}
+                  >
+                    {privateLoading ? "…" : "Join game"}
+                  </button>
+                </div>
+                {privateError && <p className="error-message">{privateError}</p>}
               </div>
-              {privateError && <p className="error-message">{privateError}</p>}
+              {privateGames.length === 0 ? (
+                <div>No private games yet...</div>
+              ) : (
+                <div className="gameCardGrid">
+                  {privateGames.map((game) => (
+                    <GameSummaryView {...game} key={game.gameId.toString()} />
+                  ))}
+                </div>
+              )}
             </div>
           ) : "message" in filtered ? (
             filtered.message
