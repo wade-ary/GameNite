@@ -88,6 +88,36 @@ describe("GET /api/game/:id", () => {
   });
 });
 
+describe("POST /api/game/join-by-code", () => {
+  it("should 404 for an unknown code and return gameId for a valid invite-only code", async () => {
+    response = await supertest(app)
+      .post(`/api/game/join-by-code`)
+      .send({ auth: auth3, payload: { inviteCode: "00000000-0000-0000-0000-000000000000" } });
+    expect(response.status).toBe(404);
+
+    response = await supertest(app)
+      .post(`/api/game/create`)
+      .send({
+        auth: auth3,
+        payload: { gameKey: "nim", visibility: "INVITE_ONLY" },
+      });
+    expect(response.status).toBe(200);
+    const { gameId } = response.body;
+
+    response = await supertest(app)
+      .post(`/api/game/${gameId}/invite`)
+      .send({ auth: auth3, payload: {} });
+    expect(response.status).toBe(200);
+    const { inviteCode } = response.body;
+
+    response = await supertest(app)
+      .post(`/api/game/join-by-code`)
+      .send({ auth: auth3, payload: { inviteCode } });
+    expect(response.status).toBe(200);
+    expect(response.body).toStrictEqual({ gameId });
+  });
+});
+
 describe("POST /api/game/list", () => {
   it("should return created games in reverse chronological order", async () => {
     response = await supertest(app).post(`/api/game/list`).send({ auth: auth3, payload: {} });

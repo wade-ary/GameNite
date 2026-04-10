@@ -32,6 +32,7 @@ app.use(
         .Router() //
         .post("/create", game.makePostCreate(io))
         .post("/list", game.postList)
+        .post("/join-by-code", game.postJoinByInvite)
         .get("/:id", game.getById)
         .post("/:id/invite", game.postInvite),
     )

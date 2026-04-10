@@ -159,3 +159,26 @@
   background: #f0f0f0;
   color: #555;
 }
+
+.friendStatusRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+button.friendRemoveBtn {
+  background: #dc2626;
+  color: #fff;
+  border: 1.5px solid #991b1b;
+  font-weight: 600;
+}
+
+button.friendRemoveBtn:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+button.friendRemoveBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

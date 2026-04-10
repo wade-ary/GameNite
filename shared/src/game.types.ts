@@ -43,7 +43,8 @@ export interface GamePlayInfo {
 }
 
 /**
- * Represents a server-authoritative game timer update.
+ * Represents a server-authoritative game timer update
+ * (used for the Push Your Luck round clock).
  */
 export interface GameTimerUpdate {
   gameId: string;
@@ -88,6 +89,12 @@ export const zGameCreatePayload = z.object({
   gameKey: zGameKey,
   visibility: zVisibilityType,
   wagerAmount: z.number().int().min(0).optional(),
+});
+
+/** Resolve a private (invite-only) room from the code the host shared. */
+export type GameJoinByInvitePayload = z.infer<typeof zGameJoinByInvitePayload>;
+export const zGameJoinByInvitePayload = z.object({
+  inviteCode: z.string().min(1),
 });
 
 /*** INDIVIDUAL GAME TYPES ***/

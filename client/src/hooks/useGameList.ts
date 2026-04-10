@@ -19,7 +19,6 @@ export default function useGameList(maxGames?: number): { message: string } | Ga
 
   if (!games) return { message: "Loading..." };
   if ("error" in games) return { message: `Error: ${games.error}` };
-  if (games.length === 0) return { message: "No games found..." };
-  if (maxGames) return games.slice(0, maxGames);
+  if (maxGames) return games.length === 0 ? [] : games.slice(0, maxGames);
   return games;
 }

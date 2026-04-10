@@ -78,7 +78,7 @@ function resolveWagerOutcome(
   } else if (view.type === "pushYourLuck") {
     if (!view.view.finished || !view.view.outcome) return null;
     if (view.view.outcome.kind === "noWinners") {
-      outcome = "draw";
+      outcome = "loss";
     } else {
       outcome = view.view.outcome.winnerIndex === userPlayerIndex ? "win" : "loss";
     }
@@ -329,9 +329,7 @@ export default function GamePanel({
         <div className="gameFrame waiting content">Game cancelled</div>
       ) : kickedFromGame ? (
         <div className="gameFrame waiting content">You were removed from this game</div>
-      ) : userPlayerIndex < 0 ? (
-        <div className="gameFrame waiting content">You left this game</div>
-      ) : (
+      ) : userPlayerIndex < 0 ? null : (
         <div className="gameFrame waiting content">waiting for game to begin</div>
       )}
       {showJoinConfirm && isWageredGame && (

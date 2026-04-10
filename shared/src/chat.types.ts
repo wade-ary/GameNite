@@ -14,7 +14,9 @@ export interface DatabaseChat {
 }
 
 /**
- * Structured end-of-game line for Push Your Luck (chat shows "You win" / display name per viewer).
+ * Structured end-of-game line for Push Your Luck chat.
+ * - `noWinners`: tie or no single winner (client chooses viewer-specific copy)
+ * - `winner`: winning player's username and display name for the move log
  */
 export type PushYourLuckChatEnd =
   | { kind: "noWinners" }

@@ -1,7 +1,7 @@
 import "./GameSummaryView.css";
 import type { GameInfo } from "@gamenite/shared";
 import { NavLink, useNavigate } from "react-router-dom";
-import { gameNames } from "@gamenite/shared/src/util/consts.ts";
+import { gameNames, visibilityLabels } from "@gamenite/shared/src/util/consts.ts";
 import useTimeSince from "../hooks/useTimeSince.ts";
 import UserLink from "./UserLink.tsx";
 
@@ -16,6 +16,7 @@ export default function GameSummaryView({
   createdAt,
   createdBy,
   wagerAmount,
+  visibility,
 }: GameInfo) {
   const timeSince = useTimeSince();
   const navigate = useNavigate();
@@ -38,6 +39,9 @@ export default function GameSummaryView({
           ) : (
             "non-wagered"
           )}
+        </span>
+        <span className={`gameBadge visibility visibility-${visibility.toLowerCase()}`}>
+          {visibilityLabels[visibility]}
         </span>
       </div>
       <NavLink

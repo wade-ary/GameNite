@@ -11,10 +11,15 @@ function rollDie(): number {
   return Math.floor(Math.random() * 6) + 1;
 }
 
+/** True when every player has sat or busted (the round can be scored). */
 function allLocked(state: PushYourLuckState): boolean {
   return state.locked.every(Boolean);
 }
 
+/**
+ * Winner after a normal end: only players with score > 0 can win; one highest score wins.
+ * Ties, or no positive scores, produce `noWinners`.
+ */
 export function computePushYourLuckOutcome(state: PushYourLuckState): PushYourLuckOutcome {
   const contenders = state.scores
     .map((score, index) => ({ score, index }))
@@ -30,7 +35,9 @@ export function computePushYourLuckOutcome(state: PushYourLuckState): PushYourLu
   return { kind: "winner", winnerIndex: tops[0].index };
 }
 
-/** When time runs out: sole highest score wins (including 0); any tie → no winner. */
+/**
+ * When time runs out: the sole highest score wins (0 can win). Any tie → `noWinners`.
+ */
 export function computePushYourLuckTimeoutOutcome(state: PushYourLuckState): PushYourLuckOutcome {
   if (state.scores.length === 0) {
     return { kind: "noWinners" };
@@ -45,12 +52,14 @@ export function computePushYourLuckTimeoutOutcome(state: PushYourLuckState): Pus
   return { kind: "winner", winnerIndex: tops[0].index };
 }
 
+/** Picks timeout vs normal scoring once every seat is locked. */
 function finishedOutcome(state: PushYourLuckState): PushYourLuckOutcome {
   return state.endedByTimeout
     ? computePushYourLuckTimeoutOutcome(state)
     : computePushYourLuckOutcome(state);
 }
 
+/** Per-viewer projection of `state`; use `viewerIndex === -1` for spectators. */
 function viewAs(state: PushYourLuckState, viewerIndex: number): PushYourLuckView {
   const finished = allLocked(state);
   return {

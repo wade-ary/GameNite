@@ -4,3 +4,35 @@
   justify-content: space-between;
   margin-bottom: 0.75rem;
 }
+
+.privateJoinCard {
+  border: 2px solid #1a1a1a;
+  border-radius: 6px;
+  padding: 1rem 1.1rem;
+  background: #fdf8f0;
+  box-shadow: 3px 3px 0 #1a1a1a;
+  max-width: 28rem;
+}
+
+.privateJoinIntro {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #374151;
+}
+
+.privateJoinForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.privateJoinInput {
+  flex: 1;
+  min-width: 12rem;
+  padding: 0.35rem 0.5rem;
+  border: 2px solid #1a1a1a;
+  border-radius: 4px;
+  font-size: 0.95rem;
+}

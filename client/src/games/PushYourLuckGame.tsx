@@ -2,6 +2,7 @@ import type { PushYourLuckMove, PushYourLuckView } from "@gamenite/shared";
 import type { GameProps, PushYourLuckTimerProps } from "../util/types.ts";
 import useLoginContext from "../hooks/useLoginContext.ts";
 
+/** Label for a roster row before final scores are shown to everyone. */
 function rowStatus(view: PushYourLuckView, index: number): "Rolling" | "Done" {
   return view.locked[index] ? "Done" : "Rolling";
 }
@@ -78,10 +79,18 @@ export default function PushYourLuckGame({
               style={{
                 fontSize: "1.1rem",
                 fontWeight: 700,
-                color: timer.timerWarning ? "#b45309" : "#111827",
+                color: timer.timerWarning ? "#7f1d1d" : "#111827",
+                textTransform: timer.timerWarning ? "uppercase" : "none",
+                letterSpacing: timer.timerWarning ? "0.02em" : undefined,
               }}
             >
-              Time remaining: {Math.ceil(timer.timeRemainingMs / 1000)}s
+              {timer.timerWarning ? (
+                <>
+                  TIME REMAINING: {Math.ceil(timer.timeRemainingMs / 1000)} SECONDS!!!
+                </>
+              ) : (
+                <>Time remaining: {Math.ceil(timer.timeRemainingMs / 1000)}s</>
+              )}
             </div>
           )}
           <button
