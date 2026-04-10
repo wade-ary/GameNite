@@ -355,7 +355,9 @@ export async function startGame(gameId: string, user: UserWithId): Promise<GameV
  * Get a list of games visible to a given user:
  * - PUBLIC games are always shown
  * - FRIENDS_ONLY games are shown only to the host and their friends
- * - INVITE_ONLY games are never shown in the lobby
+ * - INVITE_ONLY games stay hidden from strangers, but remain visible to the
+ *   host and anyone who already joined so they can reopen them from the
+ *   private tab later
  *
  * @param userId - The requesting user's id
  * @returns a list of visible game summaries, ordered reverse chronologically
@@ -363,14 +365,19 @@ export async function startGame(gameId: string, user: UserWithId): Promise<GameV
 export async function getGames(userId: string): Promise<GameInfo[]> {
   const keys = await GameRepo.getAllKeys();
 
-  // This server-side filter is authoritative for the lobby. The client can group
-  // or relabel these results, but hidden games should never be exposed there.
+  // This server-side filter is authoritative for the lobby/private tabs. The
+  // client can group these results differently, but only authorized users should
+  // ever see invite-only rooms.
   const visibleKeys = (
     await Promise.all(
       keys.map(async (gameId) => {
         const game = await GameRepo.get(gameId);
         if (game.visibility === "PUBLIC") return gameId;
-        if (game.visibility === "INVITE_ONLY") return null;
+        if (game.visibility === "INVITE_ONLY") {
+          return game.createdBy === userId || game.players.some((playerId) => playerId === userId)
+            ? gameId
+            : null;
+        }
         // FRIENDS_ONLY: visible to host and their friends
         if (game.createdBy === userId) return gameId;
         return (await areFriends(game.createdBy, userId)) ? gameId : null;

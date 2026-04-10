@@ -10,6 +10,10 @@ import {
 import { getUserByUsername } from "../../src/services/auth.service.ts";
 import { FriendRepo, GameRepo } from "../../src/repository.ts";
 
+const resolveInviteGameId = findGameIdByInviteCode as (
+  inviteCode: string,
+) => Promise<string | null>;
+
 async function getUser(username: string) {
   const user = await getUserByUsername(username);
   if (!user) throw new Error(`Missing test user ${username}`);
@@ -98,7 +102,7 @@ describe("joinGame", () => {
 });
 
 describe("getGames", () => {
-  it("should show public games broadly, friends-only games selectively, and hide invite-only games", async () => {
+  it("should show public games broadly, friends-only games selectively, and invite-only games only to their host or existing players", async () => {
     const host = await getUser("user0");
     const friend = await getUser("user1");
     const stranger = await getUser("user3");
@@ -124,15 +128,18 @@ describe("getGames", () => {
       new Date("2025-05-05T12:00:00Z"),
     );
 
+    const inviteOnlyStored = await GameRepo.get(inviteOnlyGame.gameId);
+    await joinGame(inviteOnlyGame.gameId, friend, inviteOnlyStored.inviteCode);
+
     const hostVisible = await getGames(host.userId);
     expect(hostVisible.map((game) => game.gameId)).toContain(publicGame.gameId);
     expect(hostVisible.map((game) => game.gameId)).toContain(friendsGame.gameId);
-    expect(hostVisible.map((game) => game.gameId)).not.toContain(inviteOnlyGame.gameId);
+    expect(hostVisible.map((game) => game.gameId)).toContain(inviteOnlyGame.gameId);
 
     const friendVisible = await getGames(friend.userId);
     expect(friendVisible.map((game) => game.gameId)).toContain(publicGame.gameId);
     expect(friendVisible.map((game) => game.gameId)).toContain(friendsGame.gameId);
-    expect(friendVisible.map((game) => game.gameId)).not.toContain(inviteOnlyGame.gameId);
+    expect(friendVisible.map((game) => game.gameId)).toContain(inviteOnlyGame.gameId);
 
     const strangerVisible = await getGames(stranger.userId);
     expect(strangerVisible.map((game) => game.gameId)).toContain(publicGame.gameId);
@@ -178,20 +185,25 @@ describe("findGameIdByInviteCode", () => {
     const stored = await GameRepo.get(game.gameId);
     const code = stored.inviteCode;
     expect(code).toEqual(expect.any(String));
+    if (!code) throw new Error("Expected invite-only game to have an invite code");
 
-    expect(await findGameIdByInviteCode(code!)).toBe(game.gameId);
-    expect(await findGameIdByInviteCode(`  ${code!.toUpperCase()}  `)).toBe(game.gameId);
+    expect(await resolveInviteGameId(code)).toBe(game.gameId);
+    expect(await resolveInviteGameId(`  ${code.toUpperCase()}  `)).toBe(game.gameId);
   });
 
   it("should return null for a wrong code or finished invite-only game", async () => {
-    expect(await findGameIdByInviteCode("not-a-real-invite-code")).toBeNull();
+    expect(await resolveInviteGameId("not-a-real-invite-code")).toBeNull();
 
     const host = await getUser("user1");
     const game = await createGame(host, "nim", "INVITE_ONLY", new Date("2025-12-02"));
     const stored = await GameRepo.get(game.gameId);
+    const inviteCode = stored.inviteCode;
+    expect(inviteCode).toEqual(expect.any(String));
+    if (!inviteCode) throw new Error("Expected invite-only game to have an invite code");
+
     stored.done = true;
     await GameRepo.set(game.gameId, stored);
 
-    expect(await findGameIdByInviteCode(stored.inviteCode!)).toBeNull();
+    expect(await resolveInviteGameId(inviteCode)).toBeNull();
   });
 });
