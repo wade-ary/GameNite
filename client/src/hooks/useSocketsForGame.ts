@@ -49,6 +49,12 @@ export default function useSocketsForGame(gameId: string, initialPlayers: SafeUs
       setView(view);
     };
 
+    /**
+     * Translate raw server error strings into user-friendly messages.
+     * The wager-specific case maps the server's exact error message
+     * ("Insufficient balance to join wagered game") to a coin-themed UI string
+     * so the player understands why the join was rejected.
+     */
     const handleJoinError = ({ error }: { error: string }) => {
       let friendlyError: string;
       if (error.startsWith("403 Forbidden")) {

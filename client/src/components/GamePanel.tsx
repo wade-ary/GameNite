@@ -15,11 +15,34 @@ import WagerResultModal from "./WagerResultModal.tsx";
 import HowToPlayModal from "./HowToPlayModal.tsx";
 import { LogOut } from "lucide-react";
 
+/** The result of evaluating the finished game state from the current player's perspective. */
 type WagerOutcome = {
   outcome: "win" | "loss" | "draw";
+  /**
+   * Net coin change for the player:
+   * - win:  `(playerCount - 1) × wagerAmount`
+   * - loss: `-wagerAmount`
+   * - draw or non-wagered: `0`
+   */
   amountDelta: number;
 };
 
+/**
+ * Derive the current player's wager outcome from the live game view.
+ *
+ * Returns `null` while the game is still in progress or the current user is
+ * not a player. Each game type has its own win condition:
+ * - **Nim**: winner is `view.view.nextPlayer` when `remaining === 0`
+ * - **Guess**: player closest to the secret wins; ties are draws
+ * - **Push Your Luck**: determined by `view.view.outcome`
+ *
+ * `amountDelta` is always 0 for non-wagered games.
+ *
+ * @param view - Latest game view from the socket
+ * @param userPlayerIndex - Index of the current user in the players array, or -1 if spectator
+ * @param playerCount - Total number of players in the game
+ * @param wagerAmount - Per-player wager (undefined or 0 means non-wagered)
+ */
 function resolveWagerOutcome(
   view: ReturnType<typeof useSocketsForGame>["view"],
   userPlayerIndex: number,

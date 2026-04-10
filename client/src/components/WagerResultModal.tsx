@@ -2,16 +2,30 @@ import "./WagerResultModal.css";
 import ConfirmationModal from "./ConfirmationModal.tsx";
 
 interface WagerResultModalProps {
+  /** Whether the current player won, lost, or drew the wagered game. */
   outcome: "win" | "loss" | "draw";
+  /**
+   * Net coin change for the player:
+   * - positive on a win (`(playerCount - 1) × wagerAmount`)
+   * - negative on a loss (`-wagerAmount`)
+   * - `0` on a draw or non-wagered game
+   */
   amountDelta: number;
+  /** The player's balance *after* the wager was settled, used in the message. */
   currentBalance: number;
+  /** Called when the player dismisses the modal. */
   onClose: () => void;
 }
 
+/** Returns the correct singular/plural label for a coin amount. */
 function coinLabel(amount: number) {
   return amount === 1 ? "coin" : "coins";
 }
 
+/**
+ * Build the modal title line. Wagered games show the coin delta inline;
+ * non-wagered games show a plain win/lose string.
+ */
 function outcomeTitle(outcome: WagerResultModalProps["outcome"], amountDelta: number) {
   const amount = Math.abs(amountDelta);
   const wagered = amountDelta !== 0;
@@ -48,6 +62,11 @@ function outcomeTitle(outcome: WagerResultModalProps["outcome"], amountDelta: nu
   }
 }
 
+/**
+ * Render the updated-balance line below the title. Returns `null` for
+ * non-wagered games (where `amountDelta` is 0) since there is nothing to
+ * report.
+ */
 function balanceMessage(
   outcome: WagerResultModalProps["outcome"],
   currentBalance: number,
@@ -71,6 +90,11 @@ function balanceMessage(
   );
 }
 
+/**
+ * Modal shown when a wagered game ends, displaying the outcome (win/loss/draw),
+ * the coin delta, and the player's new balance. Also shown for non-wagered
+ * games, where the delta is 0 and no balance line is rendered.
+ */
 export default function WagerResultModal({
   outcome,
   amountDelta,

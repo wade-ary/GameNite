@@ -10,6 +10,24 @@ const cellStyle: React.CSSProperties = {
   textAlign: "left",
 };
 
+/**
+ * Annotate each transaction with the user's balance *before* that transaction
+ * was applied, reconstructed by walking the list in reverse from the current
+ * live balance.
+ *
+ * The server returns transactions newest-first, so we iterate in that order:
+ * for each row, record the current running value as `balanceAfter`, then
+ * subtract the delta to get the value before that transaction.
+ *
+ * Direction of each delta:
+ * - `RESERVE` and `LOSS` decrease the balance (positive difference).
+ * - `WIN` and `RELEASE` increase the balance (negative difference, i.e. we
+ *   subtract a negative).
+ *
+ * @param wagers - Transactions ordered newest-first (as returned by the API)
+ * @param startingBalance - The user's live balance from `LoginContext`
+ * @returns The same transactions enriched with a `balanceAfter` field
+ */
 function computeWagersWithBalance(wagers: TransactionWithGameType[], startingBalance: number) {
   return wagers.reduce(
     (acc, w) => {
