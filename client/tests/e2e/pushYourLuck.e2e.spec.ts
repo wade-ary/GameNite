@@ -50,8 +50,8 @@ test.describe("The game of Push Your Luck", () => {
     await page1.getByRole("button", { name: "Sit" }).click();
     await page2.getByRole("button", { name: "Sit" }).click();
 
-    await expect(page1.getByText("NO WINNERS")).toBeVisible({ timeout: 10000 });
-    await expect(page2.getByText("NO WINNERS")).toBeVisible({ timeout: 10000 });
+    await expect(page1.getByText("NO WINNERS", { exact: true })).toBeVisible({ timeout: 10000 });
+    await expect(page2.getByText("NO WINNERS", { exact: true })).toBeVisible({ timeout: 10000 });
 
     await expect(page1.getByText("Game Ends - NO WINNERS")).toBeVisible({ timeout: 5000 });
     await expect(page2.getByText("Game Ends - NO WINNERS")).toBeVisible({ timeout: 5000 });
