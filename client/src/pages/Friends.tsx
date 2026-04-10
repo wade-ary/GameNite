@@ -90,11 +90,17 @@ export default function Friends() {
       );
     };
 
+    const handleFriendRequestsUpdated = () => {
+      void refresh();
+    };
+
     socket.on("friendPresenceUpdated", handleFriendPresenceUpdated);
+    socket.on("friendRequestsUpdated", handleFriendRequestsUpdated);
     return () => {
       socket.off("friendPresenceUpdated", handleFriendPresenceUpdated);
+      socket.off("friendRequestsUpdated", handleFriendRequestsUpdated);
     };
-  }, [socket]);
+  }, [refresh, socket]);
 
   const handleSendRequest = async () => {
     setMessage(null);

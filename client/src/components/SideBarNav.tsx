@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { NavLink, type NavLinkRenderProps } from "react-router-dom";
 import { Home, Gamepad2, Users, MessageSquare, User, Sword } from "lucide-react";
 import useAuth from "../hooks/useAuth.ts";
+import useLoginContext from "../hooks/useLoginContext.ts";
 import { listFriendRequests } from "../services/friendService.ts";
 
 /**
@@ -13,6 +14,7 @@ import { listFriendRequests } from "../services/friendService.ts";
 export default function SideBarNav() {
   const [showOptions, setShowOptions] = useState<boolean>(false);
   const auth = useAuth();
+  const { socket } = useLoginContext();
   const { username } = auth;
   const [incomingRequestCount, setIncomingRequestCount] = useState<number>(0);
 
@@ -39,7 +41,17 @@ export default function SideBarNav() {
       setIncomingRequestCount(friendRequestEvent.detail?.incomingCount ?? 0);
     };
 
+    const handleSocketFriendRequestsUpdated = ({ incomingCount }: { incomingCount: number }) => {
+      setIncomingRequestCount(incomingCount);
+      window.dispatchEvent(
+        new CustomEvent("friendRequestsUpdated", {
+          detail: { incomingCount },
+        }),
+      );
+    };
+
     window.addEventListener("friendRequestsUpdated", handleFriendRequestsUpdated);
+    socket.on("friendRequestsUpdated", handleSocketFriendRequestsUpdated);
 
     const intervalId = window.setInterval(() => {
       void refreshIncomingRequestCount();
@@ -48,9 +60,10 @@ export default function SideBarNav() {
     return () => {
       ignore = true;
       window.removeEventListener("friendRequestsUpdated", handleFriendRequestsUpdated);
+      socket.off("friendRequestsUpdated", handleSocketFriendRequestsUpdated);
       window.clearInterval(intervalId);
     };
-  }, [auth]);
+  }, [auth, socket]);
 
   return (
     <div className="sideBarNav">

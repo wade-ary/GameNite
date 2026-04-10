@@ -35,11 +35,18 @@ export default function ViewProfile({ username }: ViewProfileProps) {
       .catch((err) => {
         if (!cancel) setState({ type: "error", msg: `${err}` });
       });
-    return () => { cancel = true; };
+    return () => {
+      cancel = true;
+    };
   }, [username]);
 
   if (state.type === "waiting") return <div className="content">Loading…</div>;
-  if (state.type === "error") return <div className="content" style={{ color: "red" }}>{state.msg}</div>;
+  if (state.type === "error")
+    return (
+      <div className="content" style={{ color: "red" }}>
+        {state.msg}
+      </div>
+    );
 
   const { user } = state;
 

@@ -19,7 +19,11 @@ export default function ThreadSummaryView({
   const navigate = useNavigate();
 
   return (
-    <div className="threadSummary" role="listitem" onClick={() => navigate(`/forum/post/${threadId}`)}>
+    <div
+      className="threadSummary"
+      role="listitem"
+      onClick={() => navigate(`/forum/post/${threadId}`)}
+    >
       <div className="threadReplies">
         <MessageCircle size={15} strokeWidth={2.5} />
         <span>{comments}</span>

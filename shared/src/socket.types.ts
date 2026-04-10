@@ -58,4 +58,6 @@ export interface ServerToClientEvents {
   balanceUpdated: (payload: SafeUserInfo) => void;
   /** Emitted when one of the user's friends comes online or goes offline. */
   friendPresenceUpdated: (payload: { username: string; isOnline: boolean }) => void;
+  /** Emitted whenever the authenticated user's incoming friend-request count changes. */
+  friendRequestsUpdated: (payload: { incomingCount: number }) => void;
 }

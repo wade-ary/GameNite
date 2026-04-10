@@ -57,9 +57,9 @@ app.use(
     .use(
       "/friends",
       Router()
-        .post("/request", friend.postRequest)
-        .post("/:requestId/accept", friend.postAccept)
-        .post("/:requestId/reject", friend.postReject)
+        .post("/request", friend.makePostRequest(io))
+        .post("/:requestId/accept", friend.makePostAccept(io))
+        .post("/:requestId/reject", friend.makePostReject(io))
         .delete("/:friendId", friend.deleteFriend)
         .get("/request", friend.getRequests)
         .get("/", friend.getFriends),

@@ -1,6 +1,7 @@
 import type { SafeUserInfo } from "@gamenite/shared";
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import { NavLink } from "react-router-dom";
 import useLoginContext from "../hooks/useLoginContext.ts";
 import UserProfileModal from "./UserProfileModal.tsx";
 import "./UserLink.css";
@@ -20,9 +21,10 @@ export default function UserLink({ user, capitalize }: UserLinkProps) {
 
   return (
     <>
-      <button
-        type="button"
+      <NavLink
+        to={`/profile/${user.username}`}
         className="userLinkBtn"
+        aria-label={`${user.display} (${user.username})`}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -30,7 +32,7 @@ export default function UserLink({ user, capitalize }: UserLinkProps) {
         }}
       >
         {user.display}
-      </button>
+      </NavLink>
       {showProfile &&
         createPortal(
           <UserProfileModal user={user} onClose={() => setShowProfile(false)} />,

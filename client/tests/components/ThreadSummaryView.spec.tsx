@@ -70,7 +70,7 @@ describe("ThreadSummaryView component", () => {
   it("opens the author profile without navigating away from the forum list", () => {
     renderThreadSummary();
 
-    fireEvent.click(screen.getByRole("button", { name: /host name/i }));
+    fireEvent.click(screen.getByRole("link", { name: /host name/i }));
 
     expect(screen.getByRole("dialog", { name: /profile/i })).toBeInTheDocument();
     expect(screen.getByTestId("pathname")).toHaveTextContent("/forum");
