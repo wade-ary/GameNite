@@ -2,6 +2,7 @@ import {
   type GameInfo,
   withAuth,
   zGameCreatePayload,
+  zGameJoinByInvitePayload,
   zGameJoinPayload,
   zGameMakeMovePayload,
 } from "@gamenite/shared";
@@ -11,6 +12,7 @@ import {
   createGame,
   forfeitGame,
   gameServices,
+  findGameIdByInviteCode,
   getGameById,
   getInviteCode,
   getGames,
@@ -130,6 +132,29 @@ export const postList: RestAPI<GameInfo[]> = async (req, res) => {
     return;
   }
   res.send(await getGames(user.userId));
+};
+
+/**
+ * Handle POST `/api/game/join-by-code`: map an invite code to a game id for navigation / join.
+ */
+export const postJoinByInvite: RestAPI<{ gameId: string }> = async (req, res) => {
+  const body = withAuth(zGameJoinByInvitePayload).safeParse(req.body);
+  if (body.error) {
+    res.status(400).send({ error: "Poorly-formed request" });
+    return;
+  }
+  const user = await checkAuth(body.data.auth);
+  if (!user) {
+    res.status(403).send({ error: "Invalid credentials" });
+    return;
+  }
+
+  const gameId = await findGameIdByInviteCode(body.data.payload.inviteCode);
+  if (!gameId) {
+    res.status(404).send({ error: "No game found for that code" });
+    return;
+  }
+  res.send({ gameId });
 };
 
 /**
@@ -255,6 +280,7 @@ export const socketStart: SocketAPI = (socket, io) => async (body) => {
     const user = await enforceAuth(auth);
     sendViewUpdates(io, gameId, await startGame(gameId, user));
     const game = await GameRepo.find(gameId);
+    // Push Your Luck: 60s round clock; expiry locks all seats and scores the round server-side.
     if (game?.type === "pushYourLuck" && game.state && !game.done) {
       startGameTimerBroadcast(io, {
         gameId,

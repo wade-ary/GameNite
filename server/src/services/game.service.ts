@@ -25,6 +25,9 @@ import { areFriends } from "./friend.service.ts";
 import { createTransaction, getBalance } from "./currency.service.ts";
 import { stopGameTimer } from "./gameTimer.service.ts";
 
+/**
+ * Builds the structured chat payload when Push Your Luck ends (winner line or no-winner).
+ */
 async function buildPushYourLuckChatEnd(
   state: PushYourLuckState,
   playerUserIds: string[],
@@ -52,6 +55,7 @@ export const gameServices: { [key in GameKey]: GameServicer } = {
   pushYourLuck: pushYourLuckGameService,
 };
 
+/** Returned when the Push Your Luck round timer expires and the game is finalized. */
 export interface PushYourLuckTimerExpiryResult {
   views: GameViewUpdates;
   chatId: string;
@@ -59,7 +63,11 @@ export interface PushYourLuckTimerExpiryResult {
   moveLogUser: UserWithId;
 }
 
-async function settleWageredGame(gameId: string) {
+/**
+ * Credits the wager pool to the winner(s) once when a wagered game is finished.
+ * Idempotent: guarded by `wagerSettled` on the game record.
+ */
+export async function settleWageredGame(gameId: string) {
   const game = await GameRepo.find(gameId);
   if (!game) return;
 
@@ -76,6 +84,7 @@ async function settleWageredGame(gameId: string) {
   };
 
   if (game.type === "pushYourLuck") {
+    // Sole winner takes the pool; ties or no winner skip payout.
     const state = game.state as PushYourLuckState;
     const outcome = state.endedByTimeout
       ? computePushYourLuckTimeoutOutcome(state)
@@ -387,6 +396,25 @@ export async function getInviteCode(gameId: string, user: UserWithId): Promise<s
     await GameRepo.set(gameId, game);
   }
   return game.inviteCode;
+}
+
+/**
+ * Looks up a waiting invite-only game by its invite code (case-insensitive).
+ * Finished games are excluded so old codes do not resolve.
+ */
+export async function findGameIdByInviteCode(inviteCode: string): Promise<string | null> {
+  const needle = inviteCode.trim().toLowerCase();
+  if (!needle) return null;
+
+  const keys = await GameRepo.getAllKeys();
+  for (const gameId of keys) {
+    const game = await GameRepo.get(gameId);
+    if (game.visibility !== "INVITE_ONLY" || game.done) continue;
+    const code = game.inviteCode;
+    if (!code) continue;
+    if (code.toLowerCase() === needle) return gameId;
+  }
+  return null;
 }
 
 /**

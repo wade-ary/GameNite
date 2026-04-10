@@ -1,5 +1,5 @@
 import { expect, describe, it } from "vitest";
-import { zGuessMove, zNimMove, zPushYourLuckMove } from "./game.types.ts";
+import { zGameJoinByInvitePayload, zGuessMove, zNimMove, zPushYourLuckMove } from "./game.types.ts";
 
 describe("zNimMove", () => {
   it("accepts valid inputs", () => {
@@ -42,5 +42,17 @@ describe("zPushYourLuckMove", () => {
     expect(zPushYourLuckMove.safeParse({ type: "fold" })).toMatchObject({ success: false });
     expect(zPushYourLuckMove.safeParse(null)).toMatchObject({ success: false });
     expect(zPushYourLuckMove.safeParse("roll")).toMatchObject({ success: false });
+  });
+});
+
+describe("zGameJoinByInvitePayload", () => {
+  it("accepts a non-empty invite code string", () => {
+    expect(zGameJoinByInvitePayload.safeParse({ inviteCode: "abc" })).toMatchObject({
+      success: true,
+    });
+  });
+
+  it("rejects empty invite code", () => {
+    expect(zGameJoinByInvitePayload.safeParse({ inviteCode: "" })).toMatchObject({ success: false });
   });
 });

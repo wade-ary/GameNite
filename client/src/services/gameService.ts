@@ -52,6 +52,24 @@ export const gameList = async (auth: UserAuth): APIResponse<GameInfo[]> => {
 };
 
 /**
+ * Resolves a private-room invite code to a game id (for opening the game page with join).
+ */
+export const joinGameByInviteCode = async (
+  auth: UserAuth,
+  inviteCode: string,
+): APIResponse<{ gameId: string }> => {
+  try {
+    const res = await api.post<{ gameId: string } | ErrorMsg>(`${GAME_API_URL}/join-by-code`, {
+      auth,
+      payload: { inviteCode },
+    });
+    return res.data;
+  } catch (error) {
+    return exceptionToErrorMsg(error);
+  }
+};
+
+/**
  * Retrieves an invite code for an invite-only game (host only).
  */
 export const getInviteCode = async (

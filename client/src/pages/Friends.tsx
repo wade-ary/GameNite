@@ -9,6 +9,7 @@ import {
   listFriends,
   listFriendRequests,
   rejectFriendRequest,
+  removeFriend,
   sendFriendRequest,
 } from "../services/friendService.ts";
 import FriendsTable from "../components/FriendsTable.tsx";
@@ -29,6 +30,7 @@ export default function Friends() {
   } | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [tab, setTab] = useState<FriendsTab>("friends");
+  const [removingFriendId, setRemovingFriendId] = useState<string | null>(null);
 
   const setRequestsAndNotify = (nextRequests: FriendRequestsInfo) => {
     setRequests(nextRequests);
@@ -130,6 +132,19 @@ export default function Friends() {
     await refresh();
   };
 
+  const handleRemoveFriend = async (friendId: string) => {
+    setMessage(null);
+    setRemovingFriendId(friendId);
+    const res = await removeFriend(auth, friendId);
+    setRemovingFriendId(null);
+    if ("error" in res) {
+      setMessage({ text: res.error, type: "error" });
+      return;
+    }
+    setMessage({ text: "Friend removed", type: "success" });
+    await refresh();
+  };
+
   const incomingCount = requests.incoming.length;
 
   return (
@@ -193,7 +208,13 @@ export default function Friends() {
         </div>
         <div className="cardBody">
           {tab === "friends" && (
-            <FriendsTable friends={friends} loading={loading} error={friendsError} />
+            <FriendsTable
+              friends={friends}
+              loading={loading}
+              error={friendsError}
+              onRemoveFriend={handleRemoveFriend}
+              removingFriendId={removingFriendId}
+            />
           )}
           {tab === "requests" &&
             (loading ? (

@@ -65,6 +65,14 @@
   background: #f0f0f0;
 }
 
+.gameBadge.visibility-public {
+  background: #dbeafe;
+}
+
+.gameBadge.visibility-friends_only {
+  background: #ede9fe;
+}
+
 .gameBadge.wager {
   background: #fff;
   display: inline-flex;

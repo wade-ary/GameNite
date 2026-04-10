@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
-import { createGame, getGames, getInviteCode, joinGame } from "../../src/services/game.service.ts";
+import {
+  createGame,
+  findGameIdByInviteCode,
+  getGames,
+  getInviteCode,
+  joinGame,
+} from "../../src/services/game.service.ts";
 import { getUserByUsername } from "../../src/services/auth.service.ts";
 import { FriendRepo, GameRepo } from "../../src/repository.ts";
 
@@ -162,5 +168,30 @@ describe("getInviteCode", () => {
 
     const secondCode = await getInviteCode(inviteOnlyGame.gameId, host);
     expect(secondCode).toBe(firstCode);
+  });
+});
+
+describe("findGameIdByInviteCode", () => {
+  it("should return the game id for a matching invite-only room code", async () => {
+    const host = await getUser("user0");
+    const game = await createGame(host, "nim", "INVITE_ONLY", new Date("2025-12-01"));
+    const stored = await GameRepo.get(game.gameId);
+    const code = stored.inviteCode;
+    expect(code).toEqual(expect.any(String));
+
+    expect(await findGameIdByInviteCode(code!)).toBe(game.gameId);
+    expect(await findGameIdByInviteCode(`  ${code!.toUpperCase()}  `)).toBe(game.gameId);
+  });
+
+  it("should return null for a wrong code or finished invite-only game", async () => {
+    expect(await findGameIdByInviteCode("not-a-real-invite-code")).toBeNull();
+
+    const host = await getUser("user1");
+    const game = await createGame(host, "nim", "INVITE_ONLY", new Date("2025-12-02"));
+    const stored = await GameRepo.get(game.gameId);
+    stored.done = true;
+    await GameRepo.set(game.gameId, stored);
+
+    expect(await findGameIdByInviteCode(stored.inviteCode!)).toBeNull();
   });
 });

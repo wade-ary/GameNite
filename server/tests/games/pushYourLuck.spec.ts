@@ -5,7 +5,7 @@ import {
   pushYourLuckLogic,
 } from "../../src/games/pushYourLuck/pushYourLuck.ts";
 
-describe("Push Your Luck start()", () => {
+describe(`Push Your Luck's start() logic`, () => {
   it("initializes scores and unlocks for each player", () => {
     const s = pushYourLuckLogic.start(3);
     expect(s).toStrictEqual({
@@ -17,7 +17,7 @@ describe("Push Your Luck start()", () => {
   });
 });
 
-describe("Push Your Luck update()", () => {
+describe(`Push Your Luck's update() logic`, () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -135,7 +135,7 @@ describe("Push Your Luck update()", () => {
   });
 });
 
-describe("Push Your Luck isDone()", () => {
+describe(`Push Your Luck's isDone() logic`, () => {
   it("is done when everyone is locked", () => {
     expect(
       pushYourLuckLogic.isDone({
@@ -159,7 +159,7 @@ describe("Push Your Luck isDone()", () => {
   });
 });
 
-describe("Push Your Luck viewAs() outcome", () => {
+describe(`Push Your Luck's viewAs() outcome`, () => {
   const doneState = {
     scores: [2, 9, 0],
     locked: [true, true, true],
@@ -248,7 +248,7 @@ describe("Push Your Luck viewAs() outcome", () => {
   });
 });
 
-describe("computePushYourLuckTimeoutOutcome()", () => {
+describe(`Push Your Luck's computePushYourLuckTimeoutOutcome()`, () => {
   it("picks sole highest score including zero", () => {
     expect(
       computePushYourLuckTimeoutOutcome({
@@ -294,7 +294,7 @@ describe("computePushYourLuckTimeoutOutcome()", () => {
   });
 });
 
-describe("computePushYourLuckOutcome()", () => {
+describe(`Push Your Luck's computePushYourLuckOutcome()`, () => {
   it("ignores zero scores and chooses unique positive winner", () => {
     expect(
       computePushYourLuckOutcome({
@@ -329,7 +329,7 @@ describe("computePushYourLuckOutcome()", () => {
   });
 });
 
-describe("Push Your Luck tagView()", () => {
+describe(`Push Your Luck's tagView()`, () => {
   it("tags the view", () => {
     const view = pushYourLuckLogic.viewAs(
       {
@@ -344,7 +344,7 @@ describe("Push Your Luck tagView()", () => {
   });
 });
 
-describe("Push Your Luck describeMove()", () => {
+describe(`Push Your Luck's describeMove()`, () => {
   it("describes sit move", () => {
     const prev = {
       scores: [5, 0],

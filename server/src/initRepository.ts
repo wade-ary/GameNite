@@ -9,6 +9,7 @@ import {
   GameRepo,
   MessageRepo,
   ThreadRepo,
+  TransactionRepo,
   UserRepo,
 } from "./repository.ts";
 import type { GameRecord, ThreadRecord } from "./models.ts";
@@ -131,6 +132,7 @@ export async function resetEverythingToDefaults() {
   await GameRepo.clear();
   await MessageRepo.clear();
   await ThreadRepo.clear();
+  await TransactionRepo.clear();
   await UserRepo.clear();
 
   await resetStoredUsers();

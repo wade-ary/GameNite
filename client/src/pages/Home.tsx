@@ -27,6 +27,8 @@ export default function Home() {
         </div>
         {"message" in gameList ? (
           <div>{gameList.message}</div>
+        ) : gameList.length === 0 ? (
+          <div>No games found...</div>
         ) : (
           <div id="gameList" className="gameCardGrid">
             {gameList.map((game) => (
