@@ -1,5 +1,5 @@
 import type { GameKey, VisibilityType } from "@gamenite/shared";
-import { useState } from "react";
+import { useState, type FormEvent, type MouseEvent } from "react";
 import useAuth from "./useAuth.ts";
 import { useNavigate } from "react-router-dom";
 import { createGame } from "../services/gameService.ts";
@@ -34,6 +34,8 @@ function normalizeCreateGameError(error: string) {
  * confirmation dance: the amount is captured at submit time and consumed only
  * when the user clicks "Continue" in the modal.
  */
+type SubmitTriggerEvent = FormEvent<HTMLFormElement> | MouseEvent<HTMLButtonElement>;
+
 export default function useNewGameForm() {
   const [gameKey, setGameKey] = useState<GameKey | "">("");
   const [visibility, setVisibility] = useState<VisibilityType>("PUBLIC");
@@ -61,7 +63,8 @@ export default function useNewGameForm() {
    * Called when the form is submitted. For wagered games, validates the amount
    * and opens the confirmation modal instead of immediately creating the game.
    */
-  const handleSubmit = async () => {
+  const handleSubmit = async (event?: SubmitTriggerEvent) => {
+    event?.preventDefault();
     setErr(null);
 
     if (gameKey === "") {

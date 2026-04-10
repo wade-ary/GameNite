@@ -88,7 +88,9 @@ export default function NewGame() {
         )}
         {err && <p className="error-message">{err}</p>}
         <div>
-          <button className="primary narrow">Create New Game</button>
+          <button type="submit" className="primary narrow">
+            Create New Game
+          </button>
         </div>
       </form>
       {showCreateConfirm && (

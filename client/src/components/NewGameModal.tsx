@@ -133,10 +133,15 @@ export default function NewGameModal({ onClose }: NewGameModalProps) {
             {err && <p className="error-message">{err}</p>}
 
             <div className="modalActions">
-              <button className="narrow modalCancel" onClick={onClose}>
+              <button type="button" className="narrow modalCancel" onClick={onClose}>
                 Cancel
               </button>
-              <button className="narrow primary" onClick={handleSubmit} disabled={!gameKey}>
+              <button
+                type="button"
+                className="narrow primary"
+                onClick={handleSubmit}
+                disabled={!gameKey}
+              >
                 Create Game
               </button>
             </div>

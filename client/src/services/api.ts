@@ -54,7 +54,17 @@ export function exceptionToErrorMsg(error: unknown): ErrorMsg {
     if (error.response) {
       return { error: `Error during request: ${error.response.statusText}` };
     }
+
+    if (error.message) {
+      return {
+        error:
+          "The request was interrupted before the server replied. Please wait a moment and try again.",
+      };
+    }
   }
 
-  return { error: "Error during request" };
+  return {
+    error:
+      "The request was interrupted before the server replied. Please wait a moment and try again.",
+  };
 }
