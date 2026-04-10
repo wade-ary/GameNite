@@ -27,7 +27,16 @@ const mockedAcceptFriendRequest = vi.mocked(acceptFriendRequest);
 const mockedListFriends = vi.mocked(listFriends);
 const mockedListFriendRequests = vi.mocked(listFriendRequests);
 
-const socketStub = { on: vi.fn(), off: vi.fn(), emit: vi.fn() } as unknown as GameSocket;
+const socketHandlers = new Map<string, () => void>();
+const socketStub = {
+  on: vi.fn((event: string, handler: () => void) => {
+    socketHandlers.set(event, handler);
+  }),
+  off: vi.fn((event: string) => {
+    socketHandlers.delete(event);
+  }),
+  emit: vi.fn(),
+} as unknown as GameSocket;
 const viewer = {
   username: "viewer",
   display: "Viewer",
@@ -65,6 +74,7 @@ describe("UserProfileModal", () => {
     mockedAcceptFriendRequest.mockReset();
     mockedListFriends.mockReset();
     mockedListFriendRequests.mockReset();
+    socketHandlers.clear();
 
     mockedListFriends.mockResolvedValue([]);
     mockedListFriendRequests.mockResolvedValue({ incoming: [], outgoing: [] });
@@ -106,6 +116,40 @@ describe("UserProfileModal", () => {
     expect(button).toBeDisabled();
   });
 
+  it("sends a friend request from the idle state and updates to sent", async () => {
+    mockedSendFriendRequest.mockResolvedValue({
+      requestId: "req-sent",
+      sender: viewer,
+      receiver: otherUser,
+      status: "PENDING",
+      createdAt: new Date("2025-02-01"),
+    });
+
+    renderModal();
+
+    const button = await screen.findByRole("button", { name: /add friend/i });
+    fireEvent.click(button);
+
+    await waitFor(() => {
+      expect(mockedSendFriendRequest).toHaveBeenCalledWith(
+        { username: "viewer", password: "pwd" },
+        "host",
+      );
+    });
+    expect(await screen.findByRole("button", { name: /request sent/i })).toBeDisabled();
+  });
+
+  it("shows a send error and returns to the idle state", async () => {
+    mockedSendFriendRequest.mockResolvedValue({ error: "Nope" } as never);
+
+    renderModal();
+
+    fireEvent.click(await screen.findByRole("button", { name: /add friend/i }));
+
+    expect(await screen.findByText("Nope")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /add friend/i })).toBeEnabled();
+  });
+
   it("shows an accept button for incoming requests and accepts them", async () => {
     mockedListFriendRequests.mockResolvedValue({
       incoming: [
@@ -132,5 +176,72 @@ describe("UserProfileModal", () => {
         "req-incoming",
       );
     });
+    expect(await screen.findByRole("button", { name: /already friends/i })).toBeDisabled();
+  });
+
+  it("shows an accept error and restores the incoming-request state", async () => {
+    mockedListFriendRequests.mockResolvedValue({
+      incoming: [
+        {
+          requestId: "req-incoming",
+          sender: otherUser,
+          receiver: viewer,
+          status: "PENDING",
+          createdAt: new Date("2025-02-01"),
+        },
+      ],
+      outgoing: [],
+    });
+    mockedAcceptFriendRequest.mockResolvedValue({ error: "Request expired" } as never);
+
+    renderModal();
+
+    fireEvent.click(await screen.findByRole("button", { name: /accept request/i }));
+
+    expect(await screen.findByText("Request expired")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /accept request/i })).toBeEnabled();
+  });
+
+  it("shows initial load errors from friend lookups", async () => {
+    mockedListFriends.mockResolvedValue({ error: "Unable to load friends" } as never);
+
+    renderModal();
+
+    expect(await screen.findByText("Unable to load friends")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /add friend/i })).toBeEnabled();
+  });
+
+  it("refreshes the modal state in real time when socket updates arrive", async () => {
+    let requests = { incoming: [], outgoing: [] } as {
+      incoming: Array<{
+        requestId: string;
+        sender: typeof otherUser;
+        receiver: typeof viewer;
+        status: "PENDING";
+        createdAt: Date;
+      }>;
+      outgoing: Array<never>;
+    };
+    mockedListFriendRequests.mockImplementation(() => Promise.resolve(requests));
+
+    renderModal();
+    expect(await screen.findByRole("button", { name: /add friend/i })).toBeInTheDocument();
+
+    requests = {
+      incoming: [
+        {
+          requestId: "req-live",
+          sender: otherUser,
+          receiver: viewer,
+          status: "PENDING",
+          createdAt: new Date("2025-02-01"),
+        },
+      ],
+      outgoing: [],
+    };
+
+    socketHandlers.get("friendRequestsUpdated")?.();
+
+    expect(await screen.findByRole("button", { name: /accept request/i })).toBeInTheDocument();
   });
 });

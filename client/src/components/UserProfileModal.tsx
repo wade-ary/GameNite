@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { SafeUserInfo } from "@gamenite/shared";
 import { Check, Clock3, User, UserCheck, UserPlus } from "lucide-react";
 import {
@@ -8,6 +8,7 @@ import {
   sendFriendRequest,
 } from "../services/friendService.ts";
 import useAuth from "../hooks/useAuth.ts";
+import useLoginContext from "../hooks/useLoginContext.ts";
 import useTimeSince from "../hooks/useTimeSince.ts";
 import "./UserProfileModal.css";
 
@@ -35,24 +36,21 @@ function notifyIncomingCount(count: number) {
 
 export default function UserProfileModal({ user, onClose }: UserProfileModalProps) {
   const auth = useAuth();
+  const { socket } = useLoginContext();
   const timeSince = useTimeSince();
   const [friendState, setFriendState] = useState<FriendState>("loading");
   const [friendError, setFriendError] = useState<string | null>(null);
   const [incomingCount, setIncomingCount] = useState(0);
 
-  useEffect(() => {
-    let canceled = false;
-
-    const loadFriendState = async () => {
+  const loadFriendState = useCallback(
+    async (showLoading = true) => {
       setFriendError(null);
-      setFriendState("loading");
+      if (showLoading) setFriendState("loading");
 
       const [friendsRes, requestsRes] = await Promise.all([
         listFriends(auth),
         listFriendRequests(auth),
       ]);
-
-      if (canceled) return;
 
       if ("error" in friendsRes) {
         setFriendError(friendsRes.error);
@@ -91,13 +89,30 @@ export default function UserProfileModal({ user, onClose }: UserProfileModalProp
       }
 
       setFriendState("idle");
+    },
+    [auth, user.username],
+  );
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      void loadFriendState();
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [loadFriendState]);
+
+  useEffect(() => {
+    const handleFriendRequestsUpdated = () => {
+      void loadFriendState(false);
     };
 
-    void loadFriendState();
+    socket.on("friendRequestsUpdated", handleFriendRequestsUpdated);
     return () => {
-      canceled = true;
+      socket.off("friendRequestsUpdated", handleFriendRequestsUpdated);
     };
-  }, [auth, user.username]);
+  }, [loadFriendState, socket]);
 
   const handleSendRequest = async () => {
     setFriendError(null);

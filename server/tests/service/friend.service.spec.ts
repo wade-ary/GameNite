@@ -356,6 +356,34 @@ describe("listFriendUserIds", () => {
     expect(ids).toEqual(expect.arrayContaining([user1.userId, user2.userId]));
   });
 
+  it("should return the opposite ID when the user is stored second in the pair", async () => {
+    const user0 = await getUser("user0");
+    const user2 = await getUser("user2");
+    const [user1Id, user2Id] = [user0.userId, user2.userId].toSorted();
+
+    await FriendRepo.add({
+      user1Id,
+      user2Id,
+      createdAt: new Date("2025-02-15").toISOString(),
+    });
+
+    await expect(listFriendUserIds(user2.userId)).resolves.toEqual([user0.userId]);
+  });
+
+  it("should return the opposite ID when the user is stored second in the pair", async () => {
+    const user0 = await getUser("user0");
+    const user2 = await getUser("user2");
+    const [user1Id, user2Id] = [user0.userId, user2.userId].toSorted();
+
+    await FriendRepo.add({
+      user1Id,
+      user2Id,
+      createdAt: new Date("2025-02-15").toISOString(),
+    });
+
+    await expect(listFriendUserIds(user2.userId)).resolves.toEqual([user0.userId]);
+  });
+
   it("should return an empty array when user has no friends", async () => {
     const user0 = await getUser("user0");
     const ids = await listFriendUserIds(user0.userId);
